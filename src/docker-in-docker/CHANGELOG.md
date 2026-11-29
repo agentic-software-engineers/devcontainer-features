@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.3](https://github.com/agentic-software-engineers/devcontainer-features/compare/docker-in-docker-5.0.2...docker-in-docker-5.0.3) (2026-11-29)
+
+
+### Bug Fixes
+
+* **docker-in-docker:** pull through a proxy on the loopback ([#288](https://github.com/agentic-software-engineers/devcontainer-features/issues/288)) ([b29244a](https://github.com/agentic-software-engineers/devcontainer-features/commit/b29244a06e6ecaf5b63ded3fab51eb3109db21d4))
+
 ## [5.0.2](https://github.com/agentic-software-engineers/devcontainer-features/compare/docker-in-docker-5.0.1...docker-in-docker-5.0.2) (2026-11-29)
 
 
