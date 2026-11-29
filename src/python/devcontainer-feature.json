@@ -13,15 +13,15 @@
       "default": "latest",
       "description": "Channel (latest), a minor line (major.minor), or an exact version (major.minor.patch)."
     },
-    "stateDir": {
-      "type": "string",
-      "default": "",
-      "description": "If set, puts this feature's data at this path, which must be inside the remote user's home. Mount a volume there to persist it across rebuilds."
-    },
     "uvVersion": {
       "type": "string",
       "default": "latest",
       "description": "uv channel (latest) or an exact version (major.minor.patch)."
+    },
+    "stateDir": {
+      "type": "string",
+      "default": "",
+      "description": "If set, puts this feature's data at this path, which must be inside the remote user's home. Mount a volume there to persist it across rebuilds."
     }
   },
   "customizations": {
