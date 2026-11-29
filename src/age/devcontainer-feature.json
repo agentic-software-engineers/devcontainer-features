@@ -3,7 +3,7 @@
   "version": "1.4.0",
   "name": "age",
   "description": "A simple, modern and secure file-encryption tool.",
-  "documentationURL": "https://github.com/hansehart/devcontainer-features/tree/main/src/age",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/age",
   "options": {
     "version": {
       "type": "string",

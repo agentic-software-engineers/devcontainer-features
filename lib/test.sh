@@ -1073,7 +1073,7 @@ check "a four-part floor compares by version, not by text" has "passed"
 described() {
   mkdir -p "$repo/src/$1"
   printf '{ "id": "%s", "description": "%s" }\n' "$1" "$2" > "$repo/src/$1/devcontainer-feature.json"
-  printf '| **%s** | %s | `ghcr.io/hansehart/devcontainer-features/%s` |\n' "$1" "$3" "$1" >> "$repo/README.md"
+  printf '| **%s** | %s | `ghcr.io/agentic-software-engineers/devcontainer-features/%s` |\n' "$1" "$3" "$1" >> "$repo/README.md"
 }
 
 # A description equal to its README line passes.

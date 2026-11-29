@@ -3,7 +3,7 @@
   "version": "3.3.0",
   "name": "LaTeX (TeX Live)",
   "description": "The TeX Live distribution for typesetting LaTeX documents and bibliographies.",
-  "documentationURL": "https://github.com/hansehart/devcontainer-features/tree/main/src/latex",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/latex",
   "options": {
     "version": {
       "type": "string",

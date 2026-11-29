@@ -3,7 +3,7 @@
   "version": "2.2.0",
   "name": "Rust",
   "description": "The Rust toolchain through rustup, with rustc and cargo for building and running crates.",
-  "documentationURL": "https://github.com/hansehart/devcontainer-features/tree/main/src/rust",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/rust",
   "options": {
     "version": {
       "type": "string",

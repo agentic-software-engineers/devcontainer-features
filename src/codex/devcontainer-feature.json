@@ -3,7 +3,7 @@
   "version": "3.2.0",
   "name": "Codex CLI",
   "description": "OpenAI's official command-line tool for agentic coding with Codex.",
-  "documentationURL": "https://github.com/hansehart/devcontainer-features/tree/main/src/codex",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/codex",
   "options": {
     "version": {
       "type": "string",

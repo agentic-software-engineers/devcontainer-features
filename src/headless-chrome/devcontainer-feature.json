@@ -3,7 +3,7 @@
   "version": "1.3.0",
   "name": "Headless Chrome",
   "description": "A headless Chrome build for browser automation and rendering.",
-  "documentationURL": "https://github.com/hansehart/devcontainer-features/tree/main/src/headless-chrome",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/headless-chrome",
   "options": {
     "version": {
       "type": "string",
