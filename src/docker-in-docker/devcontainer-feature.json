@@ -2,7 +2,7 @@
   "id": "docker-in-docker",
   "version": "5.0.3",
   "name": "Docker (Docker in Docker)",
-  "description": "A rootless Docker engine for building and running containers inside the dev container.",
+  "description": "A Docker engine for building and running containers inside the dev container, rootless unless the container runtime grants the privileges within a user namespace.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/docker-in-docker",
   "options": {
     "version": {
@@ -24,19 +24,28 @@
       "type": "string",
       "default": "latest",
       "description": "Compose plugin channel (latest), a release line (major or major.minor), or an exact version (major.minor.patch)."
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "rootless",
+        "rootful"
+      ],
+      "default": "auto",
+      "description": "How the daemon runs. Auto runs it rootless, and rootful only where the container runtime grants the privileges within a user namespace. Rootless always runs it rootless. Rootful runs it rootful wherever the runtime grants the privileges."
     }
   },
   "entrypoint": "/usr/local/libexec/docker-in-docker/docker-init.sh",
   "postCreateCommand": "/usr/local/libexec/docker-in-docker/init.sh",
   "privileged": false,
   "containerEnv": {
-    "DOCKER_BUILDKIT": "1",
-    "DOCKER_HOST": "unix:///run/docker-rootless.sock"
+    "DOCKER_BUILDKIT": "1"
   },
   "mounts": [
     {
-      "source": "docker-in-docker",
-      "target": "/var/lib/docker-rootless",
+      "source": "docker-in-docker-${devcontainerId}",
+      "target": "/var/lib/docker",
       "type": "volume"
     }
   ],
