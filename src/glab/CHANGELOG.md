@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/agentic-software-engineers/devcontainer-features/compare/glab-1.0.0...glab-1.0.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **repo:** name every feature under agentic-software-engineers ([#282](https://github.com/agentic-software-engineers/devcontainer-features/issues/282)) ([8e0c721](https://github.com/agentic-software-engineers/devcontainer-features/commit/8e0c72194bcef66ac4fe0a0477cf119b9ee3a912))
+
 ## 1.0.0 (2026-11-23)
 
 
