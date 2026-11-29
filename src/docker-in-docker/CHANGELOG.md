@@ -1,5 +1,16 @@
 # Changelog
 
+## [6.0.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/docker-in-docker-5.0.3...docker-in-docker-6.0.0) (2026-11-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* **docker-in-docker:** run rootful where the runtime allows it ([#294](https://github.com/agentic-software-engineers/devcontainer-features/issues/294))
+
+### Features
+
+* **docker-in-docker:** run rootful where the runtime allows it ([#294](https://github.com/agentic-software-engineers/devcontainer-features/issues/294)) ([8796e45](https://github.com/agentic-software-engineers/devcontainer-features/commit/8796e45a0bf9551e7aa4fe3dba01f2ceb8957dce))
+
 ## [5.0.3](https://github.com/agentic-software-engineers/devcontainer-features/compare/docker-in-docker-5.0.2...docker-in-docker-5.0.3) (2026-11-29)
 
 

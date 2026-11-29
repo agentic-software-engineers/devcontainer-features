@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/sops-2.4.1...sops-3.0.0) (2026-11-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* **sops:** install sops on its own ([#291](https://github.com/agentic-software-engineers/devcontainer-features/issues/291))
+
+### Features
+
+* **sops:** install sops on its own ([#291](https://github.com/agentic-software-engineers/devcontainer-features/issues/291)) ([1653147](https://github.com/agentic-software-engineers/devcontainer-features/commit/165314793bdd069aa48d78c796af10ffc287bbed))
+
 ## [2.4.1](https://github.com/agentic-software-engineers/devcontainer-features/compare/sops-2.4.0...sops-2.4.1) (2026-11-29)
 
 
