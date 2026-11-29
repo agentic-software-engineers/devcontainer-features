@@ -11,7 +11,9 @@
     }
   },
   "rootless_daemon": {
-    "image": "ubuntu:24.04",
+    "build": {
+      "dockerfile": "Dockerfile"
+    },
     "remoteUser": "ubuntu",
     "runArgs": [
       "--security-opt",
@@ -29,6 +31,11 @@
       "--device",
       "/dev/net/tun"
     ],
+    "containerEnv": {
+      "HTTP_PROXY": "http://127.0.0.1:3128",
+      "HTTPS_PROXY": "http://127.0.0.1:3128"
+    },
+    "postStartCommand": "tinyproxy",
     "features": {
       "docker-in-docker": {
         "stateDir": "/home/ubuntu/.local/state/docker-in-docker"

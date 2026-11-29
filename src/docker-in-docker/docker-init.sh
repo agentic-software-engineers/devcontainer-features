@@ -98,14 +98,16 @@ start_dockerd() {
   # Point the daemon at its settings in the state dir once they are there.
   if [ -n "$STATE_DIR" ] && [ -f "$CONFIG" ]; then flags+=(--config-file "$CONFIG"); fi
 
-  # Run the daemon as its user, with userspace networking and a private pid namespace.
+  # Run the daemon as its user in the dev container's network namespace, so its pulls and builds reach what the dev
+  # container reaches, a proxy on its loopback included, with userspace networking for its containers and a private
+  # pid namespace.
   runuser -u "$RUSER" -- env \
     HOME="$RHOME" \
     XDG_RUNTIME_DIR="$RUNTIME_DIR" \
     DOCKER_HOST="unix://${RUNTIME_DIR}/docker.sock" \
     PATH="/usr/bin:/usr/local/bin:/sbin:/usr/sbin:/bin" \
     DOCKERD_ROOTLESS_ROOTLESSKIT_NET=slirp4netns \
-    DOCKERD_ROOTLESS_ROOTLESSKIT_DETACH_NETNS=false \
+    DOCKERD_ROOTLESS_ROOTLESSKIT_DETACH_NETNS=true \
     DOCKERD_ROOTLESS_ROOTLESSKIT_FLAGS="--pidns" \
     dockerd-rootless.sh "${flags[@]}" --data-root "$DATA_ROOT" --storage-driver=overlay2 > /tmp/dockerd.log 2>&1
 }
