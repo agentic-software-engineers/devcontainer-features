@@ -10,11 +10,6 @@
       "default": "latest",
       "description": "Engine channel (latest), a release line (major or major.minor), or an exact version (major.minor.patch)."
     },
-    "stateDir": {
-      "type": "string",
-      "default": "",
-      "description": "If set, puts this feature's data at this path, which must be inside the remote user's home. Mount a volume there to persist it across rebuilds."
-    },
     "buildxVersion": {
       "type": "string",
       "default": "latest",
@@ -24,6 +19,11 @@
       "type": "string",
       "default": "latest",
       "description": "Compose plugin channel (latest), a release line (major or major.minor), or an exact version (major.minor.patch)."
+    },
+    "stateDir": {
+      "type": "string",
+      "default": "",
+      "description": "If set, puts this feature's data at this path, which must be inside the remote user's home. Mount a volume there to persist it across rebuilds."
     },
     "mode": {
       "type": "string",

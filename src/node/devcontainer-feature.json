@@ -10,15 +10,15 @@
       "default": "lts",
       "description": "Channel (lts|latest), a release line (major or major.minor), or an exact version (major.minor.patch)."
     },
-    "stateDir": {
-      "type": "string",
-      "default": "",
-      "description": "If set, puts this feature's data at this path, which must be inside the remote user's home. Mount a volume there to persist it across rebuilds."
-    },
     "nvmVersion": {
       "type": "string",
       "default": "latest",
       "description": "nvm channel (latest) or an exact version (major.minor.patch)."
+    },
+    "stateDir": {
+      "type": "string",
+      "default": "",
+      "description": "If set, puts this feature's data at this path, which must be inside the remote user's home. Mount a volume there to persist it across rebuilds."
     }
   },
   "containerEnv": {
