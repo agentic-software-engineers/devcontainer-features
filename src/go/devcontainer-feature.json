@@ -3,7 +3,7 @@
   "version": "2.2.0",
   "name": "Go",
   "description": "The Go programming language toolchain, with go and gofmt for building and formatting code.",
-  "documentationURL": "https://github.com/hansehart/devcontainer-features/tree/main/src/go",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/go",
   "options": {
     "version": {
       "type": "string",

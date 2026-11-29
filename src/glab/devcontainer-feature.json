@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "name": "glab (GitLab CLI)",
   "description": "GitLab's official command-line tool for issues, merge requests and releases.",
-  "documentationURL": "https://github.com/hansehart/devcontainer-features/tree/main/src/glab",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/glab",
   "options": {
     "version": {
       "type": "string",

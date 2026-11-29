@@ -3,7 +3,7 @@
   "version": "1.2.0",
   "name": "gh (GitHub CLI)",
   "description": "GitHub's official command-line tool for issues, pull requests and releases.",
-  "documentationURL": "https://github.com/hansehart/devcontainer-features/tree/main/src/gh",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/gh",
   "options": {
     "version": {
       "type": "string",

@@ -3,7 +3,7 @@
   "version": "1.0.1",
   "name": "OpenCode CLI",
   "description": "An open-source command-line tool for agentic coding with any model provider.",
-  "documentationURL": "https://github.com/hansehart/devcontainer-features/tree/main/src/opencode",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/opencode",
   "options": {
     "version": {
       "type": "string",

@@ -15,7 +15,7 @@ type Feature = {
   customizations?: { o3s?: { hosts?: Entry[]; env?: Entry[]; files?: Entry[] }; vscode?: { extensions?: string[] } }
 }
 
-const registry = "ghcr.io/hansehart/devcontainer-features"
+const registry = "ghcr.io/agentic-software-engineers/devcontainer-features"
 const out = "docs/content/features"
 
 // text in a table cell: MDX reads braces and angle brackets, tables split on pipes

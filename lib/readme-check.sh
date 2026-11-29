@@ -15,7 +15,7 @@ checked=0
 for path in "$root"/src/*/devcontainer-feature.json; do
   checked=$((checked + 1))
   id="$(basename "$(dirname "$path")")"
-  row="\\| [^|]+ \\| (.+) \\| \`ghcr\\.io/hansehart/devcontainer-features/$id\` \\|"
+  row="\\| [^|]+ \\| (.+) \\| \`ghcr\\.io/agentic-software-engineers/devcontainer-features/$id\` \\|"
   # Name a feature the README leaves out, and one whose description differs.
   if ! grep -qE "^$row" "$readme"; then
     echo "src/$id: needs a README row" >&2

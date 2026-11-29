@@ -3,7 +3,7 @@
   "version": "2.4.0",
   "name": "sops",
   "description": "A tool for encrypting, editing and injecting secrets in config files.",
-  "documentationURL": "https://github.com/hansehart/devcontainer-features/tree/main/src/sops",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/sops",
   "options": {
     "version": {
       "type": "string",
@@ -17,7 +17,7 @@
     }
   },
   "dependsOn": {
-    "ghcr.io/hansehart/devcontainer-features/age:1": {}
+    "ghcr.io/agentic-software-engineers/devcontainer-features/age:1": {}
   },
   "customizations": {
     "o3s": {
