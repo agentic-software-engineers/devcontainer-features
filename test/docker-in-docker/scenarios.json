@@ -1,4 +1,12 @@
 {
+  "auto_privileged": {
+    "image": "ubuntu:24.04",
+    "remoteUser": "ubuntu",
+    "privileged": true,
+    "features": {
+      "docker-in-docker": {}
+    }
+  },
   "pinned_version": {
     "image": "ubuntu:24.04",
     "remoteUser": "ubuntu",
@@ -7,6 +15,25 @@
         "version": "29.10.1",
         "buildxVersion": "0.39.1",
         "composeVersion": "5.8.1"
+      }
+    }
+  },
+  "rootful_daemon": {
+    "image": "ubuntu:24.04",
+    "remoteUser": "ubuntu",
+    "privileged": true,
+    "features": {
+      "docker-in-docker": {
+        "mode": "rootful"
+      }
+    }
+  },
+  "rootful_refused": {
+    "image": "ubuntu:24.04",
+    "remoteUser": "ubuntu",
+    "features": {
+      "docker-in-docker": {
+        "mode": "rootful"
       }
     }
   },

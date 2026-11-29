@@ -15,7 +15,7 @@ check "the folders above the state dir belong to the dev user" bash -c '[ "$(sta
 check "DOCKER_CONFIG exported" bash -lc '[ "$DOCKER_CONFIG" = /home/ubuntu/.local/state/docker-in-docker ]'
 # A context needs no daemon, so creating one shows where the CLI keeps its config.
 check "the CLI writes its config to the state dir" \
-  bash -lc 'docker context create probe --docker host=unix:///run/docker-rootless.sock >/dev/null && test -d /home/ubuntu/.local/state/docker-in-docker/contexts'
+  bash -lc 'docker context create probe --docker host=unix:///run/docker.sock >/dev/null && test -d /home/ubuntu/.local/state/docker-in-docker/contexts'
 
 # This scenario keeps the state dir on the container filesystem, which the hook warns about.
 check "the hook reports the unmounted state dir" \

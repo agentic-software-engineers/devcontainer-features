@@ -2,13 +2,15 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# Options (uppercased by the CLI): VERSION, STATEDIR, BUILDXVERSION, COMPOSEVERSION.
+# Options (uppercased by the CLI): MODE, VERSION, STATEDIR, BUILDXVERSION, COMPOSEVERSION.
 FEATURE=docker-in-docker
+MODE="$(option MODE auto)"
 VERSION="$(option VERSION latest)"
 BUILDX_VERSION="$(option BUILDXVERSION latest)"
 COMPOSE_VERSION="$(option COMPOSEVERSION latest)"
 
 # Accept only options in the feature's format, before anything is installed.
+case "$MODE" in auto | rootless | rootful) ;; *) die "mode '$MODE' is not one of auto, rootless, rootful" ;; esac
 format='^(latest|[0-9]+(\.[0-9]+){0,2})$'
 require_version "$format"
 require_version "$format" "$BUILDX_VERSION" buildxVersion
@@ -71,15 +73,15 @@ install_program() {
   apt-mark hold docker-ce docker-ce-cli docker-ce-rootless-extras containerd.io
 }
 
-# Point login shells at the published socket, and the CLI config at the state dir when set.
+# Point the CLI config at the state dir when set.
 profile() {
-  echo 'export DOCKER_HOST=unix:///run/docker-rootless.sock'
   if [ -n "$STATE_DIR" ]; then echo "export DOCKER_CONFIG=\"$STATE_DIR\""; fi
 }
 
-# Record which user runs the daemon, for the entrypoint to start it as at start.
+# Record the dev user and the mode, which the entrypoint starts the daemon by.
 settings() {
-  record rootless-user "$_REMOTE_USER"$'\n'
+  record user "$_REMOTE_USER"$'\n'
+  record mode "$MODE"$'\n'
 }
 
 # Set up the dev user who runs the daemon, and ship the syscall profile it needs.

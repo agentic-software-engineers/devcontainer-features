@@ -1,23 +1,46 @@
 #!/usr/bin/env bash
 set -e
 
-# Read the user who runs the daemon, as recorded at build.
-RUSER="$(cat /usr/local/etc/docker-in-docker/rootless-user 2>/dev/null || true)"
+# Read the dev user and the mode, as recorded at build.
+RUSER="$(cat /usr/local/etc/docker-in-docker/user 2>/dev/null || true)"
+MODE="$(cat /usr/local/etc/docker-in-docker/mode 2>/dev/null || echo auto)"
+# Keep the store and the socket at Docker's own paths, so the CLI finds the daemon in either mode.
+DATA_ROOT=/var/lib/docker
+SOCKET=/run/docker.sock
+LOG=/tmp/dockerd.log
 
-# Start the daemon only for a known non-root user.
-if [ "$RUSER" = "root" ] || ! RUSER_ENT="$(getent passwd "$RUSER")"; then
-  echo "docker-in-docker: needs a non-root remoteUser, the daemon stays down" >&2
-  # Hand off to the container command.
+# Report whether the container runs with the privileges a rootful daemon needs: full administrative capability and a
+# writable /sys.
+privileged() {
+  local caps
+  caps="$(awk '/^CapEff:/ { print $2 }' /proc/self/status)"
+  (( (0x$caps >> 21) & 1 )) && awk '$5 == "/sys" { print $6 }' /proc/self/mountinfo | grep -q '^rw'
+}
+
+# Report whether a user namespace confines the container's root, so root inside is no root on the host.
+confined() {
+  [ "$(awk '$1 == 0 { print $2 }' /proc/self/uid_map)" != 0 ]
+}
+
+# Run rootful where the container runtime grants the privileges within a user namespace, and rootless otherwise, so a
+# root that is root on the host takes an explicit rootful mode.
+if [ "$MODE" = auto ]; then
+  if privileged && confined; then MODE=rootful; else MODE=rootless; fi
+fi
+# Keep a rootful daemon down in a container without the privileges, and say why.
+if [ "$MODE" = rootful ] && ! privileged; then
+  echo "docker-in-docker: rootful mode needs a privileged container runtime, the daemon stays down" | tee "$LOG" >&2
+  # Hand off to the container command, where there is one.
   exec "$@"
   exit 0
 fi
-
-# Derive the user's id, home and runtime directory.
-RUID="$(echo "$RUSER_ENT" | cut -d: -f3)"
-RHOME="$(echo "$RUSER_ENT" | cut -d: -f6)"
-RUNTIME_DIR="/run/user/${RUID}"
-# Keep the store at a fixed path, so a volume can hold it for any account.
-DATA_ROOT=/var/lib/docker-rootless
+# Start a rootless daemon only for a known non-root user.
+if [ "$MODE" = rootless ] && { [ "$RUSER" = "root" ] || ! RUSER_ENT="$(getent passwd "$RUSER")"; }; then
+  echo "docker-in-docker: rootless mode needs a non-root remoteUser, the daemon stays down" | tee "$LOG" >&2
+  # Hand off to the container command, where there is one.
+  exec "$@"
+  exit 0
+fi
 
 # Match the firewall backend to the host kernel.
 if type iptables-legacy > /dev/null 2>&1 \
@@ -66,38 +89,45 @@ fi
 [ -c /dev/net/tun ] \
   || echo "docker-in-docker: no /dev/net/tun, the daemon comes up without networking" >&2
 
-# Create the runtime and store directories for the daemon's user.
-mkdir -p "$RUNTIME_DIR" "$DATA_ROOT"
-# Keep the runtime directory, which holds the socket, private to that user.
-chmod 0700 "$RUNTIME_DIR"
-chown "$RUSER":"$RUSER" "$RUNTIME_DIR" "$DATA_ROOT" || true
-
-# Read the daemon's settings from the state dir the build recorded, or from the daemon's own
-# default place for its user.
+# Read the daemon's settings from the state dir the build recorded, or from the daemon's own default place.
 STATE_DIR="$(cat /usr/local/etc/docker-in-docker/state-dir 2>/dev/null || true)"
-if [ -n "$STATE_DIR" ]; then
-  CONFIG="${STATE_DIR}/daemon.json"
+
+if [ "$MODE" = rootless ]; then
+  # Derive the user's id, home and runtime directory.
+  RUID="$(echo "$RUSER_ENT" | cut -d: -f3)"
+  RHOME="$(echo "$RUSER_ENT" | cut -d: -f6)"
+  RUNTIME_DIR="/run/user/${RUID}"
+  # Create the runtime and store directories for the daemon's user.
+  mkdir -p "$RUNTIME_DIR" "$DATA_ROOT"
+  # Keep the runtime directory, which holds the socket, private to that user.
+  chmod 0700 "$RUNTIME_DIR"
+  chown "$RUSER":"$RUSER" "$RUNTIME_DIR" "$DATA_ROOT" || true
+  CONFIG="${STATE_DIR:-${RHOME}/.config/docker}/daemon.json"
+  # Give the id-mapping helpers the capabilities they run with.
+  for b in /usr/bin/newuidmap /usr/bin/newgidmap; do
+    chmod u-s "$b" 2>/dev/null || true
+    setcap cap_setuid,cap_setgid+ep "$b" 2>/dev/null || true
+  done
+  # Lead the default socket to the user's daemon.
+  ln -sfn "${RUNTIME_DIR}/docker.sock" "$SOCKET"
 else
-  CONFIG="${RHOME}/.config/docker/daemon.json"
+  mkdir -p "$DATA_ROOT"
+  CONFIG="${STATE_DIR:-/etc/docker}/daemon.json"
 fi
-
-# Give the id-mapping helpers the capabilities they run with.
-for b in /usr/bin/newuidmap /usr/bin/newgidmap; do
-  chmod u-s "$b" 2>/dev/null || true
-  setcap cap_setuid,cap_setgid+ep "$b" 2>/dev/null || true
-done
-
-# Publish the socket under a fixed name for every account.
-ln -sfn "${RUNTIME_DIR}/docker.sock" /run/docker-rootless.sock
 
 start_dockerd() {
   local flags=()
   # Clear pid files from an earlier run, so the daemon starts fresh.
   find /run /var/run -iname 'docker*.pid' -delete 2>/dev/null || true
   find /run /var/run -iname 'container*.pid' -delete 2>/dev/null || true
-  # Point the daemon at its settings in the state dir once they are there.
-  if [ -n "$STATE_DIR" ] && [ -f "$CONFIG" ]; then flags+=(--config-file "$CONFIG"); fi
+  # Point the daemon at its settings once they are there.
+  if [ -f "$CONFIG" ]; then flags+=(--config-file "$CONFIG"); fi
 
+  if [ "$MODE" = rootful ]; then
+    # Run the daemon as root on the default socket, which the docker group reaches.
+    dockerd "${flags[@]}" --data-root "$DATA_ROOT" --group docker --storage-driver=overlay2 > "$LOG" 2>&1
+    return
+  fi
   # Run the daemon as its user in the dev container's network namespace, so its pulls and builds reach what the dev
   # container reaches, a proxy on its loopback included, with userspace networking for its containers and a private
   # pid namespace.
@@ -109,7 +139,7 @@ start_dockerd() {
     DOCKERD_ROOTLESS_ROOTLESSKIT_NET=slirp4netns \
     DOCKERD_ROOTLESS_ROOTLESSKIT_DETACH_NETNS=true \
     DOCKERD_ROOTLESS_ROOTLESSKIT_FLAGS="--pidns" \
-    dockerd-rootless.sh "${flags[@]}" --data-root "$DATA_ROOT" --storage-driver=overlay2 > /tmp/dockerd.log 2>&1
+    dockerd-rootless.sh "${flags[@]}" --data-root "$DATA_ROOT" --storage-driver=overlay2 > "$LOG" 2>&1
 }
 
 # Name the settings' current version, so the supervisor sees when they arrive or change.
@@ -137,8 +167,8 @@ supervise() {
       wait "$pid" 2>/dev/null || true
       failures=$((failures + 1))
       # Copy the daemon's log into the container log, where every run can read it.
-      echo "docker-in-docker: rootless dockerd exited" >&2
-      cat /tmp/dockerd.log >&2 || true
+      echo "docker-in-docker: dockerd exited" >&2
+      cat "$LOG" >&2 || true
       sleep 2
     else
       # Wait for new settings before trying again.

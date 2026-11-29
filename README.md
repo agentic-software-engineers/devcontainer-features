@@ -21,7 +21,7 @@
 | **age** | A simple, modern and secure file-encryption tool. | `ghcr.io/agentic-software-engineers/devcontainer-features/age` |
 | **Claude Code CLI** | Anthropic's official command-line tool for agentic coding with Claude. | `ghcr.io/agentic-software-engineers/devcontainer-features/claude-code` |
 | **Codex CLI** | OpenAI's official command-line tool for agentic coding with Codex. | `ghcr.io/agentic-software-engineers/devcontainer-features/codex` |
-| **Docker (Docker in Docker)** | A rootless Docker engine for building and running containers inside the dev container. | `ghcr.io/agentic-software-engineers/devcontainer-features/docker-in-docker` |
+| **Docker (Docker in Docker)** | A Docker engine for building and running containers inside the dev container, rootless unless the container runtime grants the privileges within a user namespace. | `ghcr.io/agentic-software-engineers/devcontainer-features/docker-in-docker` |
 | **gh (GitHub CLI)** | GitHub's official command-line tool for issues, pull requests and releases. | `ghcr.io/agentic-software-engineers/devcontainer-features/gh` |
 | **glab (GitLab CLI)** | GitLab's official command-line tool for issues, merge requests and releases. | `ghcr.io/agentic-software-engineers/devcontainer-features/glab` |
 | **Go** | The Go programming language toolchain, with go and gofmt for building and formatting code. | `ghcr.io/agentic-software-engineers/devcontainer-features/go` |
