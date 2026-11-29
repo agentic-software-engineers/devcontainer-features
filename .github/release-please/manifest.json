@@ -2,7 +2,7 @@
   "src/age": "1.4.1",
   "src/claude-code": "3.2.1",
   "src/codex": "3.2.1",
-  "src/docker-in-docker": "5.0.2",
+  "src/docker-in-docker": "5.0.3",
   "src/headless-chrome": "1.3.1",
   "src/latex": "3.3.1",
   "src/node": "5.2.1",
