@@ -8,6 +8,8 @@ MODE="$(cat /usr/local/etc/docker-in-docker/mode 2>/dev/null || echo auto)"
 DATA_ROOT=/var/lib/docker
 SOCKET=/run/docker.sock
 LOG=/tmp/dockerd.log
+# Keep NRI plugins where the daemon looks for them by default.
+NRI_PLUGINS=/usr/libexec/docker/nri-plugins
 
 # Report whether the container runs with the privileges a rootful daemon needs: full administrative capability and a
 # writable /sys.
@@ -15,6 +17,19 @@ privileged() {
   local caps
   caps="$(awk '/^CapEff:/ { print $2 }' /proc/self/status)"
   (( (0x$caps >> 21) & 1 )) && awk '$5 == "/sys" { print $6 }' /proc/self/mountinfo | grep -q '^rw'
+}
+
+# Report whether the default folder holds an NRI plugin the daemon can start.
+nri_plugins() {
+  find "$NRI_PLUGINS" -maxdepth 1 -type f -perm -u+x 2>/dev/null | grep -q .
+}
+
+# Report whether the engine runs NRI plugins, which it does from 29.2 on.
+nri_engine() {
+  local version major minor
+  version="$(dockerd --version | sed -n 's/^Docker version \([0-9]*\)\.\([0-9]*\).*/\1 \2/p')"
+  read -r major minor <<< "$version"
+  [ -n "$major" ] && { [ "$major" -gt 29 ] || { [ "$major" -eq 29 ] && [ "$minor" -ge 2 ]; }; }
 }
 
 # Report whether a user namespace confines the container's root, so root inside is no root on the host.
@@ -124,6 +139,14 @@ start_dockerd() {
   if [ -f "$CONFIG" ]; then flags+=(--config-file "$CONFIG"); fi
 
   if [ "$MODE" = rootful ]; then
+    # Run the NRI plugins the default folder holds, on an engine that runs them.
+    if nri_plugins; then
+      if nri_engine; then
+        flags+=(--nri-opts=enable=true)
+      else
+        echo "docker-in-docker: NRI plugins run on Engine 29.2 and later, the daemon starts without them" >&2
+      fi
+    fi
     # Run the daemon as root on the default socket, which the docker group reaches.
     dockerd "${flags[@]}" --data-root "$DATA_ROOT" --group docker --storage-driver=overlay2 > "$LOG" 2>&1
     return
