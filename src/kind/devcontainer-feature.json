@@ -21,6 +21,11 @@
       "description": "If set, puts this feature's data at this path, which must be inside the remote user's home. Mount a volume there to persist it across rebuilds."
     }
   },
+  "dependsOn": {
+    "ghcr.io/agentic-software-engineers/devcontainer-features/docker-in-docker:6": {
+      "mode": "rootful"
+    }
+  },
   "customizations": {
     "o3s": {
       "hosts": [
