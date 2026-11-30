@@ -1,6 +1,6 @@
 {
   "id": "docker-in-docker",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "name": "Docker (Docker in Docker)",
   "description": "A Docker engine for building and running containers inside the dev container, rootless unless the container runtime grants the privileges within a user namespace.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/docker-in-docker",
