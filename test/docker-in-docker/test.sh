@@ -21,7 +21,7 @@ check "root leaves the socket unlinked" bash -c '[ "$(id -u)" = 0 ] && [ ! -e /r
 check "settings in the feature's config dir" test -f /usr/local/etc/docker-in-docker/user
 check "auto mode recorded by default" bash -c '[ "$(cat /usr/local/etc/docker-in-docker/mode)" = auto ]'
 check "seccomp profile in the shipped data" test -f /usr/local/share/docker-in-docker/seccomp.json
-# The daemon's config arrives as a file o3s copies in, so the build records none.
+# The daemon's config arrives as a file the environment copies in, so the build records none.
 check "no recorded daemon config" test ! -e /usr/local/etc/docker-in-docker/requested-daemon.json
 # The shared hook reads the state dir the build recorded.
 check "the state dir recorded for the hook" test -f /usr/local/etc/docker-in-docker/state-dir

@@ -20,7 +20,7 @@ project="$(mktemp -d)"
 printf 'package main\n\nimport "fmt"\n\nfunc main() { fmt.Println("hello from go") }\n' > "$project/main.go"
 check "a program builds and runs" bash -lc "cd '$project' && go run main.go | grep -qx 'hello from go'"
 
-# The feature keeps Go's own toolchain setting, which o3s hardens through its env.
+# The feature keeps Go's own toolchain setting, which the environment hardens through its variables.
 check "toolchain left at Go's default" bash -lc '[ "$(go env GOTOOLCHAIN)" = auto ]'
 
 # Installed tools land on the PATH.

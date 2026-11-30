@@ -16,7 +16,7 @@ check "opencode installed as a single binary" test -x /usr/local/bin/opencode
 # ripgrep is on the PATH, so the tool's searches need no download.
 check "ripgrep on PATH" bash -lc "command -v rg"
 
-# Updates keep the vendor default, which o3s hardens through its env.
+# Updates keep the vendor default, which the environment hardens through its variables.
 check "updates left at the vendor default" bash -lc '[ -z "${OPENCODE_DISABLE_AUTOUPDATE:-}" ]'
 
 # The config dir keeps the vendor default when no state dir is set.
