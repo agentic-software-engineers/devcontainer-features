@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.1.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/docker-in-docker-6.0.0...docker-in-docker-6.1.0) (2026-11-30)
+
+
+### Features
+
+* **docker-in-docker:** run the NRI plugins the default folder holds ([#305](https://github.com/agentic-software-engineers/devcontainer-features/issues/305)) ([53f1335](https://github.com/agentic-software-engineers/devcontainer-features/commit/53f133576e812de39f728f1fe315ef82d8c80822))
+
 ## [6.0.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/docker-in-docker-5.0.3...docker-in-docker-6.0.0) (2026-11-29)
 
 
