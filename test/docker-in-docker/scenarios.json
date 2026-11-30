@@ -7,6 +7,18 @@
       "docker-in-docker": {}
     }
   },
+  "nri_plugins": {
+    "build": {
+      "dockerfile": "Dockerfile"
+    },
+    "remoteUser": "ubuntu",
+    "privileged": true,
+    "features": {
+      "docker-in-docker": {
+        "mode": "rootful"
+      }
+    }
+  },
   "pinned_version": {
     "image": "ubuntu:24.04",
     "remoteUser": "ubuntu",
