@@ -22,6 +22,9 @@
     "remoteUser": "ubuntu",
     "privileged": true,
     "features": {
+      "docker-in-docker": {
+        "mode": "rootful"
+      },
       "kind": {}
     }
   },
