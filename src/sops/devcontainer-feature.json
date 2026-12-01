@@ -1,7 +1,7 @@
 {
   "id": "sops",
   "version": "3.0.0",
-  "name": "sops",
+  "name": "Sops",
   "description": "A tool for encrypting, editing and injecting secrets in config files.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/sops",
   "options": {

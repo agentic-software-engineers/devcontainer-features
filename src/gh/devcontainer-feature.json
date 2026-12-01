@@ -1,7 +1,7 @@
 {
   "id": "gh",
   "version": "1.2.1",
-  "name": "gh (GitHub CLI)",
+  "name": "GitHub CLI (gh)",
   "description": "GitHub's official command-line tool for issues, pull requests and releases.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/gh",
   "options": {
