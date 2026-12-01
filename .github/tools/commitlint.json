@@ -14,7 +14,7 @@
         "claude-code",
         "codex",
         "deps",
-        "docker-in-docker",
+        "dind",
         "docs",
         "gh",
         "glab",

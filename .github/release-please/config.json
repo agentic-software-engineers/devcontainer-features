@@ -25,7 +25,7 @@
     "src/age": { "component": "age" },
     "src/claude-code": { "component": "claude-code" },
     "src/codex": { "component": "codex" },
-    "src/docker-in-docker": { "component": "docker-in-docker" },
+    "src/dind": { "component": "dind" },
     "src/gh": { "component": "gh" },
     "src/glab": { "component": "glab" },
     "src/go": { "component": "go" },

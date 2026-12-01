@@ -3,7 +3,7 @@ set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
 # Options (uppercased by the CLI): MODE, VERSION, STATEDIR, BUILDXVERSION, COMPOSEVERSION.
-FEATURE=docker-in-docker
+FEATURE=dind
 MODE="$(option MODE auto)"
 VERSION="$(option VERSION latest)"
 BUILDX_VERSION="$(option BUILDXVERSION latest)"

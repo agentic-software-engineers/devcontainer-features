@@ -4,7 +4,7 @@
     "remoteUser": "ubuntu",
     "privileged": true,
     "features": {
-      "docker-in-docker": {}
+      "dind": {}
     }
   },
   "nri_plugins": {
@@ -14,7 +14,7 @@
     "remoteUser": "ubuntu",
     "privileged": true,
     "features": {
-      "docker-in-docker": {
+      "dind": {
         "mode": "rootful"
       }
     }
@@ -23,7 +23,7 @@
     "image": "ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db",
     "remoteUser": "ubuntu",
     "features": {
-      "docker-in-docker": {
+      "dind": {
         "version": "29.10.1",
         "buildxVersion": "0.39.1",
         "composeVersion": "5.8.1"
@@ -35,7 +35,7 @@
     "remoteUser": "ubuntu",
     "privileged": true,
     "features": {
-      "docker-in-docker": {
+      "dind": {
         "mode": "rootful"
       }
     }
@@ -44,7 +44,7 @@
     "image": "ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db",
     "remoteUser": "ubuntu",
     "features": {
-      "docker-in-docker": {
+      "dind": {
         "mode": "rootful"
       }
     }
@@ -58,7 +58,7 @@
       "--security-opt",
       "apparmor=unconfined",
       "--security-opt",
-      "seccomp=${localEnv:PWD}/src/docker-in-docker/seccomp.json",
+      "seccomp=${localEnv:PWD}/src/dind/seccomp.json",
       "--security-opt",
       "systempaths=unconfined",
       "--cap-drop",
@@ -76,8 +76,8 @@
     },
     "postStartCommand": "tinyproxy",
     "features": {
-      "docker-in-docker": {
-        "stateDir": "/home/ubuntu/.local/state/docker-in-docker"
+      "dind": {
+        "stateDir": "/home/ubuntu/.local/state/dind"
       }
     }
   },
@@ -85,8 +85,8 @@
     "image": "ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db",
     "remoteUser": "ubuntu",
     "features": {
-      "docker-in-docker": {
-        "stateDir": "/home/ubuntu/.local/state/docker-in-docker"
+      "dind": {
+        "stateDir": "/home/ubuntu/.local/state/dind"
       }
     }
   }
