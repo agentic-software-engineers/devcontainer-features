@@ -1,7 +1,7 @@
 {
   "id": "kind",
   "version": "1.0.1",
-  "name": "kind (Kubernetes in Docker)",
+  "name": "Kubernetes (KinD)",
   "description": "A tool for running local Kubernetes clusters in Docker containers, with kubectl for driving them.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/kind",
   "options": {
