@@ -146,7 +146,7 @@
     {
       "customType": "regex",
       "description": "Keep the pinned Chrome for Testing release in its test on the newest stable release.",
-      "managerFilePatterns": ["/^test/headless-chrome/scenarios\\.json$/", "/^test/headless-chrome/pinned_version\\.sh$/"],
+      "managerFilePatterns": ["/^test/chrome-headless-shell/scenarios\\.json$/", "/^test/chrome-headless-shell/pinned_version\\.sh$/"],
       "matchStrings": ["(?<currentValue>\\d+\\.\\d+\\.\\d+\\.\\d+)"],
       "datasourceTemplate": "custom.chrome-for-testing",
       "depNameTemplate": "chrome-headless-shell",
