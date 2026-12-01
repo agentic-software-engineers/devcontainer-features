@@ -70,8 +70,8 @@
       "customType": "regex",
       "description": "Keep the pinned Docker engine release in its test on the newest release.",
       "managerFilePatterns": [
-        "/^test/docker-in-docker/scenarios\\.json$/",
-        "/^test/docker-in-docker/pinned_version\\.sh$/"
+        "/^test/dind/scenarios\\.json$/",
+        "/^test/dind/pinned_version\\.sh$/"
       ],
       "matchStrings": [
         "\"version\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
@@ -87,8 +87,8 @@
       "customType": "regex",
       "description": "Keep the pinned Docker buildx release in its test on the newest release.",
       "managerFilePatterns": [
-        "/^test/docker-in-docker/scenarios\\.json$/",
-        "/^test/docker-in-docker/pinned_version\\.sh$/"
+        "/^test/dind/scenarios\\.json$/",
+        "/^test/dind/pinned_version\\.sh$/"
       ],
       "matchStrings": [
         "\"buildxVersion\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
@@ -104,8 +104,8 @@
       "customType": "regex",
       "description": "Keep the pinned Docker compose release in its test on the newest release.",
       "managerFilePatterns": [
-        "/^test/docker-in-docker/scenarios\\.json$/",
-        "/^test/docker-in-docker/pinned_version\\.sh$/"
+        "/^test/dind/scenarios\\.json$/",
+        "/^test/dind/pinned_version\\.sh$/"
       ],
       "matchStrings": [
         "\"composeVersion\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",

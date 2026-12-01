@@ -2,7 +2,7 @@
 
 <p align="center">
   <img src="https://cdn.simpleicons.org/claude" alt="Claude Code CLI" title="Claude Code CLI" height="48">
-  <img src="https://cdn.simpleicons.org/docker" alt="Docker (Docker in Docker)" title="Docker (Docker in Docker)" height="48">
+  <img src="https://cdn.simpleicons.org/docker" alt="Docker (DinD)" title="Docker (DinD)" height="48">
   <img src="https://cdn.simpleicons.org/github" alt="gh (GitHub CLI)" title="gh (GitHub CLI)" height="48">
   <img src="https://cdn.simpleicons.org/gitlab" alt="glab (GitLab CLI)" title="glab (GitLab CLI)" height="48">
   <img src="https://cdn.simpleicons.org/go" alt="Go" title="Go" height="48">
@@ -21,7 +21,7 @@
 | **age** | A simple, modern and secure file-encryption tool. | `ghcr.io/agentic-software-engineers/devcontainer-features/age` |
 | **Claude Code CLI** | Anthropic's official command-line tool for agentic coding with Claude. | `ghcr.io/agentic-software-engineers/devcontainer-features/claude-code` |
 | **Codex CLI** | OpenAI's official command-line tool for agentic coding with Codex. | `ghcr.io/agentic-software-engineers/devcontainer-features/codex` |
-| **Docker (Docker in Docker)** | A Docker engine for building and running containers inside the dev container, rootless unless the container runtime grants the privileges within a user namespace. | `ghcr.io/agentic-software-engineers/devcontainer-features/docker-in-docker` |
+| **Docker (DinD)** | A Docker engine for building and running containers inside the dev container, rootless unless the container runtime grants the privileges within a user namespace. | `ghcr.io/agentic-software-engineers/devcontainer-features/dind` |
 | **gh (GitHub CLI)** | GitHub's official command-line tool for issues, pull requests and releases. | `ghcr.io/agentic-software-engineers/devcontainer-features/gh` |
 | **glab (GitLab CLI)** | GitLab's official command-line tool for issues, merge requests and releases. | `ghcr.io/agentic-software-engineers/devcontainer-features/glab` |
 | **Go** | The Go programming language toolchain, with go and gofmt for building and formatting code. | `ghcr.io/agentic-software-engineers/devcontainer-features/go` |

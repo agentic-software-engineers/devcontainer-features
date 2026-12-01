@@ -2,8 +2,8 @@
 set -e
 
 # Read the dev user and the mode, as recorded at build.
-RUSER="$(cat /usr/local/etc/docker-in-docker/user 2>/dev/null || true)"
-MODE="$(cat /usr/local/etc/docker-in-docker/mode 2>/dev/null || echo auto)"
+RUSER="$(cat /usr/local/etc/dind/user 2>/dev/null || true)"
+MODE="$(cat /usr/local/etc/dind/mode 2>/dev/null || echo auto)"
 # Keep the store and the socket at Docker's own paths, so the CLI finds the daemon in either mode.
 DATA_ROOT=/var/lib/docker
 SOCKET=/run/docker.sock
@@ -44,14 +44,14 @@ if [ "$MODE" = auto ]; then
 fi
 # Keep a rootful daemon down in a container without the privileges, and say why.
 if [ "$MODE" = rootful ] && ! privileged; then
-  echo "docker-in-docker: rootful mode needs a privileged container runtime, the daemon stays down" | tee "$LOG" >&2
+  echo "dind: rootful mode needs a privileged container runtime, the daemon stays down" | tee "$LOG" >&2
   # Hand off to the container command, where there is one.
   exec "$@"
   exit 0
 fi
 # Start a rootless daemon only for a known non-root user.
 if [ "$MODE" = rootless ] && { [ "$RUSER" = "root" ] || ! RUSER_ENT="$(getent passwd "$RUSER")"; }; then
-  echo "docker-in-docker: rootless mode needs a non-root remoteUser, the daemon stays down" | tee "$LOG" >&2
+  echo "dind: rootless mode needs a non-root remoteUser, the daemon stays down" | tee "$LOG" >&2
   # Hand off to the container command, where there is one.
   exec "$@"
   exit 0
@@ -102,10 +102,10 @@ if [ ! -c /dev/net/tun ]; then
 fi
 # Name a missing network device here, where the cause is clear.
 [ -c /dev/net/tun ] \
-  || echo "docker-in-docker: no /dev/net/tun, the daemon comes up without networking" >&2
+  || echo "dind: no /dev/net/tun, the daemon comes up without networking" >&2
 
 # Read the daemon's settings from the state dir the build recorded, or from the daemon's own default place.
-STATE_DIR="$(cat /usr/local/etc/docker-in-docker/state-dir 2>/dev/null || true)"
+STATE_DIR="$(cat /usr/local/etc/dind/state-dir 2>/dev/null || true)"
 
 if [ "$MODE" = rootless ]; then
   # Derive the user's id, home and runtime directory.
@@ -144,7 +144,7 @@ start_dockerd() {
       if nri_engine; then
         flags+=(--nri-opts=enable=true)
       else
-        echo "docker-in-docker: NRI plugins run on Engine 29.2 and later, the daemon starts without them" >&2
+        echo "dind: NRI plugins run on Engine 29.2 and later, the daemon starts without them" >&2
       fi
     fi
     # Run the daemon as root on the default socket, which the docker group reaches.
@@ -181,7 +181,7 @@ supervise() {
       pid=$!
       while kill -0 "$pid" 2>/dev/null && [ "$(config_stamp)" = "$stamp" ]; do sleep 2; done
       if [ "$(config_stamp)" != "$stamp" ]; then
-        echo "docker-in-docker: ${CONFIG} changed, restarting the daemon" >&2
+        echo "dind: ${CONFIG} changed, restarting the daemon" >&2
         kill -TERM -- "-$pid" 2>/dev/null || true
         wait "$pid" 2>/dev/null || true
         failures=0
@@ -190,7 +190,7 @@ supervise() {
       wait "$pid" 2>/dev/null || true
       failures=$((failures + 1))
       # Copy the daemon's log into the container log, where every run can read it.
-      echo "docker-in-docker: dockerd exited" >&2
+      echo "dind: dockerd exited" >&2
       cat "$LOG" >&2 || true
       sleep 2
     else
