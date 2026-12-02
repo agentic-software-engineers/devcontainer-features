@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/kind-1.0.1...kind-1.1.0) (2026-12-02)
+
+
+### Features
+
+* **kind:** depend on a rootful Docker engine ([#310](https://github.com/agentic-software-engineers/devcontainer-features/issues/310)) ([afc72be](https://github.com/agentic-software-engineers/devcontainer-features/commit/afc72be2bf8d28a73ab545589f1467ef9f543f36))
+* **repo:** name each feature after its id ([#320](https://github.com/agentic-software-engineers/devcontainer-features/issues/320)) ([cdc330d](https://github.com/agentic-software-engineers/devcontainer-features/commit/cdc330d46c726f42fc165b1f5af372b0e164cc03))
+
+
+### Bug Fixes
+
+* **kind:** leave the choice of a Docker engine to the dev container ([#313](https://github.com/agentic-software-engineers/devcontainer-features/issues/313)) ([5e0b2ce](https://github.com/agentic-software-engineers/devcontainer-features/commit/5e0b2ce8d350e9e9faa1457a1574e943b1f90aa3))
+
 ## [1.0.1](https://github.com/agentic-software-engineers/devcontainer-features/compare/kind-1.0.0...kind-1.0.1) (2026-11-29)
 
 

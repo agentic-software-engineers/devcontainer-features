@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/chrome-headless-shell-1.3.1...chrome-headless-shell-2.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **chrome-headless-shell:** name the feature after its build ([#322](https://github.com/agentic-software-engineers/devcontainer-features/issues/322))
+
+### Features
+
+* **chrome-headless-shell:** name the feature after its build ([#322](https://github.com/agentic-software-engineers/devcontainer-features/issues/322)) ([632d867](https://github.com/agentic-software-engineers/devcontainer-features/commit/632d867cd338c9e915f759be3d80d956de7f3bdd))
+
 ## [1.3.1](https://github.com/agentic-software-engineers/devcontainer-features/compare/headless-chrome-1.3.0...headless-chrome-1.3.1) (2026-11-29)
 
 
