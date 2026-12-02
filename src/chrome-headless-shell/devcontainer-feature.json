@@ -1,9 +1,9 @@
 {
-  "id": "headless-chrome",
+  "id": "chrome-headless-shell",
   "version": "1.3.1",
-  "name": "Headless Chrome",
+  "name": "Chrome Headless Shell",
   "description": "A headless Chrome build for browser automation and rendering.",
-  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/headless-chrome",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/chrome-headless-shell",
   "options": {
     "version": {
       "type": "string",
@@ -20,5 +20,6 @@
   },
   "customizations": {
     "o3s": {}
-  }
+  },
+  "legacyIds": ["headless-chrome"]
 }

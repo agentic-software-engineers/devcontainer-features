@@ -11,6 +11,7 @@
       "always",
       [
         "age",
+        "chrome-headless-shell",
         "claude-code",
         "codex",
         "deps",
@@ -19,7 +20,6 @@
         "gh",
         "glab",
         "go",
-        "headless-chrome",
         "kind",
         "latex",
         "lib",

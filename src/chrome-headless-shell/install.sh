@@ -3,7 +3,7 @@ set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
 # Options (uppercased by the CLI): VERSION.
-FEATURE=headless-chrome
+FEATURE=chrome-headless-shell
 VERSION="$(option VERSION latest)"
 
 # Accept only options in the feature's format, before anything is installed.
