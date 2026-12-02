@@ -5,7 +5,7 @@
 <h1 align="center">Dev Container Features</h1>
 
 <p align="center">
-  <b>Every tool installed the same way: pinned, verified and ready.</b>
+  <b>Any tool. One line. Every container.</b>
 </p>
 
 <p align="center">
