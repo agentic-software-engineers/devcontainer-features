@@ -1,5 +1,16 @@
 # Changelog
 
+## [7.0.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/dind-6.1.0...dind-7.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **dind:** name the docker-in-docker feature dind ([#321](https://github.com/agentic-software-engineers/devcontainer-features/issues/321))
+
+### Features
+
+* **dind:** name the docker-in-docker feature dind ([#321](https://github.com/agentic-software-engineers/devcontainer-features/issues/321)) ([ce627bb](https://github.com/agentic-software-engineers/devcontainer-features/commit/ce627bbe2a149e25e1e07c0e11ad94aaceb4194c))
+
 ## [6.1.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/docker-in-docker-6.0.0...docker-in-docker-6.1.0) (2026-11-30)
 
 

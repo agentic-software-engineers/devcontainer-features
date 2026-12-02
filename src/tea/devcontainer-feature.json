@@ -1,6 +1,6 @@
 {
   "id": "tea",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "name": "Gitea CLI (tea)",
   "description": "Gitea's official command-line tool for issues, pull requests and releases.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/tea",
