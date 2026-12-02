@@ -5,7 +5,7 @@
 <h1 align="center">Dev Container Features</h1>
 
 <p align="center">
-  <b>Any tool. One line. Every container.</b>
+  <b>One line. Every container. Any tool.</b>
 </p>
 
 <p align="center">
