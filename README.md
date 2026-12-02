@@ -1,4 +1,12 @@
-# Dev Container Features
+<p align="center">
+  <img src=".github/assets/logo.svg" alt="Dev Container Features logo" width="170">
+</p>
+
+<h1 align="center">Dev Container Features</h1>
+
+<p align="center">
+  <b>Any tool. One line. Every container.</b>
+</p>
 
 <p align="center">
   <img src="https://cdn.simpleicons.org/googlechrome" alt="Chrome Headless Shell" title="Chrome Headless Shell" height="48">
