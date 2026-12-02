@@ -1,4 +1,12 @@
-# Dev Container Features
+<p align="center">
+  <img src=".github/assets/logo.svg" alt="Dev Container Features logo" width="170">
+</p>
+
+<h1 align="center">Dev Container Features</h1>
+
+<p align="center">
+  <b>Every tool installed the same way: pinned, verified and ready.</b>
+</p>
 
 <p align="center">
   <img src="https://cdn.simpleicons.org/claude" alt="Claude Code" title="Claude Code" height="48">
