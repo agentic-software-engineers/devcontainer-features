@@ -11,6 +11,7 @@
       "always",
       [
         "age",
+        "blender",
         "chrome-headless-shell",
         "claude-code",
         "codex",

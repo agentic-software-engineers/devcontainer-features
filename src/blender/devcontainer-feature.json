@@ -1,0 +1,17 @@
+{
+  "id": "blender",
+  "version": "1.0.0",
+  "name": "Blender",
+  "description": "The Blender 3D suite, run headless for scripted modelling, rendering and export, on amd64.",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/blender",
+  "options": {
+    "version": {
+      "type": "string",
+      "default": "latest",
+      "description": "Channel (latest), a release line (major or major.minor), or an exact version (major.minor.patch)."
+    }
+  },
+  "customizations": {
+    "o3s": {}
+  }
+}

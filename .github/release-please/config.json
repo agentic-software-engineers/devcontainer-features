@@ -23,6 +23,7 @@
   ],
   "packages": {
     "src/age": { "component": "age" },
+    "src/blender": { "component": "blender" },
     "src/chrome-headless-shell": { "component": "chrome-headless-shell" },
     "src/claude-code": { "component": "claude-code" },
     "src/codex": { "component": "codex" },
