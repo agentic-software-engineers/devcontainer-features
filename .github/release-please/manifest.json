@@ -14,5 +14,6 @@
   "src/gh": "1.3.0",
   "src/opencode": "1.1.0",
   "src/glab": "1.1.0",
-  "src/kind": "1.1.0"
+  "src/kind": "1.1.0",
+  "src/blender": "1.0.0"
 }
