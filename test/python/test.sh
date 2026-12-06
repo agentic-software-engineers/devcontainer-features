@@ -16,6 +16,9 @@ check "the container names the Pythons' home" bash -c '[ "$UV_PYTHON_INSTALL_DIR
 check "a process without the profile runs python3" bash --noprofile --norc -c 'python3 --version'
 check "the home holds none of the Pythons" bash -c '[ ! -e "$HOME/.local/share/uv/python" ]'
 
+# The interpreter the editor settings name runs.
+check "the editor's interpreter runs" bash --noprofile --norc -c '/opt/python/bin/python --version'
+
 # uv finds the installed Python as one it manages.
 check "uv finds the installed Python" bash -lc 'uv python find >/dev/null'
 
