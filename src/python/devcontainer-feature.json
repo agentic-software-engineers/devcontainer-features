@@ -30,7 +30,10 @@
         "charliermarsh.ruff",
         "ms-python.mypy-type-checker",
         "ms-python.python"
-      ]
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/opt/python/bin/python"
+      }
     },
     "o3s": {
       "hosts": [
