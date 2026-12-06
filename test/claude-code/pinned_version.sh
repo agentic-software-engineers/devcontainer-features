@@ -4,7 +4,7 @@ set -e
 # Import the test library
 source dev-container-features-test-lib
 
-check "pinned to 2.1.335" bash -lc "claude --version | grep -qwF '2.1.335'"
+check "pinned to 2.1.336" bash -lc "claude --version | grep -qwF '2.1.336'"
 
 # Report result
 reportResults
