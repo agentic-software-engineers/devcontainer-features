@@ -34,6 +34,11 @@
       ],
       "default": "auto",
       "description": "How the daemon runs. Auto runs it rootless, and rootful only where the container runtime grants the privileges within a user namespace. Rootless always runs it rootless. Rootful runs it rootful wherever the runtime grants the privileges."
+    },
+    "nriPluginPath": {
+      "type": "string",
+      "default": "/usr/libexec/docker/nri-plugins",
+      "description": "The folder the rootful daemon looks for NRI plugins in, as an absolute path. The daemon runs them where the folder holds one."
     }
   },
   "entrypoint": "/usr/local/libexec/dind/docker-init.sh",

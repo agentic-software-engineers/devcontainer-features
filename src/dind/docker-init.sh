@@ -8,8 +8,8 @@ MODE="$(cat /usr/local/etc/dind/mode 2>/dev/null || echo auto)"
 DATA_ROOT=/var/lib/docker
 SOCKET=/run/docker.sock
 LOG=/tmp/dockerd.log
-# Keep NRI plugins where the daemon looks for them by default.
-NRI_PLUGINS=/usr/libexec/docker/nri-plugins
+# Read the folder the daemon looks for NRI plugins in, as recorded at build, and the daemon's own default where none is.
+NRI_PLUGINS="$(cat /usr/local/etc/dind/nri-plugin-path 2>/dev/null || echo /usr/libexec/docker/nri-plugins)"
 
 # Report whether the container runs with the privileges a rootful daemon needs: full administrative capability and a
 # writable /sys.
@@ -19,7 +19,7 @@ privileged() {
   (( (0x$caps >> 21) & 1 )) && awk '$5 == "/sys" { print $6 }' /proc/self/mountinfo | grep -q '^rw'
 }
 
-# Report whether the default folder holds an NRI plugin the daemon can start.
+# Report whether the plugin folder holds an NRI plugin the daemon can start.
 nri_plugins() {
   find "$NRI_PLUGINS" -maxdepth 1 -type f -perm -u+x 2>/dev/null | grep -q .
 }
@@ -139,10 +139,10 @@ start_dockerd() {
   if [ -f "$CONFIG" ]; then flags+=(--config-file "$CONFIG"); fi
 
   if [ "$MODE" = rootful ]; then
-    # Run the NRI plugins the default folder holds, on an engine that runs them.
+    # Run the NRI plugins the plugin folder holds, on an engine that runs them.
     if nri_plugins; then
       if nri_engine; then
-        flags+=(--nri-opts=enable=true)
+        flags+=("--nri-opts=enable=true,plugin-path=$NRI_PLUGINS")
       else
         echo "dind: NRI plugins run on Engine 29.2 and later, the daemon starts without them" >&2
       fi

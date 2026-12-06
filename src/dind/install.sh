@@ -2,12 +2,13 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# Options (uppercased by the CLI): MODE, VERSION, STATEDIR, BUILDXVERSION, COMPOSEVERSION.
+# Options (uppercased by the CLI): MODE, VERSION, STATEDIR, BUILDXVERSION, COMPOSEVERSION, NRIPLUGINPATH.
 FEATURE=dind
 MODE="$(option MODE auto)"
 VERSION="$(option VERSION latest)"
 BUILDX_VERSION="$(option BUILDXVERSION latest)"
 COMPOSE_VERSION="$(option COMPOSEVERSION latest)"
+NRI_PLUGIN_PATH="$(option NRIPLUGINPATH /usr/libexec/docker/nri-plugins)"
 
 # Accept only options in the feature's format, before anything is installed.
 case "$MODE" in auto | rootless | rootful) ;; *) die "mode '$MODE' is not one of auto, rootless, rootful" ;; esac
@@ -15,6 +16,10 @@ format='^(latest|[0-9]+(\.[0-9]+){0,2})$'
 require_version "$format"
 require_version "$format" "$BUILDX_VERSION" buildxVersion
 require_version "$format" "$COMPOSE_VERSION" composeVersion
+# Keep the plugin folder an absolute path of plain characters, which the daemon's options carry as written.
+case "$NRI_PLUGIN_PATH" in
+  /*[!A-Za-z0-9._/@+-]* | [!/]* | "") die "nriPluginPath must be an absolute path of letters, digits and ._/@+- (got '$NRI_PLUGIN_PATH')" ;;
+esac
 
 # Install the packages the engine needs at build and at run time.
 PACKAGES+=(erofs-utils iptables pigz)
@@ -78,10 +83,11 @@ profile() {
   if [ -n "$STATE_DIR" ]; then echo "export DOCKER_CONFIG=\"$STATE_DIR\""; fi
 }
 
-# Record the dev user and the mode, which the entrypoint starts the daemon by.
+# Record the dev user, the mode and the plugin folder, which the entrypoint starts the daemon by.
 settings() {
   record user "$_REMOTE_USER"$'\n'
   record mode "$MODE"$'\n'
+  record nri-plugin-path "$NRI_PLUGIN_PATH"$'\n'
 }
 
 # Set up the dev user who runs the daemon, and ship the syscall profile it needs.

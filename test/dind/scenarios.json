@@ -7,6 +7,32 @@
       "dind": {}
     }
   },
+  "nri_plugin_path": {
+    "build": {
+      "dockerfile": "Dockerfile"
+    },
+    "remoteUser": "ubuntu",
+    "privileged": true,
+    "features": {
+      "dind": {
+        "mode": "rootful",
+        "nriPluginPath": "/opt/example/nri"
+      }
+    }
+  },
+  "nri_plugin_path_empty": {
+    "build": {
+      "dockerfile": "Dockerfile"
+    },
+    "remoteUser": "ubuntu",
+    "privileged": true,
+    "features": {
+      "dind": {
+        "mode": "rootful",
+        "nriPluginPath": "/opt/example/nri"
+      }
+    }
+  },
   "nri_plugins": {
     "build": {
       "dockerfile": "Dockerfile"
