@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
 # kind is on the PATH and reports its version.
@@ -16,5 +16,5 @@ check "kubectl version" bash -lc "kubectl version --client"
 check "kind installed as a single binary" test -x /usr/local/bin/kind
 check "kubectl installed as a single binary" test -x /usr/local/bin/kubectl
 
-# Report result
+# Report the results
 reportResults

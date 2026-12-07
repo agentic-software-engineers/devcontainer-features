@@ -8,12 +8,12 @@ command -v jq >/dev/null || { echo "the o3s check needs jq" >&2; exit 1; }
 
 problems=0
 checked=0
-# Check each feature's o3s section.
+# Check each feature's o3s section
 for path in "$root"/src/*/devcontainer-feature.json; do
   checked=$((checked + 1))
   feature="src/$(basename "$(dirname "$path")")"
   # Name a missing section, a section out of shape, and every entry that misses a field its kind
-  # needs beside its name and description.
+  # needs beside its name and description
   found="$(jq -r --arg feature "$feature" '
     .customizations.o3s as $o3s
     | {hosts: ["ports"], env: ["value"], files: ["target"]} as $needs
@@ -29,7 +29,7 @@ for path in "$root"/src/*/devcontainer-feature.json; do
               | "\($feature): \($kind)[\($i)] needs a \(.)"
             end)
       end' "$path")"
-  # Report the problems this feature has.
+  # Report the problems this feature has
   if [ -n "$found" ]; then
     echo "$found" >&2
     problems=$((problems + $(wc -l <<<"$found")))

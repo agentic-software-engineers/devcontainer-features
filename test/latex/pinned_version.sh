@@ -1,10 +1,11 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
+# The feature installs the pinned TeX Live year.
 check "pinned to TeX Live 2025" bash -c "latex --version | grep -qwF 'TeX Live 2025'"
 
-# Report result
+# Report the results
 reportResults

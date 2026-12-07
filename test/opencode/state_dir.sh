@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
 # The build creates the state dir for the dev user.
@@ -13,7 +13,7 @@ check "state dir writable by the dev user" bash -c 'touch /home/ubuntu/.local/st
 # The folders above the state dir belong to the dev user.
 check "the folders above the state dir belong to the dev user" bash -c '[ "$(stat -c %U /home/ubuntu/.local /home/ubuntu/.local/state | sort -u)" = ubuntu ]'
 
-# Run the hook as a container create does.
+# Run the hook as a container create does
 /usr/local/libexec/opencode/init.sh
 
 # The config dir points at the state dir.
@@ -38,5 +38,5 @@ check "a state dir outside the home is refused" \
 check "the refusal names the home" \
   bash -c '/usr/local/libexec/opencode/state-dir.sh opencode /var/opencode 2>&1 | grep -q "must be inside /home/ubuntu"'
 
-# Report result
+# Report the results
 reportResults

@@ -2,14 +2,14 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# Options (uppercased by the CLI): VERSION, STATEDIR.
+# Read the options, which the CLI uppercases: VERSION, STATEDIR
 FEATURE=codex
 VERSION="$(option VERSION latest)"
 
-# Accept only options in the feature's format, before anything is installed.
+# Accept only options in the feature's format, before anything is installed
 require_version '^(latest|[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?)$'
 
-# The tool's searches rely on ripgrep.
+# Install ripgrep, which the tool's searches rely on
 PACKAGES+=(ripgrep)
 
 # Hand the requested version to the vendor installer, which fetches and checks the tool itself.
@@ -27,6 +27,7 @@ install_program() {
 # Write the login profile: the tool's PATH and the chosen state dir.
 profile() {
   echo 'export PATH="$HOME/.local/bin:$PATH"'
+  # Keep the tool's home in the state dir when one is set
   if [ -n "$STATE_DIR" ]; then echo "export CODEX_HOME=\"$STATE_DIR\""; fi
 }
 
