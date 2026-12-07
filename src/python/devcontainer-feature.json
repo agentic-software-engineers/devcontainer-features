@@ -36,7 +36,44 @@
       }
     },
     "o3s": {
-      "hosts": [
+      "build": [
+        {
+          "name": "archive.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu packages apt installs"
+        },
+        {
+          "name": "github.com",
+          "ports": [
+            443
+          ],
+          "description": "Release tags and downloads of uv"
+        },
+        {
+          "name": "release-assets.githubusercontent.com",
+          "ports": [
+            443
+          ],
+          "description": "Release downloads GitHub redirects to"
+        },
+        {
+          "name": "releases.astral.sh",
+          "ports": [
+            443
+          ],
+          "description": "Python versions uv installs"
+        },
+        {
+          "name": "security.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu security updates apt installs"
+        }
+      ],
+      "run": [
         {
           "name": "files.pythonhosted.org",
           "ports": [

@@ -23,7 +23,37 @@
       ]
     },
     "o3s": {
-      "hosts": [
+      "build": [
+        {
+          "name": "archive.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu packages apt installs"
+        },
+        {
+          "name": "chatgpt.com",
+          "ports": [
+            443
+          ],
+          "description": "The vendor installer's address"
+        },
+        {
+          "name": "releases.openai.com",
+          "ports": [
+            443
+          ],
+          "description": "The vendor installer and the releases it downloads"
+        },
+        {
+          "name": "security.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu security updates apt installs"
+        }
+      ],
+      "run": [
         {
           "name": "api.openai.com",
           "ports": [
@@ -33,18 +63,18 @@
           "description": "Model inference with an API key"
         },
         {
-          "name": "chatgpt.com",
-          "ports": [
-            443
-          ],
-          "description": "Model inference with a subscription"
-        },
-        {
           "name": "auth.openai.com",
           "ports": [
             443
           ],
           "description": "Sign-in"
+        },
+        {
+          "name": "chatgpt.com",
+          "ports": [
+            443
+          ],
+          "description": "Model inference with a subscription"
         }
       ],
       "files": [

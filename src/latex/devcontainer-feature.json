@@ -39,7 +39,30 @@
       ]
     },
     "o3s": {
-      "hosts": [
+      "build": [
+        {
+          "name": "archive.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu packages apt installs"
+        },
+        {
+          "name": "security.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu security updates apt installs"
+        },
+        {
+          "name": "texlive.info",
+          "ports": [
+            443
+          ],
+          "description": "The installer and the packages it installs"
+        }
+      ],
+      "run": [
         {
           "name": "texlive.info",
           "ports": [

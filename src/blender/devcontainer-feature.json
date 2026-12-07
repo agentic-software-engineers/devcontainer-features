@@ -12,6 +12,37 @@
     }
   },
   "customizations": {
-    "o3s": {}
+    "o3s": {
+      "build": [
+        {
+          "name": "archive.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu packages apt installs"
+        },
+        {
+          "name": "download.blender.org",
+          "ports": [
+            443
+          ],
+          "description": "Blender builds and their checksums"
+        },
+        {
+          "name": "github.com",
+          "ports": [
+            443
+          ],
+          "description": "Release tags"
+        },
+        {
+          "name": "security.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu security updates apt installs"
+        }
+      ]
+    }
   }
 }

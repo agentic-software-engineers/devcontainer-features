@@ -28,7 +28,44 @@
   "postCreateCommand": "/usr/local/libexec/node/init.sh",
   "customizations": {
     "o3s": {
-      "hosts": [
+      "build": [
+        {
+          "name": "archive.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu packages apt installs"
+        },
+        {
+          "name": "github.com",
+          "ports": [
+            443
+          ],
+          "description": "Release tags of nvm"
+        },
+        {
+          "name": "nodejs.org",
+          "ports": [
+            443
+          ],
+          "description": "Node versions nvm installs"
+        },
+        {
+          "name": "raw.githubusercontent.com",
+          "ports": [
+            443
+          ],
+          "description": "The nvm scripts"
+        },
+        {
+          "name": "security.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu security updates apt installs"
+        }
+      ],
+      "run": [
         {
           "name": "nodejs.org",
           "ports": [
