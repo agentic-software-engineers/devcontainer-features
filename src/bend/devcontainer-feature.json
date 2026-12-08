@@ -1,0 +1,40 @@
+{
+  "id": "bend",
+  "version": "1.0.0",
+  "name": "Bend",
+  "description": "The Bend programming language, with bend for checking, running and building programs.",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/bend",
+  "options": {
+    "version": {
+      "type": "string",
+      "default": "latest",
+      "description": "Channel (latest), a release line (major or major.minor), or an exact version (major.minor.patch)."
+    },
+    "stateDir": {
+      "type": "string",
+      "default": "",
+      "description": "If set, puts this feature's data at this path, which must be inside the remote user's home. Mount a volume there to persist it across rebuilds."
+    }
+  },
+  "customizations": {
+    "o3s": {
+      "hosts": [
+        {
+          "name": "hub.bend-lang.com",
+          "ports": [
+            443
+          ],
+          "description": "Package downloads"
+        }
+      ],
+      "env": [
+        {
+          "name": "BEND_NO_TELEMETRY",
+          "value": "1",
+          "description": "With 1, the daily look for a newer release stays off"
+        }
+      ]
+    }
+  },
+  "postCreateCommand": "/usr/local/libexec/bend/init.sh"
+}

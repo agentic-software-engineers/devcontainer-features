@@ -24,6 +24,7 @@
   "packages": {
     "src/age": { "component": "age" },
     "src/antigravity-cli": { "component": "antigravity-cli" },
+    "src/bend": { "component": "bend" },
     "src/blender": { "component": "blender" },
     "src/chrome-headless-shell": { "component": "chrome-headless-shell" },
     "src/claude-code": { "component": "claude-code" },

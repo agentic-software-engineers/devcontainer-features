@@ -60,6 +60,15 @@
     },
     {
       "customType": "regex",
+      "description": "Keep the pinned Bend release in its test on the newest release.",
+      "managerFilePatterns": ["/^test/bend/scenarios\\.json$/", "/^test/bend/pinned_version\\.sh$/"],
+      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "bendlang/bend",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned Blender release in its test on the newest release.",
       "managerFilePatterns": ["/^test/blender/scenarios\\.json$/", "/^test/blender/pinned_version\\.sh$/"],
       "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
