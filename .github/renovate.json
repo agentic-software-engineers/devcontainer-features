@@ -52,6 +52,14 @@
     },
     {
       "customType": "regex",
+      "description": "Keep the pinned Antigravity CLI release in its test on the newest release.",
+      "managerFilePatterns": ["/^test/antigravity-cli/scenarios\\.json$/", "/^test/antigravity-cli/pinned_version\\.sh$/"],
+      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "google-antigravity/antigravity-cli"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned Blender release in its test on the newest release.",
       "managerFilePatterns": ["/^test/blender/scenarios\\.json$/", "/^test/blender/pinned_version\\.sh$/"],
       "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
