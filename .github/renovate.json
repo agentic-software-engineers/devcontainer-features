@@ -171,6 +171,15 @@
     },
     {
       "customType": "regex",
+      "description": "Keep the pinned Lean release in its test on the newest release.",
+      "managerFilePatterns": ["/^test/lean/scenarios\\.json$/", "/^test/lean/pinned_version\\.sh$/"],
+      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "leanprover/lean4",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned Node.js release in its test on the newest release.",
       "managerFilePatterns": ["/^test/node/scenarios\\.json$/", "/^test/node/pinned_version\\.sh$/"],
       "matchStrings": [
