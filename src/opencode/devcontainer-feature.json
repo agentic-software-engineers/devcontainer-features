@@ -60,8 +60,9 @@
       "files": [
         {
           "name": "opencode.json",
-          "target": "${stateDir}/opencode.json",
-          "description": "The agent's rules and integrations"
+          "target": "/etc/opencode/opencode.json",
+          "contentFile": "o3s/opencode.json",
+          "description": "The agent's managed config, above its own"
         }
       ]
     }
