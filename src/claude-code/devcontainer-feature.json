@@ -58,9 +58,10 @@
       ],
       "files": [
         {
-          "name": "settings.json",
-          "target": "${stateDir}/settings.json",
-          "description": "The agent's rules and integrations"
+          "name": "o3s.json",
+          "target": "/etc/claude-code/managed-settings.d/o3s.json",
+          "contentFile": "o3s/o3s.json",
+          "description": "The agent's managed settings, above its own"
         }
       ]
     }

@@ -104,7 +104,8 @@ fi
 [ -c /dev/net/tun ] \
   || echo "dind: no /dev/net/tun, the daemon comes up without networking" >&2
 
-# Read the daemon's settings from the state dir the build recorded, or from the daemon's own default place.
+# Read the daemon's settings from the state dir the build recorded, or from the daemon's own default place. A rootful
+# daemon reads the root-owned system config dir first.
 STATE_DIR="$(cat /usr/local/etc/dind/state-dir 2>/dev/null || true)"
 
 if [ "$MODE" = rootless ]; then
@@ -127,7 +128,9 @@ if [ "$MODE" = rootless ]; then
   ln -sfn "${RUNTIME_DIR}/docker.sock" "$SOCKET"
 else
   mkdir -p "$DATA_ROOT"
-  CONFIG="${STATE_DIR:-/etc/docker}/daemon.json"
+  CONFIG=/etc/docker/daemon.json
+  # Take the state dir's settings while the system config dir holds none.
+  if [ ! -f "$CONFIG" ] && [ -n "$STATE_DIR" ]; then CONFIG="$STATE_DIR/daemon.json"; fi
 fi
 
 start_dockerd() {

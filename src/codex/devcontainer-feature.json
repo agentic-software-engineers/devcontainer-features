@@ -50,8 +50,15 @@
       "files": [
         {
           "name": "config.toml",
-          "target": "${stateDir}/config.toml",
-          "description": "The agent's rules and integrations"
+          "target": "/etc/codex/config.toml",
+          "contentFile": "o3s/config.toml",
+          "description": "The agent's system defaults, below its own config"
+        },
+        {
+          "name": "requirements.toml",
+          "target": "/etc/codex/requirements.toml",
+          "contentFile": "o3s/requirements.toml",
+          "description": "The agent's enforced requirements, above its own config"
         }
       ]
     }

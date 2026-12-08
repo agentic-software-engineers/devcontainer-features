@@ -24,6 +24,8 @@ check "the home holds none of Node" bash -c '[ ! -e "$HOME/.nvm" ]'
 check "npm sets no prefix" bash -lc '[ -z "${NPM_CONFIG_PREFIX:-}" ] && [ "$(npm prefix -g)" = "$(readlink -f /opt/nvm/current)" ]'
 # The tool's config arrives as a file the environment copies in, so the build records none.
 check "no recorded config" test ! -e /usr/local/etc/node/requested-npmrc
+# npm reads its global config from the system's config dir, whichever Node version is current.
+check "npm reads its global config from /etc" bash -lc '[ "$(npm config get globalconfig)" = /etc/npmrc ]'
 
 # A project whose postinstall leaves a marker shows whether npm runs install scripts.
 project="$(mktemp -d)"

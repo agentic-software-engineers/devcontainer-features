@@ -75,7 +75,8 @@
       "files": [
         {
           "name": "daemon.json",
-          "target": "${stateDir}/daemon.json",
+          "target": "/etc/docker/daemon.json",
+          "contentFile": "o3s/daemon.json",
           "description": "The daemon's networking and storage"
         }
       ]

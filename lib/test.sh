@@ -974,11 +974,22 @@ metadata() {
   printf '{ "id": "%s", "customizations": { "o3s": %s } }\n' "$1" "$2" > "$repo/src/$1/devcontainer-feature.json"
 }
 
+# Write a file into a feature's folder in the sandbox repo, with the given text.
+profile_file() {
+  mkdir -p "$(dirname "$repo/src/$1/$2")"
+  printf '%s' "$3" > "$repo/src/$1/$2"
+}
+
 # The o3s check accepts metadata in the documented shape.
 sandbox; repo="$SANDBOX/repo"
 metadata good '{ "hosts": [ { "name": "example.com", "ports": [443], "description": "Downloads" } ],
   "env": [ { "name": "TOOL_HOME", "value": "${stateDir}/home", "description": "Data in the state dir" } ],
-  "files": [ { "name": "config.toml", "target": "${stateDir}/config.toml", "description": "Tool config" } ] }'
+  "files": [ { "name": "config.toml", "target": "/etc/tool/config.toml", "contentFile": "o3s/config.toml", "description": "Tool config" },
+    { "name": "settings.json", "target": "/etc/tool/settings.json", "contentFile": "o3s/settings.json", "description": "Tool settings" },
+    { "name": "toolrc", "target": "/etc/toolrc", "contentFile": "o3s/toolrc", "description": "Tool defaults" } ] }'
+profile_file good o3s/config.toml $'# Keep telemetry off.\ntelemetry = false\n'
+profile_file good o3s/settings.json '{ "telemetry": false }'
+profile_file good o3s/toolrc $'telemetry=false\n'
 metadata plain '{}'
 
 bash "$(dirname "$LIB")/o3s-check.sh" "$repo" > "$SANDBOX/out" 2>&1
@@ -998,6 +1009,55 @@ metadata bad '{ "hosts": [ { "name": "example.com", "ports": [443] } ], "env": {
 bash "$(dirname "$LIB")/o3s-check.sh" "$repo" > "$SANDBOX/out" 2>&1
 
 check "the o3s check names each problem" bash -c "grep -qF 'src/bad: hosts[0] needs a description' '$SANDBOX/out' && grep -qF 'src/bad: env must be a list' '$SANDBOX/out'"
+
+# The o3s check keeps file targets out of the state dir.
+sandbox; repo="$SANDBOX/repo"
+metadata bad '{ "files": [ { "name": "config.toml", "target": "${stateDir}/config.toml", "contentFile": "o3s/config.toml", "description": "Tool config" } ] }'
+profile_file bad o3s/config.toml $'telemetry = false\n'
+
+bash "$(dirname "$LIB")/o3s-check.sh" "$repo" > "$SANDBOX/out" 2>&1
+
+check "the o3s check keeps file targets out of the state dir" bash -c "grep -qF 'src/bad: files[0] targets the state dir' '$SANDBOX/out'"
+
+# The o3s check keeps content files inside the feature folder.
+sandbox; repo="$SANDBOX/repo"
+metadata bad '{ "files": [ { "name": "config.toml", "target": "/etc/tool/config.toml", "contentFile": "../config.toml", "description": "Tool config" },
+  { "name": "toolrc", "target": "/etc/toolrc", "contentFile": "/etc/toolrc", "description": "Tool defaults" },
+  { "name": "settings.json", "target": "/etc/tool/settings.json", "contentFile": "o3s/settings.json", "description": "Tool settings" } ] }'
+profile_file bad ../config.toml $'telemetry = false\n'
+profile_file outside settings.json '{ "telemetry": false }'
+mkdir -p "$repo/src/bad/o3s"; ln -s "$repo/src/outside/settings.json" "$repo/src/bad/o3s/settings.json"
+
+bash "$(dirname "$LIB")/o3s-check.sh" "$repo" > "$SANDBOX/out" 2>&1
+
+check "the o3s check keeps content files inside the feature folder" bash -c "grep -qF 'src/bad: files[0] needs its contentFile inside the feature folder' '$SANDBOX/out' && grep -qF 'src/bad: files[1] needs its contentFile inside the feature folder' '$SANDBOX/out' && grep -qF 'src/bad: files[2] needs its contentFile inside the feature folder' '$SANDBOX/out'"
+
+# The o3s check accepts a feature whose tool needs no files.
+sandbox; repo="$SANDBOX/repo"
+metadata plain '{ "hosts": [ { "name": "example.com", "ports": [443], "description": "Downloads" } ] }'
+
+check "the o3s check accepts a feature whose tool needs no files" bash -c "bash '$(dirname "$LIB")/o3s-check.sh' '$repo' > '$SANDBOX/out' 2>&1 && grep -qx '1 features checked' '$SANDBOX/out'"
+
+# The o3s check asks for each content file to exist.
+sandbox; repo="$SANDBOX/repo"
+metadata bad '{ "files": [ { "name": "config.toml", "target": "/etc/tool/config.toml", "contentFile": "o3s/config.toml", "description": "Tool config" } ] }'
+
+bash "$(dirname "$LIB")/o3s-check.sh" "$repo" > "$SANDBOX/out" 2>&1
+
+check "the o3s check asks for each content file to exist" bash -c "grep -qF 'src/bad: files[0] needs its contentFile o3s/config.toml in the feature folder' '$SANDBOX/out'"
+
+# The o3s check asks each content file to parse in its format.
+sandbox; repo="$SANDBOX/repo"
+metadata bad '{ "files": [ { "name": "settings.json", "target": "/etc/tool/settings.json", "contentFile": "o3s/settings.json", "description": "Tool settings" },
+  { "name": "config.toml", "target": "/etc/tool/config.toml", "contentFile": "o3s/config.toml", "description": "Tool config" },
+  { "name": "toolrc", "target": "/etc/toolrc", "contentFile": "o3s/toolrc", "description": "Tool defaults" } ] }'
+profile_file bad o3s/settings.json '{ "telemetry": '
+profile_file bad o3s/config.toml 'telemetry = '
+profile_file bad o3s/toolrc ''
+
+bash "$(dirname "$LIB")/o3s-check.sh" "$repo" > "$SANDBOX/out" 2>&1
+
+check "the o3s check asks each content file to parse in its format" bash -c "grep -qF 'src/bad: files[0] needs its contentFile to parse as JSON' '$SANDBOX/out' && grep -qF 'src/bad: files[1] needs its contentFile to parse as TOML' '$SANDBOX/out' && grep -qF 'src/bad: files[2] needs its contentFile to hold settings' '$SANDBOX/out'"
 
 # The o3s check asks every feature for a section.
 sandbox; repo="$SANDBOX/repo"; mkdir -p "$repo/src/bare"; echo '{ "id": "bare" }' > "$repo/src/bare/devcontainer-feature.json"
