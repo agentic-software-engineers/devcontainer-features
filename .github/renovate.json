@@ -171,6 +171,15 @@
     },
     {
       "customType": "regex",
+      "description": "Keep the pinned Mistral Vibe release in its test on the newest release.",
+      "managerFilePatterns": ["/^test/mistral-vibe/scenarios\\.json$/", "/^test/mistral-vibe/pinned_version\\.sh$/"],
+      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "mistralai/mistral-vibe",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned Node.js release in its test on the newest release.",
       "managerFilePatterns": ["/^test/node/scenarios\\.json$/", "/^test/node/pinned_version\\.sh$/"],
       "matchStrings": [

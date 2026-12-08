@@ -1,0 +1,63 @@
+{
+  "id": "mistral-vibe",
+  "version": "1.0.0",
+  "name": "Mistral Vibe",
+  "description": "Mistral's official command-line tool for agentic coding with Mistral's models.",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/mistral-vibe",
+  "options": {
+    "version": {
+      "type": "string",
+      "default": "latest",
+      "description": "Channel (latest), a release line (major or major.minor), or an exact version (major.minor.patch)."
+    },
+    "stateDir": {
+      "type": "string",
+      "default": "",
+      "description": "If set, puts this feature's data at this path, which must be inside the remote user's home. Mount a volume there to persist it across rebuilds."
+    }
+  },
+  "customizations": {
+    "o3s": {
+      "hosts": [
+        {
+          "name": "api.mistral.ai",
+          "ports": [
+            443
+          ],
+          "secret": "MISTRAL_API_KEY",
+          "description": "Model inference"
+        },
+        {
+          "name": "console.mistral.ai",
+          "ports": [
+            443
+          ],
+          "description": "Sign-in"
+        }
+      ],
+      "env": [
+        {
+          "name": "VIBE_ENABLE_AUTO_UPDATE",
+          "value": "false",
+          "description": "With false, the tool stays at the release the build installed"
+        },
+        {
+          "name": "VIBE_ENABLE_TELEMETRY",
+          "value": "false",
+          "description": "With false, telemetry and crash reports stay off"
+        },
+        {
+          "name": "VIBE_ENABLE_UPDATE_CHECKS",
+          "value": "false",
+          "description": "With false, the tool looks for no newer release"
+        },
+        {
+          "name": "VIBE_HOME",
+          "value": "${stateDir}",
+          "description": "Vibe's config and sessions in the state dir"
+        }
+      ]
+    }
+  },
+  "postCreateCommand": "/usr/local/libexec/mistral-vibe/init.sh"
+}
