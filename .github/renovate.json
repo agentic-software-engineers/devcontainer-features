@@ -43,6 +43,13 @@
     },
     {
       "customType": "regex",
+      "description": "Keep each feature's dependency on another feature of this repository on that feature's newest major release.",
+      "managerFilePatterns": ["/^src/[^/]+/devcontainer-feature\\.json$/"],
+      "matchStrings": ["\"(?<depName>ghcr\\.io/agentic-software-engineers/devcontainer-features/[a-z0-9-]+):(?<currentValue>\\d+)\""],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned age release in its test on the newest release.",
       "managerFilePatterns": ["/^test/age/scenarios\\.json$/", "/^test/age/pinned_version\\.sh$/"],
       "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
@@ -74,14 +81,6 @@
       "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
       "datasourceTemplate": "npm",
       "depNameTemplate": "@openai/codex"
-    },
-    {
-      "customType": "regex",
-      "description": "Keep the pinned Gemini CLI release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/gemini-cli/scenarios\\.json$/", "/^test/gemini-cli/pinned_version\\.sh$/"],
-      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
-      "datasourceTemplate": "npm",
-      "depNameTemplate": "@google/gemini-cli"
     },
     {
       "customType": "regex",
@@ -133,6 +132,14 @@
       "registryUrlTemplate": "https://download.docker.com/linux/ubuntu?suite=noble&components=stable&binaryArch=amd64",
       "extractVersionTemplate": "^(?:\\d+:)?(?<version>\\d+\\.\\d+\\.\\d+)-",
       "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Keep the pinned Gemini CLI release in its test on the newest release.",
+      "managerFilePatterns": ["/^test/gemini-cli/scenarios\\.json$/", "/^test/gemini-cli/pinned_version\\.sh$/"],
+      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
+      "datasourceTemplate": "npm",
+      "depNameTemplate": "@google/gemini-cli"
     },
     {
       "customType": "regex",
@@ -308,6 +315,11 @@
       "description": "Pin every image to its digest, while actions take theirs from the pinGitHubActionDigests preset.",
       "matchDatasources": ["docker"],
       "pinDigests": true
+    },
+    {
+      "description": "Except this repository's own features, whose major release is the reference a feature names.",
+      "matchPackageNames": ["ghcr.io/agentic-software-engineers/devcontainer-features/**"],
+      "pinDigests": false
     },
     {
       "description": "Except the pipeline, which no user ever runs.",

@@ -17,7 +17,7 @@
     }
   },
   "dependsOn": {
-    "ghcr.io/agentic-software-engineers/devcontainer-features/node": {}
+    "ghcr.io/agentic-software-engineers/devcontainer-features/node:5": {}
   },
   "customizations": {
     "vscode": {
