@@ -25,13 +25,6 @@
     "o3s": {
       "hosts": [
         {
-          "name": "aicode.googleapis.com",
-          "ports": [
-            443
-          ],
-          "description": "The agent service for a personal Google account"
-        },
-        {
           "name": "businessaicode.googleapis.com",
           "ports": [
             443
