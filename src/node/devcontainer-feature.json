@@ -1,6 +1,6 @@
 {
   "id": "node",
-  "version": "5.3.0",
+  "version": "5.4.0",
   "name": "Node",
   "description": "The Node.js JavaScript runtime through nvm, with node, npm and npx for running code and installing packages.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/node",

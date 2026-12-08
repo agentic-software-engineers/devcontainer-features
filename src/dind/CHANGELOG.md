@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.1.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/dind-7.0.0...dind-7.1.0) (2026-12-08)
+
+
+### Features
+
+* **repo:** put each o3s file in its tool's admin layer ([#358](https://github.com/agentic-software-engineers/devcontainer-features/issues/358)) ([f9cde44](https://github.com/agentic-software-engineers/devcontainer-features/commit/f9cde4436cd50a8647fb893790501496eee5eb6c))
+
 ## [7.0.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/dind-6.1.0...dind-7.0.0) (2026-12-02)
 
 
