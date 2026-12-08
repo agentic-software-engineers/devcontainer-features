@@ -25,19 +25,33 @@
     "o3s": {
       "hosts": [
         {
-          "name": "generativelanguage.googleapis.com",
+          "name": "aicode.googleapis.com",
           "ports": [
             443
           ],
-          "secret": "GEMINI_API_KEY",
-          "description": "Model inference with an API key"
+          "description": "The agent service for a personal Google account"
+        },
+        {
+          "name": "businessaicode.googleapis.com",
+          "ports": [
+            443
+          ],
+          "description": "Licenses and the model catalog at sign-in"
         },
         {
           "name": "cloudcode-pa.googleapis.com",
           "ports": [
             443
           ],
-          "description": "Model inference with a Google account"
+          "description": "Client services and model access with a Google account"
+        },
+        {
+          "name": "generativelanguage.googleapis.com",
+          "ports": [
+            443
+          ],
+          "secret": "GEMINI_API_KEY",
+          "description": "Model inference with an API key"
         },
         {
           "name": "oauth2.googleapis.com",
@@ -52,13 +66,6 @@
           "name": "AGY_CLI_DISABLE_AUTO_UPDATE",
           "value": "true",
           "description": "With true, the tool stays at the release the build installed"
-        }
-      ],
-      "files": [
-        {
-          "name": "settings.json",
-          "target": "${stateDir}/antigravity-cli/settings.json",
-          "description": "The agent's rules and integrations"
         }
       ]
     }

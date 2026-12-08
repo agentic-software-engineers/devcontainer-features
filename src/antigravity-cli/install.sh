@@ -15,7 +15,7 @@ PACKAGES+=(git)
 resolve_version() {
   tag="$(release_tag github google-antigravity/antigravity-cli "$VERSION" --bare)"
   url="https://github.com/google-antigravity/antigravity-cli/releases/download/$tag/agy_cli_linux_$(arch_name x86_64=x64 aarch64=arm64).tar.gz"
-  unverified="the release publishes no checksums"
+  unverified="the GitHub release carries no checksums, and the vendor's manifest covers only the latest release"
 }
 
 # Install the binary on the PATH under the tool's command name, owned by root.

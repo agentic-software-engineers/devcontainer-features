@@ -2,8 +2,8 @@
 set -euo pipefail
 . "$(dirname "$0")/hook.sh"
 
-# Point the tool's home at the state dir, at build and at create; the tool reads no variable
-# that moves it.
+# Point the tool's home at the state dir, at build and at create, through a link, which is how
+# the tool reaches a home of its own.
 init_state() {
   local link target
   # Act only when a state dir is set.
