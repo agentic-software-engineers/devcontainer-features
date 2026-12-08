@@ -77,6 +77,14 @@
     },
     {
       "customType": "regex",
+      "description": "Keep the pinned Gemini CLI release in its test on the newest release.",
+      "managerFilePatterns": ["/^test/gemini-cli/scenarios\\.json$/", "/^test/gemini-cli/pinned_version\\.sh$/"],
+      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
+      "datasourceTemplate": "npm",
+      "depNameTemplate": "@google/gemini-cli"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned Docker engine release in its test on the newest release.",
       "managerFilePatterns": [
         "/^test/dind/scenarios\\.json$/",

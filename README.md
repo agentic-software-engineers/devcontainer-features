@@ -13,6 +13,7 @@
   <img src="https://cdn.simpleicons.org/googlechrome" alt="Chrome Headless Shell" title="Chrome Headless Shell" height="48">
   <img src="https://cdn.simpleicons.org/claude" alt="Claude Code" title="Claude Code" height="48">
   <img src="https://cdn.simpleicons.org/docker" alt="Docker (DinD)" title="Docker (DinD)" height="48">
+  <img src="https://cdn.simpleicons.org/googlegemini" alt="Gemini CLI" title="Gemini CLI" height="48">
   <img src="https://cdn.simpleicons.org/gitea" alt="Gitea CLI (tea)" title="Gitea CLI (tea)" height="48">
   <img src="https://cdn.simpleicons.org/github" alt="GitHub CLI (gh)" title="GitHub CLI (gh)" height="48">
   <img src="https://cdn.simpleicons.org/gitlab" alt="GitLab CLI (glab)" title="GitLab CLI (glab)" height="48">
@@ -33,6 +34,7 @@
 | **Claude Code** | Anthropic's official command-line tool for agentic coding with Claude. | `ghcr.io/agentic-software-engineers/devcontainer-features/claude-code` |
 | **Codex** | OpenAI's official command-line tool for agentic coding with Codex. | `ghcr.io/agentic-software-engineers/devcontainer-features/codex` |
 | **Docker (DinD)** | A Docker engine for building and running containers inside the dev container, rootless unless the container runtime grants the privileges within a user namespace. | `ghcr.io/agentic-software-engineers/devcontainer-features/dind` |
+| **Gemini CLI** | Google's official command-line tool for agentic coding with Gemini. | `ghcr.io/agentic-software-engineers/devcontainer-features/gemini-cli` |
 | **Gitea CLI (tea)** | Gitea's official command-line tool for issues, pull requests and releases. | `ghcr.io/agentic-software-engineers/devcontainer-features/tea` |
 | **GitHub CLI (gh)** | GitHub's official command-line tool for issues, pull requests and releases. | `ghcr.io/agentic-software-engineers/devcontainer-features/gh` |
 | **GitLab CLI (glab)** | GitLab's official command-line tool for issues, merge requests and releases. | `ghcr.io/agentic-software-engineers/devcontainer-features/glab` |

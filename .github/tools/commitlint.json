@@ -18,6 +18,7 @@
         "deps",
         "dind",
         "docs",
+        "gemini-cli",
         "gh",
         "glab",
         "go",

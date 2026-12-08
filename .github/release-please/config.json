@@ -28,6 +28,7 @@
     "src/claude-code": { "component": "claude-code" },
     "src/codex": { "component": "codex" },
     "src/dind": { "component": "dind" },
+    "src/gemini-cli": { "component": "gemini-cli" },
     "src/gh": { "component": "gh" },
     "src/glab": { "component": "glab" },
     "src/go": { "component": "go" },

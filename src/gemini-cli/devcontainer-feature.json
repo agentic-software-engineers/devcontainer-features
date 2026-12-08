@@ -1,0 +1,70 @@
+{
+  "id": "gemini-cli",
+  "version": "1.0.0",
+  "name": "Gemini CLI",
+  "description": "Google's official command-line tool for agentic coding with Gemini.",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/gemini-cli",
+  "options": {
+    "version": {
+      "type": "string",
+      "default": "latest",
+      "description": "Channel (latest), a release line (major or major.minor), or an exact version (major.minor.patch)."
+    },
+    "stateDir": {
+      "type": "string",
+      "default": "",
+      "description": "If set, puts this feature's data at this path, which must be inside the remote user's home. Mount a volume there to persist it across rebuilds."
+    }
+  },
+  "dependsOn": {
+    "ghcr.io/agentic-software-engineers/devcontainer-features/node": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "google.gemini-cli-vscode-ide-companion"
+      ]
+    },
+    "o3s": {
+      "hosts": [
+        {
+          "name": "generativelanguage.googleapis.com",
+          "ports": [
+            443
+          ],
+          "secret": "GEMINI_API_KEY",
+          "description": "Model inference with an API key"
+        },
+        {
+          "name": "cloudcode-pa.googleapis.com",
+          "ports": [
+            443
+          ],
+          "description": "Model inference with a Google account"
+        },
+        {
+          "name": "oauth2.googleapis.com",
+          "ports": [
+            443
+          ],
+          "description": "Sign-in"
+        }
+      ],
+      "env": [
+        {
+          "name": "GEMINI_CLI_HOME",
+          "value": "${stateDir}",
+          "description": "Gemini's config and sessions in the state dir"
+        }
+      ],
+      "files": [
+        {
+          "name": "settings.json",
+          "target": "${stateDir}/.gemini/settings.json",
+          "description": "The agent's rules and integrations"
+        }
+      ]
+    }
+  },
+  "postCreateCommand": "/usr/local/libexec/gemini-cli/init.sh"
+}
