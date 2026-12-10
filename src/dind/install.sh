@@ -2,34 +2,36 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# Options (uppercased by the CLI): MODE, VERSION, STATEDIR, BUILDXVERSION, COMPOSEVERSION.
+# Read the options, which the CLI uppercases: MODE, VERSION, STATEDIR, BUILDXVERSION,
+# COMPOSEVERSION
 FEATURE=dind
 MODE="$(option MODE auto)"
 VERSION="$(option VERSION latest)"
 BUILDX_VERSION="$(option BUILDXVERSION latest)"
 COMPOSE_VERSION="$(option COMPOSEVERSION latest)"
 
-# Accept only options in the feature's format, before anything is installed.
+# Accept only options in the feature's format, before anything is installed
 case "$MODE" in auto | rootless | rootful) ;; *) die "mode '$MODE' is not one of auto, rootless, rootful" ;; esac
 format='^(latest|[0-9]+(\.[0-9]+){0,2})$'
 require_version "$format"
 require_version "$format" "$BUILDX_VERSION" buildxVersion
 require_version "$format" "$COMPOSE_VERSION" composeVersion
 
-# Install the packages the engine needs at build and at run time.
+# Install the packages the engine needs at build and at run time
 PACKAGES+=(erofs-utils iptables pigz)
-# Ship the entrypoint that starts the daemon with the container.
+# Ship the entrypoint that starts the daemon with the container
 HOOKS+=(docker-init.sh)
 
 # Turn a requested version into the exact release the package manager installs, so a short version
 # picks the newest release in its line.
 resolve() {
   local pkg="$1" want="$2" ver
+  # Take the repository's newest release for latest
   if [ "$want" = "latest" ]; then
     ver="$(apt-cache policy "$pkg" | awk '/Candidate:/ {print $2}')"
   else
     # Compare against the project's own version number, so a requested version reads as
-    # the project numbers its releases.
+    # the project numbers its releases
     ver="$(apt-cache madison "$pkg" | awk -v v="$want" '
       { s = $3; sub(/^[0-9]+:/, "", s) }
       index(s, v) == 1 && substr(s, length(v) + 1, 1) ~ /[.-]/ { print $3; exit }')"
@@ -69,12 +71,13 @@ install_program() {
     libcap2-bin \
     slirp4netns \
     uidmap
-  # Hold the engine at this release, so it stays matched to the data it keeps.
+  # Hold the engine at this release, so it stays matched to the data it keeps
   apt-mark hold docker-ce docker-ce-cli docker-ce-rootless-extras containerd.io
 }
 
 # Point the CLI config at the state dir when set.
 profile() {
+  # Keep the CLI config in the state dir when one is set
   if [ -n "$STATE_DIR" ]; then echo "export DOCKER_CONFIG=\"$STATE_DIR\""; fi
 }
 
@@ -86,12 +89,13 @@ settings() {
 
 # Set up the dev user who runs the daemon, and ship the syscall profile it needs.
 post_install() {
-  # Keep the docker group that tooling expects.
+  # Keep the docker group that tooling expects
   groupadd -f docker
+  # Give a non-root dev user the group and the subordinate ids
   if [ "$_REMOTE_USER" != "root" ]; then
     usermod -aG docker "$_REMOTE_USER" || true
-    # Grant the subordinate ids the daemon maps its containers into.
     local f
+    # Grant the subordinate ids the daemon maps its containers into
     for f in /etc/subuid /etc/subgid; do
       grep -q "^${_REMOTE_USER}:" "$f" || echo "${_REMOTE_USER}:100000:65536" >> "$f"
     done

@@ -10,12 +10,12 @@ command -v python3 >/dev/null || { echo "the o3s check needs python3" >&2; exit 
 
 problems=0
 checked=0
-# Check each feature's o3s section.
+# Check each feature's o3s section
 for path in "$root"/src/*/devcontainer-feature.json; do
   checked=$((checked + 1))
   feature="src/$(basename "$(dirname "$path")")"
   # Name a missing section, a section out of shape, every entry that misses a field its kind needs
-  # beside its name and description, and each file that lands where the tool can write.
+  # beside its name and description, and each file that lands where the tool can write
   found="$(jq -r --arg feature "$feature" '
     .customizations.o3s as $o3s
     | {hosts: ["ports"], env: ["value"], files: ["target", "contentFile"]} as $needs
@@ -36,29 +36,32 @@ for path in "$root"/src/*/devcontainer-feature.json; do
       end' "$path")"
   dir="$(dirname "$path")"
   dir_real="$(realpath -- "$dir")"
-  # Check each content file stays inside the feature folder, is there and parses in its format.
+  # Check each content file stays inside the feature folder, is there and parses in its format
   while IFS=$'\t' read -r i file; do
-    # Resolve the path from the feature folder, so an absolute path keeps its own root.
+    # Resolve the path from the feature folder, so an absolute path keeps its own root
     resolved="$(cd "$dir" && realpath -m -- "$file")"
     problem=""
-    # Name the first rule the file misses, in the order containment, presence, format.
+    # Name the first rule the file misses, in the order containment, presence, format
     case "$resolved" in
       "$dir_real"/*)
-        # Read the format from the file's extension.
+        # Require the file, then read its format from its extension
         if [ ! -f "$resolved" ]; then
           problem="needs its contentFile $file in the feature folder"
         elif [[ "$file" == *.json ]]; then
+          # Parse JSON settings as an object
           jq -e 'type == "object"' "$resolved" >/dev/null 2>&1 || problem="needs its contentFile to parse as JSON"
         elif [[ "$file" == *.toml ]]; then
+          # Parse TOML settings
           python3 -I -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' "$resolved" 2>/dev/null \
             || problem="needs its contentFile to parse as TOML"
         elif [ ! -s "$resolved" ]; then
+          # Require settings in a file of any other format
           problem="needs its contentFile to hold settings"
         fi
         ;;
       *) problem="needs its contentFile inside the feature folder" ;;
     esac
-    # Add the problem this file has to the feature's list.
+    # Add the problem this file has to the feature's list
     if [ -n "$problem" ]; then
       found+="${found:+$'\n'}$feature: files[$i] $problem"
     fi
@@ -66,7 +69,7 @@ for path in "$root"/src/*/devcontainer-feature.json; do
     .customizations.o3s.files // [] | if type == "array" then to_entries[] else empty end
     | select(.value | type == "object" and (.contentFile | type == "string" and . != ""))
     | "\(.key)\t\(.value.contentFile)"' "$path")
-  # Report the problems this feature has.
+  # Report the problems this feature has
   if [ -n "$found" ]; then
     echo "$found" >&2
     problems=$((problems + $(wc -l <<<"$found")))

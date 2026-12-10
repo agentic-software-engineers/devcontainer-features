@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
 # Blender is on the PATH and reports its version.
@@ -21,5 +21,5 @@ check "blender exports a scene to glTF" bash -lc "blender --background --factory
 # Cycles renders a frame on the CPU.
 check "blender renders a frame with Cycles" bash -lc "blender --background --factory-startup --engine CYCLES --render-output /tmp/example_ --render-format PNG --python-expr 'import bpy; s = bpy.context.scene; s.cycles.samples = 1; s.render.resolution_x = 32; s.render.resolution_y = 32' --render-frame 1 && test -s /tmp/example_0001.png"
 
-# Report result
+# Report the results
 reportResults

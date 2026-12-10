@@ -1,12 +1,13 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
-# The default confinement applies here, so this covers the client; the rootless_daemon
-# scenario covers the daemon.
+# The default confinement applies here, so this scenario covers the client, and the
+# rootless_daemon scenario covers the daemon.
 
+# docker is on the PATH with its compose and buildx plugins.
 check "docker on PATH" bash -c "command -v docker"
 check "docker version" docker --version
 check "compose plugin" docker compose version
@@ -14,7 +15,7 @@ check "buildx plugin" docker buildx version
 # The daemon serves on the default socket, which the CLI finds without DOCKER_HOST.
 check "no DOCKER_HOST in the environment" bash -c '[ -z "${DOCKER_HOST-}" ]'
 check "no DOCKER_HOST in a login shell" bash -c '[ -z "$(env -i bash -lc "echo \$DOCKER_HOST")" ]'
-# The default image runs as root, which keeps the daemon down and the socket unlinked; the
+# The default image runs as root, which keeps the daemon down and the socket unlinked. The
 # rootless_daemon scenario covers the link.
 check "root leaves the socket unlinked" bash -c '[ "$(id -u)" = 0 ] && [ ! -e /run/docker.sock ] && [ ! -L /run/docker.sock ]'
 # The settings sit with the feature's config, and the seccomp profile with its shipped data.
@@ -30,5 +31,5 @@ check "the shared hook beside the feature's hook" test -f /usr/local/libexec/din
 check "store volume named after the feature" \
   bash -c "awk '\$5 == \"/var/lib/docker\" { print \$4 }' /proc/self/mountinfo | grep -q '/dind-[^/]*/_data\$'"
 
-# Report result
+# Report the results
 reportResults

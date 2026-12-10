@@ -2,20 +2,21 @@
 # The install sequence every feature shares, carried unchanged by each feature.
 # A feature names itself, defines how its program is resolved and installed, then runs the sequence.
 
-# Default the dev user the CLI provisions, for features that act as that user.
+# Default the dev user the CLI provisions, for features that act as that user
 _REMOTE_USER="${_REMOTE_USER:-root}"
 
 # Locate the feature's own files, and the root the system paths hang from, which only the
-# library's tests move.
+# library's tests move
 FEATURE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FEATURE_ROOT="${_FEATURE_TEST_ROOT:-}"
+# Find the commands under a moved root first
 if [ -n "$FEATURE_ROOT" ]; then PATH="$FEATURE_ROOT/usr/local/bin:$PATH"; fi
 
-# Read the options features share, and the packages every feature needs.
+# Read the options features share, and the packages every feature needs
 STATE_DIR="${STATEDIR:-}"
 VERSION="${VERSION:-}"
 PACKAGES=(ca-certificates curl)
-# Name the scripts a feature ships beside its hook, which the library installs with it.
+# Name the scripts a feature ships beside its hook, which the library installs with it
 HOOKS=()
 
 # Read an option the user set, or its default.
@@ -32,11 +33,14 @@ die() { echo "$FEATURE: $*" >&2; exit 1; }
 arch_name() {
   local machine pair
   machine="$(uname -m)"
+  # Fold the names some systems report into the kernel's own
   case "$machine" in
     amd64) machine=x86_64 ;;
     arm64) machine=aarch64 ;;
   esac
+  # Look up the machine among the given pairs
   for pair in "$@"; do
+    # Take the release's name for this machine
     if [ "${pair%%=*}" = "$machine" ]; then
       printf '%s' "${pair#*=}"
       return 0
@@ -50,42 +54,45 @@ arch_name() {
 release_tag() {
   local host="$1" repo="$2" version="${3#v}" bare="" prefix="" remote tags tag
   shift 3
-  # Read the switches: the number alone, and the text the project's tags start with.
+  # Read the switches for the number alone and for the text the project's tags start with
   while [ "$#" -gt 0 ]; do
+    # Take each switch by its name
     case "$1" in
-      # Print the version without the prefix and the v.
+      # Print the bare version number
       --bare) bare=1 ;;
-      # Read only the tags behind the given text.
+      # Read only the tags behind the given text
       --prefix) prefix="$2"; shift ;;
-      # Stop on a switch the library does not know.
+      # Stop on any other switch
       *) die "unknown release_tag switch '$1'" ;;
     esac
     shift
   done
-  # Name an exact version's tag directly, and look up the latest release or a line remotely.
+  # Name an exact version's tag directly
   if [ "$version" != latest ] && ! [[ "$version" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
     tag="${prefix}v$version"
   else
-    # Name GitHub by its address, as every other host is named.
+    # Look up the latest release or a line on the remote
+    # Name GitHub by its address, as every other host is named
     if [ "$host" = github ]; then host=github.com; fi
-    # Reach the host's repo, or the tests' own copy when they name one.
+    # Reach the host's repo, or the tests' own copy when they name one
     if [ -n "${_FEATURE_TEST_GIT:-}" ]; then remote="$_FEATURE_TEST_GIT/$host/$repo"; else remote="https://$host/$repo"; fi
     command -v git >/dev/null || die "resolving the latest version needs git among the packages"
-    # Keep the plain release tags behind the prefix, leaving pre-releases and peeled entries aside.
+    # Keep the plain release tags behind the prefix, leaving pre-releases and peeled entries aside
     tags="$(GIT_TERMINAL_PROMPT=0 git ls-remote --tags "$remote" 2>/dev/null \
       | grep -oE "refs/tags/${prefix}v?[0-9]+\.[0-9]+\.[0-9]+$" | sed 's#^refs/tags/##' || true)"
-    # Narrow the tags to the requested line, when one is named.
+    # Narrow the tags to the requested line, when one is named
     if [ "$version" != latest ]; then tags="$(grep -E "^${prefix}v?${version//./\\.}\." <<<"$tags" || true)"; fi
     tag="$(sort -V <<<"$tags" | tail -n1)"
-    # Name what is missing: the latest release, or a release in the line.
+    # Name what is missing, the latest release or a release in the line
     if [ -z "$tag" ] && [ "$version" = latest ]; then die "could not resolve the latest version"; fi
     [ -n "$tag" ] || die "no release in the $version line"
   fi
-  # Print the tag, or its number alone.
+  # Print the number alone when asked
   if [ -n "$bare" ]; then
     tag="${tag#"$prefix"}"
     printf '%s' "${tag#v}"
   else
+    # Print the tag as the release names it
     printf '%s' "$tag"
   fi
 }
@@ -109,10 +116,11 @@ untar() {
 tar_depth() {
   local entries
   entries="$(tar -tf "$tmp/$asset")"
-  # Step past one folder only when every entry sits inside the same one.
+  # Step past one folder only when every entry sits inside the same one
   if [ "$(cut -d/ -f1 <<<"$entries" | sort -u | wc -l)" -eq 1 ] && grep -q / <<<"$entries"; then
     echo 1
   else
+    # Keep the entries where they sit
     echo 0
   fi
 }
@@ -122,22 +130,25 @@ unpack() {
   local dest="$FEATURE_ROOT$1" staging="$tmp/unpacked" entries
   shift
   [ -n "$asset" ] || die "nothing was downloaded to unpack"
-  # Start from an empty tree, so it holds exactly what the archive holds.
+  # Start from an empty tree, so it holds exactly what the archive holds
   rm -rf "${dest:?}"
   install -d "$dest"
+  # Unpack by the archive's format
   case "$asset" in
+    # Unzip into a staging folder, then move its contents into the tree
     *.zip)
       [ "$#" -eq 0 ] || die "archive options apply to tarballs"
       command -v unzip >/dev/null || die "unpacking a zip needs unzip among the packages"
       unzip -q "$tmp/$asset" -d "$staging"
-      # Step into a single top folder, counting hidden entries too, and keep any other layout
-      # as the archive has it.
+      # List the top entries, hidden ones included
       entries="$(find "$staging" -mindepth 1 -maxdepth 1)"
+      # Step into a single top folder, and keep any other layout as the archive has it
       if [ -n "$entries" ] && [ "$(printf '%s\n' "$entries" | wc -l)" -eq 1 ] && [ -d "$entries" ]; then
         staging="$entries"
       fi
       find "$staging" -mindepth 1 -maxdepth 1 -exec mv -t "$dest" {} +
       ;;
+    # Unpack a tarball straight into the tree, with the archive options passed on
     *)
       tar -xf "$tmp/$asset" -C "$dest" --strip-components="$(tar_depth)" --no-same-owner "$@"
       ;;
@@ -149,10 +160,13 @@ link_bin() {
   local tree="$1" dir="$FEATURE_ROOT$1" bin="$FEATURE_ROOT/usr/local/bin" path name
   shift
   install -d "$bin"
+  # Link every command the tree holds when the list is empty
   if [ "$#" -eq 0 ]; then
     [ -n "$(find "$dir" -mindepth 1 -maxdepth 1 2>/dev/null)" ] || die "no commands in $tree"
+    # Link each entry of the tree
     for path in "$dir"/*; do ln -sf "$path" "$bin/"; done
   else
+    # Link the named commands alone
     for name in "$@"; do ln -sf "$dir/$name" "$bin/$name"; done
   fi
 }
@@ -182,9 +196,11 @@ write_file() {
 install_bin() {
   local dir="$FEATURE_ROOT/usr/local/bin"
   install -d "$dir"
+  # Install a single command under the chosen name
   if [ "${2:-}" = as ]; then
     install -m 0755 "$1" "$dir/$3"
   else
+    # Install every given command under its own name
     install -m 0755 "$@" "$dir/"
   fi
 }
@@ -199,6 +215,7 @@ claim_state_dir() {
 # Check the download against a digest, by the algorithm its length shows.
 check_digest() {
   local sum
+  # Pick the tool by the digest's length
   case "${#1}" in
     64) sum=sha256sum ;;
     128) sum=sha512sum ;;
@@ -210,28 +227,33 @@ check_digest() {
 # Download the release and verify it the one way the feature declared.
 download_release() {
   local declared=0 kind digest
+  # Count the ways of verifying the feature declared
   for kind in "$checksums" "$checksum" "$unverified" "$delegated"; do
+    # Count each way the feature fills in
     if [ -n "$kind" ]; then declared=$((declared + 1)); fi
   done
   [ "$declared" -eq 1 ] || die "declare one of checksums, checksum, unverified or delegated"
-  # Leave the download to the vendor's installer, which fetches and checks the program itself.
+  # Leave the download to the vendor's installer, which fetches and checks the program itself
   if [ -n "$delegated" ]; then
     log "delegating the download: $delegated"
     return 0
   fi
   asset="${url##*/}"
   curl -fsSL "$url" -o "$tmp/$asset"
+  # Check the download against the release's checksum list
   if [ -n "$checksums" ]; then
     curl -fsSL "$checksums" -o "$tmp/checksums.txt"
-    # Take the digest from the asset's line, matched by its exact name in either notation.
+    # Take the digest from the asset's line, matched by its exact name in either notation
     digest="$(awk -v a="$asset" '{ n = $2; sub(/^\*/, "", n) } n == a { print $1; exit }' "$tmp/checksums.txt")"
     [ -n "$digest" ] || die "no checksum for $asset in the list"
     check_digest "$digest"
   elif [ -n "$checksum" ]; then
+    # Check the download against its own checksum file
     curl -fsSL "$checksum" -o "$tmp/$asset.sum"
-    # Take the digest the file leads with, whether or not it names the asset too.
+    # Take the digest the file leads with, whether or not it names the asset too
     check_digest "$(awk '{ print $1; exit }' "$tmp/$asset.sum")"
   else
+    # Rely on HTTPS alone, as the feature declared
     log "trusting the download over HTTPS: $unverified"
   fi
 }
@@ -253,16 +275,19 @@ install_hooks() {
   local hook
   [ -f "$FEATURE_DIR/init.sh" ] || return 0
   install -d "$dir"
+  # Install the hook and the scripts it runs
   for hook in init.sh "${HOOKS[@]}"; do
     install -m 0755 "$FEATURE_DIR/$hook" "$dir/$hook"
   done
+  # Ship the state-dir guard when the feature carries one
   if [ -f "$FEATURE_DIR/state-dir.sh" ]; then
     install -m 0755 "$FEATURE_DIR/state-dir.sh" "$dir/state-dir.sh"
   fi
+  # Ship the shared hook when the feature carries one
   if [ -f "$FEATURE_DIR/hook.sh" ]; then
     install -m 0644 "$FEATURE_DIR/hook.sh" "$dir/hook.sh"
   fi
-  # Record the state dir, for the hook to prepare at create.
+  # Record the state dir, for the hook to prepare at create
   record state-dir "$STATE_DIR"
 }
 
@@ -276,12 +301,14 @@ check_floor() {
 
 # Run a part the feature may define, when it does.
 optional() {
+  # Run the part only when the feature defines it
   if declare -F "$1" >/dev/null; then "$1"; fi
 }
 
 # Run the feature through the shared sequence.
 feature_main() {
   local part
+  # Stop when the feature leaves out a part it must define
   for part in resolve_version install_program; do
     declare -F "$part" >/dev/null || die "missing $part"
   done
@@ -290,10 +317,11 @@ feature_main() {
   tag="" url="" asset="" checksums="" checksum="" unverified="" delegated=""
   resolve_version
   check_floor
-  # Name the requested version beside the release only when the two differ.
+  # Name the requested version beside the release when the two differ
   if [ -n "$VERSION" ] && [ "$VERSION" != "$tag" ]; then
     log "installing $tag ($VERSION)"
   else
+    # Name the release alone
     log "installing $tag"
   fi
   tmp="$(mktemp -d)"
@@ -304,11 +332,11 @@ feature_main() {
   optional settings
   install_hooks
   optional post_install
-  # Confirm the tool runs from the PATH, the feature's own way when it has one.
+  # Confirm the tool runs from the PATH, the feature's own way when it has one
   if declare -F confirm >/dev/null; then confirm; else "$FEATURE" --version; fi
 }
 
-# Keep the shared steps the same for every feature.
+# Keep the shared steps the same for every feature
 readonly -f option log die arch_name release_tag apt_install untar tar_depth unpack link_bin write_file record as_user \
   require_version \
   install_bin claim_state_dir check_digest \

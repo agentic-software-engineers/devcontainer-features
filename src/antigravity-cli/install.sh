@@ -2,13 +2,13 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# Options (uppercased by the CLI): VERSION, STATEDIR.
+# Read the options, which the CLI uppercases: VERSION, STATEDIR
 FEATURE=antigravity-cli
 VERSION="$(option VERSION latest)"
 
-# Accept only options in the feature's format, before anything is installed.
+# Accept only options in the feature's format, before anything is installed
 require_version '^(latest|v?[0-9]+(\.[0-9]+){0,2})$'
-# Resolve the latest release from the project's git tags.
+# Resolve the latest release from the project's git tags
 PACKAGES+=(git)
 
 # Resolve the request to a release and its archive.
@@ -32,6 +32,7 @@ profile() {
 # Link the tool's home at build too, as the dev user, so the image carries the redirect from
 # the start and one script decides what may be replaced.
 post_install() {
+  # Link the home only when a state dir is set
   if [ -n "$STATE_DIR" ]; then
     as_user "$FEATURE_ROOT/usr/local/libexec/antigravity-cli/init.sh --build"
   fi

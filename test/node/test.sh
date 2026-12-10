@@ -1,14 +1,15 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
-# Use a login shell, which reads the feature's profile.
+# node is on the PATH of a login shell and reports its version.
 check "node on PATH" bash -lc "command -v node"
 check "node version" bash -lc "node --version"
-# The default channel floats, so assert its mark: LTS majors are even.
+# The default channel installs an LTS line, which an even major marks.
 check "default resolved an LTS line" bash -lc "node --version | grep -qE '^v[0-9]*[02468]\.'"
+# npm and npx are on the PATH, and nvm runs in a login shell.
 check "npm on PATH" bash -lc "command -v npm"
 check "npx on PATH" bash -lc "command -v npx"
 check "nvm in a login shell" bash -lc "nvm --version"
@@ -27,7 +28,7 @@ check "no recorded config" test ! -e /usr/local/etc/node/requested-npmrc
 # npm reads its global config from the system's config dir, whichever Node version is current.
 check "npm reads its global config from /etc" bash -lc '[ "$(npm config get globalconfig)" = /etc/npmrc ]'
 
-# A project whose postinstall leaves a marker shows whether npm runs install scripts.
+# Set up a project whose postinstall leaves a marker, which shows whether npm runs install scripts
 project="$(mktemp -d)"
 cat > "$project/package.json" <<'EOF'
 {
@@ -41,5 +42,5 @@ EOF
 check "npm keeps its own default" bash -lc '[ -z "${NPM_CONFIG_IGNORE_SCRIPTS:-}" ]'
 check "npm install runs the postinstall" bash -lc "cd '$project' && npm install --offline --no-audit --no-fund >/dev/null && [ -e ran ]"
 
-# Report result
+# Report the results
 reportResults

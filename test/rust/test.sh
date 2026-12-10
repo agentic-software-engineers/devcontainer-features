@@ -1,10 +1,10 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
-# Use a login shell, which reads the feature's profile.
+# rustc, cargo and rustup are on the PATH of a login shell, and rustc reports its version.
 for cmd in rustc cargo rustup; do
   check "$cmd on PATH" bash -lc "command -v $cmd"
 done
@@ -26,5 +26,5 @@ check "a new crate builds and runs" bash -lc "cd '$project' && cargo new -q --of
 # The feature keeps rustup's own defaults.
 check "rustup's auto-install left at its default" bash -lc '[ -z "${RUSTUP_AUTO_INSTALL:-}" ]'
 
-# Report result
+# Report the results
 reportResults

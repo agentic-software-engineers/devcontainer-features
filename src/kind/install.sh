@@ -2,18 +2,18 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# Options (uppercased by the CLI): VERSION, STATEDIR, KUBECTLVERSION.
+# Read the options, which the CLI uppercases: VERSION, STATEDIR, KUBECTLVERSION
 FEATURE=kind
 VERSION="$(option VERSION latest)"
 KUBECTL_VERSION="$(option KUBECTLVERSION latest)"
 
-# Accept only options in the feature's format, before anything is installed.
+# Accept only options in the feature's format, before anything is installed
 format='^(latest|v?[0-9]+(\.[0-9]+){0,2})$'
 require_version "$format"
 require_version "$format" "$KUBECTL_VERSION" kubectlVersion
-# Name the oldest release with the files this feature installs.
+# Name the oldest release with the files this feature installs
 MIN_VERSION=0.12.0
-# Resolve the latest releases from the projects' git tags.
+# Resolve the latest releases from the projects' git tags
 PACKAGES+=(git)
 
 # Resolve the request to a release, its binary and its checksum.
@@ -43,6 +43,7 @@ install_kubectl() {
 
 # Point kubectl, and kind with it, at the config in the state dir, when one is set.
 profile() {
+  # Name the config when a state dir holds it
   if [ -n "$STATE_DIR" ]; then echo "export KUBECONFIG=\"$STATE_DIR/config\""; fi
 }
 

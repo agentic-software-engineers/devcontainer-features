@@ -1,10 +1,10 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
-# Use a login shell, which reads the feature's profile.
+# gh is on the PATH of a login shell and reports its version.
 check "gh on PATH" bash -lc "command -v gh"
 check "gh version" bash -lc "gh --version"
 # The single binary sits with the other local programs.
@@ -13,5 +13,5 @@ check "gh installed as a single binary" test -x /usr/local/bin/gh
 check "telemetry left at the vendor default" bash -lc '[ -z "${GH_TELEMETRY:-}" ]'
 check "config dir left at the vendor default" bash -lc '[ -z "${GH_CONFIG_DIR:-}" ]'
 
-# Report result
+# Report the results
 reportResults

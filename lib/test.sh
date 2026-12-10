@@ -8,7 +8,7 @@ LIB="$(cd "$(dirname "$0")" && pwd)/lib.sh"
 passed=0
 failed=0
 
-# Remove every sandbox when the run ends.
+# Remove every sandbox when the run ends
 SANDBOXES=()
 trap 'rm -rf "${SANDBOXES[@]}"' EXIT
 
@@ -17,6 +17,7 @@ tags() {
   local dir="$SANDBOX/git/$1/$2" tag
   shift 2
   git init -q "$dir"
+  # Tag each release on a commit of its own
   for tag in "$@"; do
     git -C "$dir" -c user.name=test -c user.email=test@example.com commit -q --allow-empty -m "$tag"
     git -C "$dir" tag "$tag"
@@ -29,13 +30,13 @@ sandbox() {
   SANDBOXES+=("$SANDBOX")
   mkdir -p "$SANDBOX/bin" "$SANDBOX/feature" "$SANDBOX/root" "$SANDBOX/release/v1.2.3" \
     "$SANDBOX/pkg/tool-v1.2.3"
-  # Package manager and machine name, recorded and faked.
+  # Fake the package manager and the machine name, and record the package calls
   printf '#!/bin/sh\necho "$*" >> "%s/apt.log"\n' "$SANDBOX" > "$SANDBOX/bin/apt-get"
   printf '#!/bin/sh\necho "${FAKE_ARCH:-x86_64}"\n' > "$SANDBOX/bin/uname"
-  # Switching user, recorded and run as the current user.
+  # Record each user switch and run its command as the current user
   printf '#!/bin/sh\necho "as $2: $4" >> "%s/su.log"\nexec bash -c "$4"\n' "$SANDBOX" > "$SANDBOX/bin/su"
   chmod +x "$SANDBOX/bin/apt-get" "$SANDBOX/bin/uname" "$SANDBOX/bin/su"
-  # A release tarball holding one tool, its checksum list and its per-file checksum.
+  # Pack a release tarball holding one tool, with its checksum list and per-file checksums
   printf '#!/bin/sh\necho "tool 1.2.3"\n' > "$SANDBOX/pkg/tool-v1.2.3/tool"
   chmod +x "$SANDBOX/pkg/tool-v1.2.3/tool"
   echo notes > "$SANDBOX/pkg/tool-v1.2.3/README.md"
@@ -43,13 +44,13 @@ sandbox() {
   ( cd "$SANDBOX/release/v1.2.3" && sha256sum tool-v1.2.3-linux-amd64.tar.gz > checksums.txt \
     && cp checksums.txt tool-v1.2.3-linux-amd64.tar.gz.sha256 \
     && sha512sum tool-v1.2.3-linux-amd64.tar.gz > tool-v1.2.3-linux-amd64.tar.gz.sha512 )
-  # The same tool as a zip archive with its own top folder, as some vendors ship it.
+  # Pack the same tool as a zip archive with its own top folder, as some vendors ship it
   python3 -I -c 'import sys, zipfile
 z = zipfile.ZipFile(sys.argv[1], "w")
 i = zipfile.ZipInfo("tool-linux64/tool"); i.external_attr = 0o755 << 16
 z.writestr(i, open(sys.argv[2]).read()); z.close()' \
     "$SANDBOX/release/v1.2.3/tool-linux64.zip" "$SANDBOX/pkg/tool-v1.2.3/tool"
-  # The tool's tags: an older release, the newest one, and a pre-release beyond it.
+  # Tag an older release, the newest one, and a pre-release beyond it
   tags github.com example/tool v0.9.0 v1.2.3 v1.10.0-rc.1
   cp "$LIB" "$SANDBOX/feature/lib.sh"
 }
@@ -75,10 +76,12 @@ run() {
 # Record one case: its name, and whether the check holds.
 check() {
   local name="$1"; shift
+  # Count the case, and show its output when the check fails
   if "$@"; then passed=$((passed + 1)); echo "ok   $name"
   else failed=$((failed + 1)); echo "FAIL $name"; sed 's/^/     /' "$SANDBOX/out" 2>/dev/null; fi
 }
 
+# Check the output for a text, and the install root for a command.
 has() { grep -qF -- "$1" "$SANDBOX/out"; }
 installed() { [ -x "$SANDBOX/root/usr/local/bin/$1" ]; }
 
