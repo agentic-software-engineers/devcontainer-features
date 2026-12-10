@@ -1,6 +1,6 @@
 {
   "id": "claude-code",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "name": "Claude Code",
   "description": "Anthropic's official command-line tool for agentic coding with Claude.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/claude-code",
@@ -58,9 +58,10 @@
       ],
       "files": [
         {
-          "name": "settings.json",
-          "target": "${stateDir}/settings.json",
-          "description": "The agent's rules and integrations"
+          "name": "o3s.json",
+          "target": "/etc/claude-code/managed-settings.d/o3s.json",
+          "contentFile": "o3s/o3s.json",
+          "description": "The agent's managed settings, above its own"
         }
       ]
     }

@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <img src="https://cdn.simpleicons.org/googlegemini" alt="Antigravity CLI" title="Antigravity CLI" height="48">
   <img src="https://cdn.simpleicons.org/blender" alt="Blender" title="Blender" height="48">
   <img src="https://cdn.simpleicons.org/googlechrome" alt="Chrome Headless Shell" title="Chrome Headless Shell" height="48">
   <img src="https://cdn.simpleicons.org/claude" alt="Claude Code" title="Claude Code" height="48">
@@ -28,6 +29,7 @@
 | Feature | Description | Image |
 |---|---|---|
 | **Age** | A simple, modern and secure file-encryption tool. | `ghcr.io/agentic-software-engineers/devcontainer-features/age` |
+| **Antigravity CLI** | Google's official command-line tool for agentic coding with Gemini. | `ghcr.io/agentic-software-engineers/devcontainer-features/antigravity-cli` |
 | **Blender** | The Blender 3D suite, run headless for scripted modelling, rendering and export, on amd64. | `ghcr.io/agentic-software-engineers/devcontainer-features/blender` |
 | **Chrome Headless Shell** | A headless Chrome build for browser automation and rendering. | `ghcr.io/agentic-software-engineers/devcontainer-features/chrome-headless-shell` |
 | **Claude Code** | Anthropic's official command-line tool for agentic coding with Claude. | `ghcr.io/agentic-software-engineers/devcontainer-features/claude-code` |

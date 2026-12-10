@@ -107,7 +107,7 @@ fi
   || echo "dind: no /dev/net/tun, the daemon comes up without networking" >&2
 
 # Read the daemon's settings from the state dir the build recorded, or from the daemon's own
-# default place
+# default place, with a rootful daemon reading the root-owned system config dir first
 STATE_DIR="$(cat /usr/local/etc/dind/state-dir 2>/dev/null || true)"
 
 # Prepare the paths of the daemon's user in rootless mode, and the system's in rootful mode
@@ -132,7 +132,9 @@ if [ "$MODE" = rootless ]; then
 else
   # Keep the store and the settings at the system's own paths
   mkdir -p "$DATA_ROOT"
-  CONFIG="${STATE_DIR:-/etc/docker}/daemon.json"
+  CONFIG=/etc/docker/daemon.json
+  # Take the state dir's settings while the system config dir holds none.
+  if [ ! -f "$CONFIG" ] && [ -n "$STATE_DIR" ]; then CONFIG="$STATE_DIR/daemon.json"; fi
 fi
 
 # Start the daemon in the chosen mode, with its settings when they are there.

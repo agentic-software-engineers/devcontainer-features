@@ -49,6 +49,19 @@
       }
     }
   },
+  "rootful_system_config": {
+    "build": {
+      "dockerfile": "Dockerfile"
+    },
+    "remoteUser": "ubuntu",
+    "privileged": true,
+    "features": {
+      "dind": {
+        "mode": "rootful",
+        "stateDir": "/home/ubuntu/.local/state/dind"
+      }
+    }
+  },
   "rootless_daemon": {
     "build": {
       "dockerfile": "Dockerfile"
