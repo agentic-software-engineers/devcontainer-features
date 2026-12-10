@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/agentic-software-engineers/devcontainer-features/compare/gh-1.3.0...gh-1.3.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **gh:** bind the token to github.com for Git over HTTPS ([#365](https://github.com/agentic-software-engineers/devcontainer-features/issues/365)) ([8eee5b6](https://github.com/agentic-software-engineers/devcontainer-features/commit/8eee5b61276f3aa322eb4c8a455980926aa9a17b))
+
 ## [1.3.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/gh-1.2.1...gh-1.3.0) (2026-12-02)
 
 
