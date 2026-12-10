@@ -24,7 +24,8 @@
           "ports": [
             443
           ],
-          "description": "Sign-in"
+          "secret": "GH_TOKEN",
+          "description": "Sign-in and Git over HTTPS"
         },
         {
           "name": "api.github.com",
