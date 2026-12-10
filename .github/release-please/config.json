@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/v17.6.0/schemas/config.json",
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/v17.12.0/schemas/config.json",
   "release-type": "simple",
   "include-v-in-tag": false,
   "include-v-in-release-name": false,
@@ -8,6 +8,7 @@
   "group-pull-request-title-pattern": "chore(repo): release ${branch}",
   "extra-files": [{ "type": "json", "path": "devcontainer-feature.json", "jsonpath": "$.version" }],
   "bootstrap-sha": "409d0a819dce416a1c7b865dc95a3ec81b29bf2b",
+  "include-commit-authors": true,
   "changelog-sections": [
     { "type": "feat", "section": "Features" },
     { "type": "fix", "section": "Bug Fixes" },
