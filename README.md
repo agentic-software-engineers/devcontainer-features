@@ -41,6 +41,7 @@
 | **Go** | The Go programming language toolchain, with go and gofmt for building and formatting code. | `ghcr.io/agentic-software-engineers/devcontainer-features/go` |
 | **Kubernetes (KinD)** | A tool for running local Kubernetes clusters in Docker containers, with kubectl for driving them. | `ghcr.io/agentic-software-engineers/devcontainer-features/kind` |
 | **LaTeX** | The TeX Live distribution for typesetting LaTeX documents and bibliographies. | `ghcr.io/agentic-software-engineers/devcontainer-features/latex` |
+| **Lean** | The Lean theorem prover and programming language through elan, with lean and lake for building and running packages. | `ghcr.io/agentic-software-engineers/devcontainer-features/lean` |
 | **Node** | The Node.js JavaScript runtime through nvm, with node, npm and npx for running code and installing packages. | `ghcr.io/agentic-software-engineers/devcontainer-features/node` |
 | **OpenCode** | An open-source command-line tool for agentic coding with any model provider. | `ghcr.io/agentic-software-engineers/devcontainer-features/opencode` |
 | **Python** | The Python programming language through uv, with python, uv and uvx for running code and managing packages. | `ghcr.io/agentic-software-engineers/devcontainer-features/python` |

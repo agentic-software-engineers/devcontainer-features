@@ -35,6 +35,7 @@
     "src/go": { "component": "go" },
     "src/kind": { "component": "kind" },
     "src/latex": { "component": "latex" },
+    "src/lean": { "component": "lean" },
     "src/node": { "component": "node" },
     "src/opencode": { "component": "opencode" },
     "src/python": { "component": "python" },

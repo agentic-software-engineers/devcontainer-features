@@ -1,0 +1,67 @@
+{
+  "id": "lean",
+  "version": "1.0.0",
+  "name": "Lean",
+  "description": "The Lean theorem prover and programming language through elan, with lean and lake for building and running packages.",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/lean",
+  "options": {
+    "version": {
+      "type": "string",
+      "default": "latest",
+      "description": "Channel (latest), a release line (major or major.minor), or an exact version (major.minor.patch)."
+    },
+    "stateDir": {
+      "type": "string",
+      "default": "",
+      "description": "If set, puts this feature's data at this path, which must be inside the remote user's home. Mount a volume there to persist it across rebuilds."
+    }
+  },
+  "containerEnv": {
+    "ELAN_HOME": "/opt/lean"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "leanprover.lean4"
+      ]
+    },
+    "o3s": {
+      "hosts": [
+        {
+          "name": "release.lean-lang.org",
+          "ports": [
+            443
+          ],
+          "description": "Release index elan resolves toolchains from"
+        },
+        {
+          "name": "releases.lean-lang.org",
+          "ports": [
+            443
+          ],
+          "description": "Toolchains from elan"
+        },
+        {
+          "name": "reservoir.lean-lang.org",
+          "ports": [
+            443
+          ],
+          "description": "Package index lake resolves dependencies from"
+        }
+      ],
+      "env": [
+        {
+          "name": "LAKE_CACHE_DIR",
+          "value": "${stateDir}/lake",
+          "description": "Lake's build cache in the state dir"
+        },
+        {
+          "name": "MATHLIB_CACHE_DIR",
+          "value": "${stateDir}/mathlib",
+          "description": "Mathlib's downloaded builds in the state dir"
+        }
+      ]
+    }
+  },
+  "postCreateCommand": "/usr/local/libexec/lean/init.sh"
+}
