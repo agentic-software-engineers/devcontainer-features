@@ -4,7 +4,7 @@ set -e
 # Load the test library
 source dev-container-features-test-lib
 
-PYTHON="3.15.2"
+PYTHON="3.15.3"
 UV="0.13.13"
 
 # The feature installs the pinned releases of Python and uv.
