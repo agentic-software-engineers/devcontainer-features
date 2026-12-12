@@ -29,13 +29,10 @@ profile() {
   echo 'export AGY_CLI_DISABLE_AUTO_UPDATE=true'
 }
 
-# Link the tool's home at build too, as the dev user, so the image carries the redirect from
-# the start and one script decides what may be replaced.
+# Run the hook at build too, as the dev user, so the image carries the home's redirect and the
+# extension's binary from the start and one script decides what may be replaced.
 post_install() {
-  # Link the home only when a state dir is set
-  if [ -n "$STATE_DIR" ]; then
-    as_user "$FEATURE_ROOT/usr/local/libexec/antigravity-cli/init.sh --build"
-  fi
+  as_user "$FEATURE_ROOT/usr/local/libexec/antigravity-cli/init.sh --build"
 }
 
 # Confirm the tool runs for the dev user.

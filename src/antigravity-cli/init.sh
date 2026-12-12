@@ -2,9 +2,15 @@
 set -euo pipefail
 . "$(dirname "$0")/hook.sh"
 
-# Point the tool's home at the state dir, at build and at create, through a link, which is how
-# the tool reaches a home of its own.
+# Prepare the tool's home and the editor extension's binary, at build and at create.
 init_state() {
+  link_home
+  link_binary
+}
+
+# Point the tool's home at the state dir through a link, which is how the tool reaches a home of
+# its own.
+link_home() {
   local link target
   # Act only when a state dir is set
   [ -n "$STATE_DIR" ] || return 0
@@ -40,6 +46,23 @@ init_state() {
   else
     # Keep the user's own files in place and show how to move them
     echo "antigravity-cli: keeping the existing $link; move its contents into $STATE_DIR to persist them" >&2
+  fi
+}
+
+# Link the feature's binary into the slot the editor extension runs it from, so the extension
+# starts the release the build installed.
+link_binary() {
+  local slot="$HOME/.gemini/bin/agy" binary="$FEATURE_ROOT/usr/local/bin/agy"
+  mkdir -p "${slot%/*}"
+  # Repoint a link of ours, or one whose target is gone
+  if [ -L "$slot" ] && { [ "$(readlink -f "$slot")" = "$(readlink -f "$binary")" ] || [ ! -e "$slot" ]; }; then
+    ln -sfn "$binary" "$slot"
+  # Link an empty slot
+  elif [ ! -e "$slot" ] && [ ! -L "$slot" ]; then
+    ln -s "$binary" "$slot"
+  else
+    # Keep a binary the user put there
+    echo "antigravity-cli: keeping the existing $slot" >&2
   fi
 }
 
