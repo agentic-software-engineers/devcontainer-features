@@ -25,6 +25,8 @@ check "state dir private to the dev user" \
   bash -c '[ -z "$(find /home/ubuntu/.local/state/antigravity-cli -maxdepth 0 -perm /g+rwx,o+rwx)" ]'
 check "writes to the home land in the state dir" \
   bash -c 'touch "$HOME/.gemini/.probe" && test -f /home/ubuntu/.local/state/antigravity-cli/.probe'
+check "the extension's slot in the state dir links the feature's binary" \
+  bash -c '[ "$(readlink /home/ubuntu/.local/state/antigravity-cli/bin/agy)" = /usr/local/bin/agy ]'
 
 # Rerun the hook, as every create does
 /usr/local/libexec/antigravity-cli/init.sh
@@ -51,6 +53,17 @@ ln -sfn /nowhere/gemini "$HOME/.gemini"
 # The hook repoints a link whose target is gone.
 check "a broken link is pointed back at the state dir" \
   bash -c '[ "$(readlink "$HOME/.gemini")" = /home/ubuntu/.local/state/antigravity-cli ]'
+
+# Put a binary of the user's own in the extension's slot and rerun the hook
+rm "$HOME/.gemini/bin/agy"
+printf '#!/bin/sh\n' > "$HOME/.gemini/bin/agy"
+/usr/local/libexec/antigravity-cli/init.sh
+
+# The hook leaves a binary of the user's own in the slot and says why.
+check "a binary of the user's own is left in the slot" \
+  bash -c '[ ! -L "$HOME/.gemini/bin/agy" ] && [ -f "$HOME/.gemini/bin/agy" ]'
+check "the hook says why it kept it" \
+  bash -c '/usr/local/libexec/antigravity-cli/init.sh 2>&1 >/dev/null | grep -q "keeping the existing $HOME/.gemini/bin/agy"'
 
 # The tool keeps running with its home on the volume.
 check "agy runs against the state dir" bash -lc "agy --version"
