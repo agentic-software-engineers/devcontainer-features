@@ -39,6 +39,13 @@
           "description": "Client services and model access with a Google account"
         },
         {
+          "name": "daily-cloudcode-pa.googleapis.com",
+          "ports": [
+            443
+          ],
+          "description": "The plan and the model list of a personal Google account"
+        },
+        {
           "name": "generativelanguage.googleapis.com",
           "ports": [
             443
