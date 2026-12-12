@@ -24,7 +24,7 @@
     "remoteUser": "ubuntu",
     "features": {
       "dind": {
-        "version": "29.10.1",
+        "version": "29.10.2",
         "buildxVersion": "0.39.1",
         "composeVersion": "5.8.1"
       }
