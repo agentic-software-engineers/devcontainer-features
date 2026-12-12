@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1](https://github.com/agentic-software-engineers/devcontainer-features/compare/antigravity-cli-1.0.0...antigravity-cli-1.0.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **antigravity-cli:** link the CLI where the VS Code extension runs it ([#381](https://github.com/agentic-software-engineers/devcontainer-features/issues/381)) ([dea8871](https://github.com/agentic-software-engineers/devcontainer-features/commit/dea887127cd4aed950227e4520e9a908957e54dc))
+* **antigravity-cli:** list the host agy looks up the account at ([#384](https://github.com/agentic-software-engineers/devcontainer-features/issues/384)) ([caacb66](https://github.com/agentic-software-engineers/devcontainer-features/commit/caacb66663fe5024fd831b1163d9a78905db6f99))
+
 ## 1.0.0 (2026-12-08)
 
 
