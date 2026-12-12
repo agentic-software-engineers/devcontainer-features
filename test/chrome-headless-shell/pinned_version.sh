@@ -5,7 +5,7 @@ set -e
 source dev-container-features-test-lib
 
 # The feature installs the pinned release.
-check "pinned to 157.0.8103.38" bash -c "chrome-headless-shell --version | grep -qwF '157.0.8103.38'"
+check "pinned to 159.0.8154.59" bash -c "chrome-headless-shell --version | grep -qwF '159.0.8154.59'"
 
 # Report the results
 reportResults
