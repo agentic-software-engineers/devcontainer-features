@@ -9,21 +9,21 @@
 </p>
 
 <p align="center">
-  <img src="https://cdn.simpleicons.org/googlegemini" alt="Antigravity CLI" title="Antigravity CLI" height="48">
-  <img src="https://cdn.simpleicons.org/blender" alt="Blender" title="Blender" height="48">
-  <img src="https://cdn.simpleicons.org/googlechrome" alt="Chrome Headless Shell" title="Chrome Headless Shell" height="48">
-  <img src="https://cdn.simpleicons.org/claude" alt="Claude Code" title="Claude Code" height="48">
-  <img src="https://cdn.simpleicons.org/docker" alt="Docker (DinD)" title="Docker (DinD)" height="48">
-  <img src="https://cdn.simpleicons.org/gitea" alt="Gitea CLI (tea)" title="Gitea CLI (tea)" height="48">
-  <img src="https://cdn.simpleicons.org/github" alt="GitHub CLI (gh)" title="GitHub CLI (gh)" height="48">
-  <img src="https://cdn.simpleicons.org/gitlab" alt="GitLab CLI (glab)" title="GitLab CLI (glab)" height="48">
-  <img src="https://cdn.simpleicons.org/go" alt="Go" title="Go" height="48">
-  <img src="https://cdn.simpleicons.org/kubernetes" alt="Kubernetes (KinD)" title="Kubernetes (KinD)" height="48">
-  <img src="https://cdn.simpleicons.org/latex" alt="LaTeX" title="LaTeX" height="48">
-  <img src="https://cdn.simpleicons.org/nodedotjs" alt="Node" title="Node" height="48">
-  <img src="https://cdn.simpleicons.org/opencode" alt="OpenCode" title="OpenCode" height="48">
-  <img src="https://cdn.simpleicons.org/python" alt="Python" title="Python" height="48">
-  <img src="https://cdn.simpleicons.org/rust" alt="Rust" title="Rust" height="48">
+  <img src="https://cdn.simpleicons.org/googlegemini" alt="Antigravity CLI" title="Antigravity CLI" height="96">
+  <img src="https://cdn.simpleicons.org/blender" alt="Blender" title="Blender" height="96">
+  <img src="https://cdn.simpleicons.org/googlechrome" alt="Chrome Headless Shell" title="Chrome Headless Shell" height="96">
+  <img src="https://cdn.simpleicons.org/claude" alt="Claude Code" title="Claude Code" height="96">
+  <img src="https://cdn.simpleicons.org/docker" alt="Docker (DinD)" title="Docker (DinD)" height="96">
+  <img src="https://cdn.simpleicons.org/gitea" alt="Gitea CLI (tea)" title="Gitea CLI (tea)" height="96">
+  <img src="https://cdn.simpleicons.org/github/_/white" alt="GitHub CLI (gh)" title="GitHub CLI (gh)" height="96">
+  <img src="https://cdn.simpleicons.org/gitlab" alt="GitLab CLI (glab)" title="GitLab CLI (glab)" height="96">
+  <img src="https://cdn.simpleicons.org/go" alt="Go" title="Go" height="96">
+  <img src="https://cdn.simpleicons.org/kubernetes" alt="Kubernetes (KinD)" title="Kubernetes (KinD)" height="96">
+  <img src="https://cdn.simpleicons.org/latex" alt="LaTeX" title="LaTeX" height="96">
+  <img src="https://cdn.simpleicons.org/nodedotjs" alt="Node" title="Node" height="96">
+  <img src="https://cdn.simpleicons.org/opencode/_/white" alt="OpenCode" title="OpenCode" height="96">
+  <img src="https://cdn.simpleicons.org/python" alt="Python" title="Python" height="96">
+  <img src="https://cdn.simpleicons.org/rust/_/white" alt="Rust" title="Rust" height="96">
 </p>
 
 | Feature | Description | Image |
