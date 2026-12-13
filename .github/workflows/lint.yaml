@@ -4,6 +4,8 @@ on:
     branches:
       - main
   pull_request:
+  # lint again in the merge queue, which needs every required check
+  merge_group:
 
 permissions:
   contents: read
