@@ -1132,11 +1132,11 @@ check "a four-part floor compares by version, not by text" has "passed"
 
 # --- README and descriptions -------------------------------------------------------------
 
-# Write a feature's metadata and its README row into a sandbox repo.
+# Write a feature's metadata and its README row into a sandbox repo, with the Icon cell given fourth or left empty.
 described() {
   mkdir -p "$repo/src/$1"
   printf '{ "id": "%s", "description": "%s" }\n' "$1" "$2" > "$repo/src/$1/devcontainer-feature.json"
-  printf '| **%s** | %s | `ghcr.io/agentic-software-engineers/devcontainer-features/%s` |\n' "$1" "$3" "$1" >> "$repo/README.md"
+  printf '| %s | **%s** | %s | `ghcr.io/agentic-software-engineers/devcontainer-features/%s` |\n' "${4:-}" "$1" "$3" "$1" >> "$repo/README.md"
 }
 
 # A description equal to its README line passes.
@@ -1148,6 +1148,16 @@ check "a description equal to its README line passes" bash -c "bash '$(dirname "
 sandbox; repo="$SANDBOX/repo"; described tool "A tool." "A tool for examples."
 
 check "a description that differs from its README line is named" bash -c "! bash '$(dirname "$LIB")/readme-check.sh' '$repo' > '$SANDBOX/out' 2>&1 && grep -qF 'src/tool: the description differs from its README line' '$SANDBOX/out'"
+
+# A simple-icons mark 40 px wide in the Icon cell passes.
+sandbox; repo="$SANDBOX/repo"; described tool "A tool for examples." "A tool for examples." '<img src="https://cdn.simpleicons.org/example/_/white" alt="" width="40">'
+
+check "a simple-icons mark in the Icon cell passes" bash -c "bash '$(dirname "$LIB")/readme-check.sh' '$repo' > '$SANDBOX/out' 2>&1 && grep -qx '1 features checked' '$SANDBOX/out'"
+
+# Any other image in the Icon cell is named.
+sandbox; repo="$SANDBOX/repo"; described tool "A tool for examples." "A tool for examples." '<img src="https://example.com/tool.svg" alt="" width="40">'
+
+check "another image in the Icon cell is named" bash -c "! bash '$(dirname "$LIB")/readme-check.sh' '$repo' > '$SANDBOX/out' 2>&1 && grep -qF 'src/tool: the Icon cell is empty or one 40 px simple-icons mark' '$SANDBOX/out'"
 
 # A feature without a README row is named.
 sandbox; repo="$SANDBOX/repo"; mkdir -p "$repo/src/tool"; echo '{ "id": "tool", "description": "A tool." }' > "$repo/src/tool/devcontainer-feature.json"; : > "$repo/README.md"
