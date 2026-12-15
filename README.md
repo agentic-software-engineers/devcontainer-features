@@ -12,7 +12,7 @@
 <h1 align="center">Dev Container Features</h1>
 
 <p align="center">
-  <b>Pick the tool. Add one line. Get the container.</b>
+  <b>Pick the tool. Add one line. Get the environment.</b>
 </p>
 
 <p align="center">
