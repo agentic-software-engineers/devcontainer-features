@@ -12,7 +12,11 @@ type Feature = {
   description: string
   documentationURL: string
   options?: Record<string, Option>
-  customizations?: { o3s?: { hosts?: Entry[]; env?: Entry[]; files?: Entry[] }; vscode?: { extensions?: string[] } }
+  customizations?: {
+    ase?: { icon?: string }
+    o3s?: { hosts?: Entry[]; env?: Entry[]; files?: Entry[] }
+    vscode?: { extensions?: string[] }
+  }
 }
 
 const registry = "ghcr.io/agentic-software-engineers/devcontainer-features"
@@ -40,6 +44,8 @@ for (const f of features) {
     "---",
     `title: ${JSON.stringify(f.name)}`,
     `description: ${JSON.stringify(f.description)}`,
+    // the tool's simple-icons mark, which the docs site shows beside the page in its sidebar
+    ...(f.customizations?.ase?.icon ? [`icon: ${JSON.stringify(`simple-icons:${f.customizations.ase.icon}`)}`] : []),
     "---",
     "",
     "## Usage",

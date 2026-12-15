@@ -17,10 +17,8 @@
     }
   },
   "customizations": {
-    "vscode": {
-      "extensions": [
-        "google.google-antigravity"
-      ]
+    "ase": {
+      "icon": "googlegemini"
     },
     "o3s": {
       "hosts": [
@@ -74,6 +72,11 @@
           "value": "true",
           "description": "With true, the tool stays at the release the build installed"
         }
+      ]
+    },
+    "vscode": {
+      "extensions": [
+        "google.google-antigravity"
       ]
     }
   },

@@ -50,10 +50,8 @@
     }
   ],
   "customizations": {
-    "vscode": {
-      "extensions": [
-        "ms-azuretools.vscode-containers"
-      ]
+    "ase": {
+      "icon": "docker"
     },
     "o3s": {
       "hosts": [
@@ -79,6 +77,11 @@
           "contentFile": "o3s/daemon.json",
           "description": "The daemon's networking and storage"
         }
+      ]
+    },
+    "vscode": {
+      "extensions": [
+        "ms-azuretools.vscode-containers"
       ]
     }
   },

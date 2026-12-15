@@ -17,6 +17,9 @@
     }
   },
   "customizations": {
+    "ase": {
+      "icon": "gitlab"
+    },
     "o3s": {
       "hosts": [
         {

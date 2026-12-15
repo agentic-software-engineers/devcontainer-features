@@ -22,10 +22,8 @@
     }
   },
   "customizations": {
-    "vscode": {
-      "extensions": [
-        "rust-lang.rust-analyzer"
-      ]
+    "ase": {
+      "icon": "rust"
     },
     "o3s": {
       "hosts": [
@@ -62,6 +60,11 @@
           "value": "0",
           "description": "With 0, toolchains a project asks for install on explicit request"
         }
+      ]
+    },
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer"
       ]
     }
   },

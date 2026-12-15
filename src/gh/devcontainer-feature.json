@@ -17,6 +17,9 @@
     }
   },
   "customizations": {
+    "ase": {
+      "icon": "github"
+    },
     "o3s": {
       "hosts": [
         {
