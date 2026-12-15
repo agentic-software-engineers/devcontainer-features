@@ -1,0 +1,27 @@
+{
+  "minor_line": {
+    "image": "ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd",
+    "features": {
+      "lean": {
+        "version": "4.35"
+      }
+    }
+  },
+  "pinned_version": {
+    "image": "ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd",
+    "features": {
+      "lean": {
+        "version": "4.36.0"
+      }
+    }
+  },
+  "state_dir": {
+    "image": "ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd",
+    "remoteUser": "ubuntu",
+    "features": {
+      "lean": {
+        "stateDir": "/home/ubuntu/.local/state/lean"
+      }
+    }
+  }
+}
