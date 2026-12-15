@@ -25,15 +25,8 @@
     }
   },
   "customizations": {
-    "vscode": {
-      "extensions": [
-        "charliermarsh.ruff",
-        "ms-python.mypy-type-checker",
-        "ms-python.python"
-      ],
-      "settings": {
-        "python.defaultInterpreterPath": "/opt/python/bin/python"
-      }
+    "ase": {
+      "icon": "python"
     },
     "o3s": {
       "hosts": [
@@ -86,6 +79,16 @@
           "description": "uv's tools in the state dir"
         }
       ]
+    },
+    "vscode": {
+      "extensions": [
+        "charliermarsh.ruff",
+        "ms-python.mypy-type-checker",
+        "ms-python.python"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/opt/python/bin/python"
+      }
     }
   },
   "containerEnv": {

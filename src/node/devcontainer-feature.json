@@ -28,6 +28,9 @@
   },
   "postCreateCommand": "/usr/local/libexec/node/init.sh",
   "customizations": {
+    "ase": {
+      "icon": "nodedotjs"
+    },
     "o3s": {
       "hosts": [
         {

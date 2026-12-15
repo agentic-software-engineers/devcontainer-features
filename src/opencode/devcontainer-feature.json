@@ -17,10 +17,8 @@
     }
   },
   "customizations": {
-    "vscode": {
-      "extensions": [
-        "sst-dev.opencode"
-      ]
+    "ase": {
+      "icon": "opencode"
     },
     "o3s": {
       "hosts": [
@@ -64,6 +62,11 @@
           "contentFile": "o3s/opencode.json",
           "description": "The agent's managed config, above its own"
         }
+      ]
+    },
+    "vscode": {
+      "extensions": [
+        "sst-dev.opencode"
       ]
     }
   },

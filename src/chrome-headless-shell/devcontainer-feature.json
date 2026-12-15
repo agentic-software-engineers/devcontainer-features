@@ -19,6 +19,9 @@
     }
   },
   "customizations": {
+    "ase": {
+      "icon": "googlechrome"
+    },
     "o3s": {}
   },
   "legacyIds": [

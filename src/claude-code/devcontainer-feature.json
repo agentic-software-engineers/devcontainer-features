@@ -21,10 +21,8 @@
     }
   },
   "customizations": {
-    "vscode": {
-      "extensions": [
-        "anthropic.claude-code"
-      ]
+    "ase": {
+      "icon": "claude"
     },
     "o3s": {
       "hosts": [
@@ -63,6 +61,11 @@
           "contentFile": "o3s/o3s.json",
           "description": "The agent's managed settings, above its own"
         }
+      ]
+    },
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code"
       ]
     }
   },
