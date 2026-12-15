@@ -5,7 +5,7 @@ set -e
 source dev-container-features-test-lib
 
 PYTHON="3.15.3"
-UV="0.13.14"
+UV="0.13.15"
 
 # The feature installs the pinned releases of Python and uv.
 check "python pinned to $PYTHON" bash -lc "python3 --version | grep -qwF '$PYTHON'"
