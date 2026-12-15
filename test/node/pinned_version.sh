@@ -5,7 +5,7 @@ set -e
 source dev-container-features-test-lib
 
 NODE="26.15.0"
-NVM="0.41.0"
+NVM="0.42.0"
 
 # The feature installs the pinned releases of Node and nvm.
 check "node pinned to $NODE" bash -lc "node --version | grep -qwF 'v$NODE'"

@@ -20,7 +20,7 @@
     "features": {
       "node": {
         "version": "26.15.0",
-        "nvmVersion": "0.41.0"
+        "nvmVersion": "0.42.0"
       }
     }
   },
