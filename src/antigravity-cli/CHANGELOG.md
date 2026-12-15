@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/agentic-software-engineers/devcontainer-features/compare/antigravity-cli-1.0.1...antigravity-cli-1.0.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **antigravity-cli:** list the host agy reads a personal plan from ([#385](https://github.com/agentic-software-engineers/devcontainer-features/issues/385)) ([a9801a0](https://github.com/agentic-software-engineers/devcontainer-features/commit/a9801a02b8b6c9634037df68b0905633d0d6f8a3))
+
 ## [1.0.1](https://github.com/agentic-software-engineers/devcontainer-features/compare/antigravity-cli-1.0.0...antigravity-cli-1.0.1) (2026-12-12)
 
 
