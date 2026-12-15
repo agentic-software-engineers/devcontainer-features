@@ -9,7 +9,7 @@
   <img src="https://raw.githubusercontent.com/agentic-software-engineers/artwork/main/projects/devcontainer-features/logo/mark/color.svg" alt="Dev Container Features logo" width="170">
 </p>
 
-<h1 align="center">Dev Container Features</h1>
+<h1 align="center">devcontainer-features</h1>
 
 <p align="center">
   <b>Pick the tool. Add one line. Get the environment.</b>
