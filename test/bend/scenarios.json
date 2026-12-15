@@ -1,0 +1,27 @@
+{
+  "minor_line": {
+    "image": "ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd",
+    "features": {
+      "bend": {
+        "version": "2.0"
+      }
+    }
+  },
+  "pinned_version": {
+    "image": "ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd",
+    "features": {
+      "bend": {
+        "version": "2.0.40"
+      }
+    }
+  },
+  "state_dir": {
+    "image": "ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd",
+    "remoteUser": "ubuntu",
+    "features": {
+      "bend": {
+        "stateDir": "/home/ubuntu/.local/state/bend"
+      }
+    }
+  }
+}
