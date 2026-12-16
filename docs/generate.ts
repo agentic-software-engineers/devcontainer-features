@@ -120,7 +120,7 @@ writeFileSync(
   [
     "---",
     "title: Features",
-    "description: Every feature and what it installs.",
+    "description: Agents, languages and tools you can rely on.",
     "---",
     "",
     table(
