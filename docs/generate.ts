@@ -28,9 +28,10 @@ const code = (s: unknown) => `\`${String(s).replace(/\|/g, "\\|")}\``
 const table = (head: string[], rows: string[][]) =>
   [`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n")
 
+// list the features by the name readers see, the order the README uses too
 const features: Feature[] = readdirSync("src")
-  .sort()
   .map((id) => JSON.parse(readFileSync(`src/${id}/devcontainer-feature.json`, "utf8")))
+  .sort((a: Feature, b: Feature) => a.name.localeCompare(b.name))
 
 rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
