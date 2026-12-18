@@ -3,8 +3,22 @@
 # activated, the extension host to have kept running, and each extension's own log to hold no error.
 set -euo pipefail
 
-logs="${1:?usage: extensions-check.sh <logs dir> <extension id>...}"
+logs="${1:?usage: extensions-check.sh <logs dir> <extension id>... [--on-command <extension id>...]}"
 shift
+
+# Split the extensions into those a client's start activates and those that start on a command alone
+started=()
+on_command=()
+for arg in "$@"; do
+  # Take the ids after the flag as extensions that start on a command
+  if [ "$arg" = --on-command ]; then
+    list=on_command
+  elif [ "${list:-}" = on_command ]; then
+    on_command+=("$arg")
+  else
+    started+=("$arg")
+  fi
+done
 
 problems=0
 checked=0
@@ -20,21 +34,39 @@ hosts=("$logs"/exthost*/remoteexthost.log)
 # Read a server whose extension host never started as one without any activation
 if [ ! -e "${hosts[0]}" ]; then hosts=(/dev/null); fi
 
+# Print a text in lower case, so ids compare in any casing.
+lower() { tr '[:upper:]' '[:lower:]'; }
+
+# Read the extension host's records once, in lower case
+records="$(cat "${hosts[@]}" | lower)"
+
+# Print the own logs of an extension, whose folder carries its id in any casing.
+own_logs() {
+  local dir
+  for dir in "$logs"/exthost*/*/; do
+    # Read the folder whose name is the extension's id
+    if [ "$(basename "$dir" | lower)" = "$(echo "$1" | lower)" ]; then
+      cat "$dir"*.log 2>/dev/null || true
+    fi
+  done
+}
+
 # Check each named extension in the extension host's records and in its own logs
-for id in "$@"; do
+for id in "${started[@]}" "${on_command[@]}"; do
   checked=$((checked + 1))
-  # Name an extension the host never activated
-  if ! grep -qF "ExtensionService#_doActivateExtension $id," "${hosts[@]}"; then
+  key="$(echo "$id" | lower)"
+  # Name an extension the host never activated, when a client's start activates it
+  if [[ " ${started[*]} " == *" $id "* ]] && ! grep -qF "extensionservice#_doactivateextension $key," <<< "$records"; then
     problem "$id: did not activate"
   fi
   # Name an extension whose activation threw
-  if grep -qF "[error] Activating extension $id failed" "${hosts[@]}"; then
+  if grep -qF "[error] activating extension $key failed" <<< "$records"; then
     problem "$id: failed to activate"
   fi
   # Name each error line in the extension's own logs
   while IFS= read -r line; do
     problem "$id: logs an error: $line"
-  done < <(cat "$logs"/exthost*/"$id"/*.log 2>/dev/null | grep -F '[error]' || true)
+  done < <(own_logs "$id" | grep -F '[error]' || true)
 done
 
 # Name each extension host exit other than a clean one

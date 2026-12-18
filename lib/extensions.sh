@@ -77,6 +77,24 @@ for id in "${extensions[@]}"; do
     sh -c "~/$server/bin/code-server --accept-server-license-terms --install-extension $id"
 done
 
+# Sort the extensions by their manifests into those a client's start activates and those that
+# start on a command alone: a start activates an extension that waits for the start itself, for a
+# file in the workspace, or for a language
+started=()
+on_command=()
+for id in "${extensions[@]}"; do
+  manifest="$(docker exec -u "$user" "$container" sh -c 'cat ~/.vscode-server/extensions/extensions.json' \
+    | jq -r --arg id "$id" '.[] | select(.identifier.id | ascii_downcase == ($id | ascii_downcase)) | .relativeLocation')"
+  # Count an extension whose manifest names a trigger of the start as one that must activate
+  if docker exec -u "$user" "$container" sh -c "cat ~/.vscode-server/extensions/$manifest/package.json" \
+    | jq -e '(.activationEvents // []) | any(. == "*" or . == "onStartupFinished"
+      or startswith("workspaceContains:") or startswith("onLanguage:"))' > /dev/null; then
+    started+=("$id")
+  else
+    on_command+=("$id")
+  fi
+done
+
 # Start the server in the user's environment, with its logs in one folder
 devcontainer exec --workspace-folder "$work/server" --id-label "extensions-check=$net" sh -c \
   "nohup ~/$server/bin/code-server --accept-server-license-terms --host 0.0.0.0 --port $port \
@@ -104,16 +122,17 @@ fi
 docker run -d --name "$net-client" --network "$net" "$net-client" chrome-headless-shell --no-sandbox --disable-gpu \
   --remote-debugging-port=9222 --unsafely-treat-insecure-origin-as-secure="http://code:$port" "$url" > /dev/null
 
-# Count the feature's extensions the extension host has activated so far.
+# Count the extensions a start activates that the extension host has activated so far.
 activated() {
   docker exec "$container" sh -c "cat $logs/exthost*/remoteexthost.log 2>/dev/null" \
-    | sed -nE 's/.*ExtensionService#_doActivateExtension ([^,]+),.*/\1/p' | sort -u \
-    | grep -cxF -f <(printf '%s\n' "${extensions[@]}") || true
+    | sed -nE 's/.*ExtensionService#_doActivateExtension ([^,]+),.*/\1/p' | tr '[:upper:]' '[:lower:]' | sort -u \
+    | grep -cxF -f <(printf '%s\n' "${started[@]}" | tr '[:upper:]' '[:lower:]') || true
 }
 
 waited=0
-# Wait until every extension activated, then a little longer for the errors that follow a start
-until [ "$(activated)" -eq "${#extensions[@]}" ]; do
+# Wait until every extension a start activates has activated, then a little longer for the errors
+# that follow a start
+until [ "${#started[@]}" -eq 0 ] || [ "$(activated)" -eq "${#started[@]}" ]; do
   # Stop waiting once the time is up, and let the check name what never activated
   if [ "$waited" -ge "$activation_wait" ]; then break; fi
   waited=$((waited + 5))
@@ -122,8 +141,12 @@ done
 sleep "$settle"
 
 docker cp "$container:$logs" "$work/logs"
-# Show the extension host's log when the check fails, for the reader of the run
-if ! bash "$root/lib/extensions-check.sh" "$work/logs" "${extensions[@]}"; then
-  cat "$work"/logs/exthost*/remoteexthost.log >&2 2>/dev/null || true
+# Show the extension host's log and each extension's own logs when the check fails, for the
+# reader of the run
+if ! bash "$root/lib/extensions-check.sh" "$work/logs" "${started[@]}" --on-command "${on_command[@]}"; then
+  for file in "$work"/logs/exthost*/remoteexthost.log "$work"/logs/exthost*/*/*.log; do
+    echo "--- ${file#"$work/logs/"}" >&2
+    cat "$file" >&2
+  done
   exit 1
 fi

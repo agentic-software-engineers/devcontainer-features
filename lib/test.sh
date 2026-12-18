@@ -1147,15 +1147,22 @@ logs() {
   done
 }
 
-# Run the extension check on the sandbox's logs for the named extensions.
-extensions_check() { bash "$(dirname "$LIB")/extensions-check.sh" "$LOGS" "$@" > "$SANDBOX/out" 2>&1; }
+# Run the extension check on the sandbox's logs for the named extensions, and keep its status.
+extensions_check() {
+  local status=0
+  bash "$(dirname "$LIB")/extensions-check.sh" "$LOGS" "$@" > "$SANDBOX/out" 2>&1 || status=$?
+  echo "$status" > "$SANDBOX/status"
+}
+
+# Require the extension check to have passed with the given summary line.
+passes() { [ "$(cat "$SANDBOX/status")" = 0 ] && grep -qx -- "$1" "$SANDBOX/out"; }
 
 # Extensions that all activated with clean logs pass.
 sandbox; logs example.tool example.other
 
 extensions_check example.tool example.other
 
-check "extensions that activated with clean logs pass" grep -qx '2 extensions checked' "$SANDBOX/out"
+check "extensions that activated with clean logs pass" passes '2 extensions checked'
 
 # An extension that never activated is named.
 sandbox; logs example.tool
@@ -1186,7 +1193,7 @@ echo '2026-01-01 00:00:04.000 [info] [::1][a1b2c3d4][ExtensionHostConnection] <7
 
 extensions_check example.tool
 
-check "an extension host that exits cleanly passes" grep -qx '1 extensions checked' "$SANDBOX/out"
+check "an extension host that exits cleanly passes" passes '1 extensions checked'
 
 # An error line in an extension's own log is named, with the line.
 sandbox; logs example.tool
@@ -1201,7 +1208,35 @@ echo '2026-01-01 00:00:05.000 [error] Error: getaddrinfo EAI_AGAIN telemetry.exa
 
 extensions_check example.tool
 
-check "an error line in another extension's log is left to it" grep -qx '1 extensions checked' "$SANDBOX/out"
+check "an error line in another extension's log is left to it" passes '1 extensions checked'
+
+# An extension the host records in the casing of its manifest counts as activated.
+sandbox; logs Example.Tool
+
+extensions_check example.tool
+
+check "an extension recorded in another casing counts as activated" passes '1 extensions checked'
+
+# An extension that starts on a command alone need not activate.
+sandbox; logs example.tool
+
+extensions_check example.tool --on-command example.other
+
+check "an extension that starts on a command alone need not activate" passes '2 extensions checked'
+
+# An error line in the log of an extension that starts on a command is named.
+sandbox; logs example.tool
+mkdir -p "$LOGS/exthost1/example.other"
+echo '2026-01-01 00:00:05.000 [error] Could not load' > "$LOGS/exthost1/example.other/Other.log"
+
+check "an error line from an extension that starts on a command is named" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool --on-command example.other > '$SANDBOX/out' 2>&1 && grep -qF 'example.other: logs an error: 2026-01-01 00:00:05.000 [error] Could not load' '$SANDBOX/out'"
+
+# An error line in a log kept in the casing of the extension's manifest is named.
+sandbox; logs example.tool
+mkdir -p "$LOGS/exthost1/Example.Tool"
+echo '2026-01-01 00:00:05.000 [error] Could not load' > "$LOGS/exthost1/Example.Tool/Tool.log"
+
+check "an error line in a log kept in another casing is named" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool > '$SANDBOX/out' 2>&1 && grep -qF 'example.tool: logs an error' '$SANDBOX/out'"
 
 # --- README and descriptions -------------------------------------------------------------
 
