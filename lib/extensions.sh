@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# Start a feature's VS Code extensions the way the editor starts them in a dev container: build the
+# container with the feature, stream VS Code's server into it, install the extensions the feature
+# names, open the feature's test workspace from a headless browser on the same network, and check
+# the server's logs.
+set -euo pipefail
+
+feature="${1:?usage: extensions.sh <feature>}"
+root="$(cd "$(dirname "$0")/.." && pwd)"
+for tool in devcontainer docker jq curl; do
+  command -v "$tool" >/dev/null || { echo "the extension check needs $tool" >&2; exit 1; }
+done
+
+# The VS Code release whose server the editor streams in, 1.150.0
+commit=c1c08d4bc39acf595a956a93846b9cd257d466af
+# The base image the feature tests run on
+image=ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+user=ubuntu
+port=8000
+logs=/tmp/vscode-server-logs
+# How long the client waits for every extension to activate, and how long it stays after that
+activation_wait=180
+settle=30
+
+mapfile -t extensions < <(jq -r '.customizations.vscode.extensions[]?' "$root/src/$feature/devcontainer-feature.json")
+# Pass a feature that names no extension, since the editor starts none for it
+if [ "${#extensions[@]}" -eq 0 ]; then
+  echo "$feature names no VS Code extension"
+  exit 0
+fi
+
+work="$(mktemp -d)"
+net="extensions-$feature-$$"
+# Remove the containers, the network and the scratch folders when the check ends
+cleanup() {
+  docker rm -f "$net-client" >/dev/null 2>&1 || true
+  docker ps -aq --filter "label=extensions-check=$net" | xargs -r docker rm -f >/dev/null 2>&1 || true
+  docker network rm "$net" >/dev/null 2>&1 || true
+  rm -rf "$work"
+}
+trap cleanup EXIT
+
+# Lay out a dev container with the feature and the browser's image beside it
+mkdir -p "$work/server/.devcontainer" "$work/client/.devcontainer"
+cp -r "$root/src/$feature" "$work/server/.devcontainer/feature"
+cp -r "$root/src/chrome-headless-shell" "$work/client/.devcontainer/feature"
+# Open the feature's test workspace when it has one, so its extensions find the files they wait for
+if [ -d "$root/test/$feature/workspace" ]; then
+  cp -r "$root/test/$feature/workspace/." "$work/server/"
+fi
+jq -n --arg image "$image" --arg user "$user" --arg net "$net" '{
+  image: $image, remoteUser: $user, features: { "./feature": {} },
+  runArgs: ["--network", $net, "--network-alias", "code"]
+}' > "$work/server/.devcontainer/devcontainer.json"
+jq -n --arg image "$image" '{ image: $image, features: { "./feature": {} } }' \
+  > "$work/client/.devcontainer/devcontainer.json"
+
+docker network create "$net" >/dev/null
+devcontainer up --workspace-folder "$work/server" --id-label "extensions-check=$net" > "$work/up.json"
+container="$(jq -r '.containerId' "$work/up.json")"
+folder="$(jq -r '.remoteWorkspaceFolder' "$work/up.json")"
+devcontainer build --workspace-folder "$work/client" --image-name "$net-client" > /dev/null
+
+# Stream the server into the container, as Dev Containers streams it into tar through docker exec
+case "$(uname -m)" in
+  x86_64) arch=x64 ;;
+  aarch64) arch=arm64 ;;
+  *) echo "no VS Code server for $(uname -m)" >&2; exit 1 ;;
+esac
+server=".vscode-server/bin/$commit"
+curl -fsSL "https://vscode.download.prss.microsoft.com/dbazure/download/stable/$commit/vscode-server-linux-$arch-web.tar.gz" \
+  | docker exec -i -u "$user" "$container" sh -c "cd && mkdir -p $server && tar --no-same-owner -xz -C $server --strip-components=1"
+
+# Install each extension the feature names, the way the editor installs a container's extensions
+for id in "${extensions[@]}"; do
+  devcontainer exec --workspace-folder "$work/server" --id-label "extensions-check=$net" \
+    sh -c "~/$server/bin/code-server --accept-server-license-terms --install-extension $id"
+done
+
+# Start the server in the user's environment, with its logs in one folder
+devcontainer exec --workspace-folder "$work/server" --id-label "extensions-check=$net" sh -c \
+  "nohup ~/$server/bin/code-server --accept-server-license-terms --host 0.0.0.0 --port $port \
+  --without-connection-token --disable-telemetry --disable-workspace-trust --logsPath $logs \
+  > /tmp/vscode-server.out 2>&1 < /dev/null &"
+tries=0
+# Wait for the line that says the server serves its web client
+until docker exec "$container" grep -q 'Web UI available at' /tmp/vscode-server.out 2>/dev/null; do
+  # Give up on a server that stays silent, with what it printed
+  if [ "$tries" -ge 60 ]; then
+    docker exec "$container" cat /tmp/vscode-server.out >&2 || true
+    exit 1
+  fi
+  tries=$((tries + 1))
+  sleep 1
+done
+
+# Open the workspace and its main file from the browser, which treats the server's origin as secure
+url="http://code:$port/?folder=$folder"
+main="$(cd "$work/server" && find . -maxdepth 1 -type f -name 'main.*' | sort | head -n1)"
+# Name the workspace's main file to the client, so extensions that wait for its language start
+if [ -n "$main" ]; then
+  url+="&payload=$(jq -rn --arg file "vscode-remote://code:$port$folder/${main#./}" '[["openFile", $file]] | tojson | @uri')"
+fi
+docker run -d --name "$net-client" --network "$net" "$net-client" chrome-headless-shell --no-sandbox --disable-gpu \
+  --remote-debugging-port=9222 --unsafely-treat-insecure-origin-as-secure="http://code:$port" "$url" > /dev/null
+
+# Count the feature's extensions the extension host has activated so far.
+activated() {
+  docker exec "$container" sh -c "cat $logs/exthost*/remoteexthost.log 2>/dev/null" \
+    | sed -nE 's/.*ExtensionService#_doActivateExtension ([^,]+),.*/\1/p' | sort -u \
+    | grep -cxF -f <(printf '%s\n' "${extensions[@]}") || true
+}
+
+waited=0
+# Wait until every extension activated, then a little longer for the errors that follow a start
+until [ "$(activated)" -eq "${#extensions[@]}" ]; do
+  # Stop waiting once the time is up, and let the check name what never activated
+  if [ "$waited" -ge "$activation_wait" ]; then break; fi
+  waited=$((waited + 5))
+  sleep 5
+done
+sleep "$settle"
+
+docker cp "$container:$logs" "$work/logs"
+# Show the extension host's log when the check fails, for the reader of the run
+if ! bash "$root/lib/extensions-check.sh" "$work/logs" "${extensions[@]}"; then
+  cat "$work"/logs/exthost*/remoteexthost.log >&2 2>/dev/null || true
+  exit 1
+fi

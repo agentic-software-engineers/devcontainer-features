@@ -1130,6 +1130,79 @@ run
 
 check "a four-part floor compares by version, not by text" has "passed"
 
+# --- editor extensions ---------------------------------------------------------------------
+
+# Write a server's logs where every extension activated and logged nothing worse than info.
+logs() {
+  local id
+  LOGS="$SANDBOX/logs"
+  mkdir -p "$LOGS/exthost1"
+  echo '2026-01-01 00:00:00.000 [info] [::1][a1b2c3d4][ExtensionHostConnection] <7> Launched Extension Host Process.' > "$LOGS/remoteagent.log"
+  : > "$LOGS/exthost1/remoteexthost.log"
+  # Record each extension's activation and give it a log of its own
+  for id in "$@"; do
+    echo "2026-01-01 00:00:01.000 [info] ExtensionService#_doActivateExtension $id, startup: true, activationEvent: '*'" >> "$LOGS/exthost1/remoteexthost.log"
+    mkdir -p "$LOGS/exthost1/$id"
+    echo '2026-01-01 00:00:02.000 [info] Started' > "$LOGS/exthost1/$id/Tool.log"
+  done
+}
+
+# Run the extension check on the sandbox's logs for the named extensions.
+extensions_check() { bash "$(dirname "$LIB")/extensions-check.sh" "$LOGS" "$@" > "$SANDBOX/out" 2>&1; }
+
+# Extensions that all activated with clean logs pass.
+sandbox; logs example.tool example.other
+
+extensions_check example.tool example.other
+
+check "extensions that activated with clean logs pass" grep -qx '2 extensions checked' "$SANDBOX/out"
+
+# An extension that never activated is named.
+sandbox; logs example.tool
+
+check "an extension that never activated is named" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool example.other > '$SANDBOX/out' 2>&1 && grep -qF 'example.other: did not activate' '$SANDBOX/out'"
+
+# An extension whose activation failed is named, with the extension host's line.
+sandbox; logs example.tool
+echo '2026-01-01 00:00:03.000 [error] Activating extension example.tool failed due to an error:' >> "$LOGS/exthost1/remoteexthost.log"
+
+check "an extension whose activation failed is named" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool > '$SANDBOX/out' 2>&1 && grep -qF 'example.tool: failed to activate' '$SANDBOX/out'"
+
+# An extension host that exits with an error is named, with the server's line.
+sandbox; logs example.tool
+echo '2026-01-01 00:00:04.000 [info] [::1][a1b2c3d4][ExtensionHostConnection] <7> Extension Host Process exited with code: 1, signal: null.' >> "$LOGS/remoteagent.log"
+
+check "an extension host that exits with an error is named" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool > '$SANDBOX/out' 2>&1 && grep -qF 'the extension host exited: <7> Extension Host Process exited with code: 1, signal: null.' '$SANDBOX/out'"
+
+# An extension host killed by a signal is named.
+sandbox; logs example.tool
+echo '2026-01-01 00:00:04.000 [info] [::1][a1b2c3d4][ExtensionHostConnection] <7> Extension Host Process exited with code: null, signal: SIGSEGV.' >> "$LOGS/remoteagent.log"
+
+check "an extension host killed by a signal is named" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool > '$SANDBOX/out' 2>&1 && grep -qF 'signal: SIGSEGV' '$SANDBOX/out'"
+
+# An extension host that exits cleanly passes.
+sandbox; logs example.tool
+echo '2026-01-01 00:00:04.000 [info] [::1][a1b2c3d4][ExtensionHostConnection] <7> Extension Host Process exited with code: 0, signal: null.' >> "$LOGS/remoteagent.log"
+
+extensions_check example.tool
+
+check "an extension host that exits cleanly passes" grep -qx '1 extensions checked' "$SANDBOX/out"
+
+# An error line in an extension's own log is named, with the line.
+sandbox; logs example.tool
+echo '2026-01-01 00:00:05.000 [error] Could not start the language server' >> "$LOGS/exthost1/example.tool/Tool.log"
+
+check "an error line in an extension's own log is named" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool > '$SANDBOX/out' 2>&1 && grep -qF 'example.tool: logs an error: 2026-01-01 00:00:05.000 [error] Could not start the language server' '$SANDBOX/out'"
+
+# An error line in another extension's log is left to that extension.
+sandbox; logs example.tool
+mkdir -p "$LOGS/exthost1/example.builtin"
+echo '2026-01-01 00:00:05.000 [error] Error: getaddrinfo EAI_AGAIN telemetry.example.com' > "$LOGS/exthost1/example.builtin/Builtin.log"
+
+extensions_check example.tool
+
+check "an error line in another extension's log is left to it" grep -qx '1 extensions checked' "$SANDBOX/out"
+
 # --- README and descriptions -------------------------------------------------------------
 
 # Write a feature's metadata and its README row into a sandbox repo, with the Icon cell given fourth and the icon
