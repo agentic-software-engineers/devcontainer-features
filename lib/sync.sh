@@ -47,6 +47,34 @@ for pair in "${pairs[@]}"; do
   fi
 done
 
+# Write the library's apt hosts into the build list of each feature that sources the library, sorted
+# by name, or name the features whose list differs in check mode
+for pair in "${pairs[@]}"; do
+  # Take the features from their library copies
+  if [ "${pair% *}" != lib/lib.sh ]; then continue; fi
+  metadata="$(dirname "${pair#* }")/devcontainer-feature.json"
+  # Name a build list that differs from the one the sync writes, or write that list
+  if ! python3 -I - "$mode" lib/apt-hosts.json "$metadata" <<'PY'
+import json, sys
+mode, hosts_path, path = sys.argv[1:]
+hosts = json.load(open(hosts_path))
+names = {host["name"] for host in hosts}
+text = open(path).read()
+feature = json.loads(text)
+o3s = feature.setdefault("customizations", {}).setdefault("o3s", {})
+build = [host for host in o3s.get("build", []) if host["name"] not in names] + hosts
+build.sort(key=lambda host: host["name"])
+if mode == "--check":
+    sys.exit(0 if o3s.get("build") == build else 1)
+o3s["build"] = build
+open(path, "w").write(json.dumps(feature, indent=2, ensure_ascii=False) + "\n")
+PY
+  then
+    echo "$metadata lacks the apt hosts of lib/apt-hosts.json; run lib/sync.sh" >&2
+    status=1
+  fi
+done
+
 # Confirm the count when every copy matches
 if [ "$mode" = --check ] && [ "$status" -eq 0 ]; then echo "${#pairs[@]} copies match their source"; fi
 exit "$status"

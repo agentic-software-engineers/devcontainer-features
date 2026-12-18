@@ -751,6 +751,71 @@ bash "$repo/lib/sync.sh" --check > "$SANDBOX/out" 2>&1
 
 check "the sync check reports a library copy its feature no longer sources" has "src/plain/lib.sh is a library copy its feature doesn't source"
 
+# --- apt hosts ---------------------------------------------------------------------------
+
+# Lay out a repo whose library declares the apt hosts, with one feature that sources the library and
+# reaches one host of its own at build.
+apt_repo() {
+  repo="$SANDBOX/repo"
+  mkdir -p "$repo/lib" "$repo/src/tool"
+  cp "$(dirname "$LIB")/sync.sh" "$LIB" "$(dirname "$LIB")/state-dir.sh" "$repo/lib/"
+  cat > "$repo/lib/apt-hosts.json" <<'JSON'
+[
+  { "name": "archive.example.com", "ports": [80], "description": "Packages apt installs" }
+]
+JSON
+  printf '#!/bin/sh\n. "$(dirname "$0")/lib.sh"\n' > "$repo/src/tool/install.sh"
+  cp "$LIB" "$repo/src/tool/lib.sh"
+  cat > "$repo/src/tool/devcontainer-feature.json" <<'JSON'
+{
+  "id": "tool",
+  "customizations": {
+    "o3s": {
+      "build": [
+        { "name": "downloads.example.org", "ports": [443], "description": "Releases" }
+      ]
+    }
+  }
+}
+JSON
+}
+
+# The sync writes the library's apt hosts into the build list of a feature that sources the library, sorted by name.
+sandbox; apt_repo
+
+bash "$repo/lib/sync.sh" > "$SANDBOX/out" 2>&1
+
+check "the sync writes the apt hosts into a feature's build list, sorted" bash -c "[ \"\$(cd '$repo' && python3 -I -c 'import json; print(\",\".join(h[\"name\"] for h in json.load(open(\"src/tool/devcontainer-feature.json\"))[\"customizations\"][\"o3s\"][\"build\"]))')\" = archive.example.com,downloads.example.org ]"
+
+# The sync brings an apt host entry that drifted back to the library's.
+sandbox; apt_repo
+bash "$repo/lib/sync.sh" > /dev/null 2>&1
+sed -i 's/Packages apt installs/Something else/' "$repo/src/tool/devcontainer-feature.json"
+
+bash "$repo/lib/sync.sh" > "$SANDBOX/out" 2>&1
+
+check "the sync brings a drifted apt host back to the library's" grep -qF '"description": "Packages apt installs"' "$repo/src/tool/devcontainer-feature.json"
+
+# The sync check names a feature whose build list lacks an apt host.
+sandbox; apt_repo
+
+check "the sync check names a feature whose build list lacks an apt host" bash -c "! bash '$repo/lib/sync.sh' --check > '$SANDBOX/out' 2>&1 && grep -qF 'src/tool/devcontainer-feature.json lacks the apt hosts of lib/apt-hosts.json; run lib/sync.sh' '$SANDBOX/out'"
+
+# The sync check passes a feature whose build list carries the apt hosts.
+sandbox; apt_repo
+bash "$repo/lib/sync.sh" > /dev/null 2>&1
+
+check "the sync check passes a feature that carries the apt hosts" bash "$repo/lib/sync.sh" --check
+
+# The sync leaves the build list of a feature that does not source the library as it is.
+sandbox; apt_repo
+printf '#!/bin/sh\necho plain\n' > "$repo/src/tool/install.sh"; rm "$repo/src/tool/lib.sh"
+cp "$repo/src/tool/devcontainer-feature.json" "$SANDBOX/before.json"
+
+bash "$repo/lib/sync.sh" > "$SANDBOX/out" 2>&1
+
+check "the sync leaves a feature that does not source the library as it is" cmp -s "$SANDBOX/before.json" "$repo/src/tool/devcontainer-feature.json"
+
 # --- version format and delegated unpacks ------------------------------------------------
 
 # A version outside the format stops before any command runs.
