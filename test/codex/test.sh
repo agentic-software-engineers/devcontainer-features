@@ -11,6 +11,9 @@ check "codex version" bash -lc "codex --version"
 # ripgrep is on the PATH for the tool's searches.
 check "ripgrep on PATH" bash -lc "command -v rg"
 
+# bubblewrap is on the PATH, so the Codex sandbox runs the system copy.
+check "bwrap on PATH" bash -lc "command -v bwrap"
+
 # The binary sits apart from the state dir, so a volume there leaves it in view.
 check "payload outside the state dir" bash -lc 'case "$(readlink -f "$(command -v codex)")" in "$HOME"/.local/share/codex/*) ;; *) exit 1;; esac'
 check "state dir holds no payload" bash -lc 'test ! -e "$HOME/.codex/packages"'
