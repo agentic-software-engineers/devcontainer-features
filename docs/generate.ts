@@ -13,6 +13,7 @@ type Feature = {
   documentationURL: string
   options?: Record<string, Option>
   customizations?: {
+    ase?: { icon?: string }
     o3s?: { build?: Entry[]; run?: Entry[]; env?: Entry[]; files?: Entry[] }
     vscode?: { extensions?: string[] }
   }
@@ -27,15 +28,17 @@ const code = (s: unknown) => `\`${String(s).replace(/\|/g, "\\|")}\``
 const table = (head: string[], rows: string[][]) =>
   [`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n")
 
+// the hosts one phase reaches, as a table
 const hosts = (entries: Entry[]) =>
   table(
     ["Host", "Ports", "Secret", "For"],
     entries.map((h) => [code(h.name), (h.ports ?? []).join(", "), h.secret ? code(h.secret) : "", text(h.description)]),
   )
 
+// list the features by the name readers see, the order the README uses too
 const features: Feature[] = readdirSync("src")
-  .sort()
   .map((id) => JSON.parse(readFileSync(`src/${id}/devcontainer-feature.json`, "utf8")))
+  .sort((a: Feature, b: Feature) => a.name.localeCompare(b.name))
 
 rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
@@ -49,6 +52,8 @@ for (const f of features) {
     "---",
     `title: ${JSON.stringify(f.name)}`,
     `description: ${JSON.stringify(f.description)}`,
+    // the tool's simple-icons mark, which the docs site shows beside the page in its sidebar
+    ...(f.customizations?.ase?.icon ? [`icon: ${JSON.stringify(`simple-icons:${f.customizations.ase.icon}`)}`] : []),
     "---",
     "",
     "## Usage",
@@ -114,7 +119,7 @@ writeFileSync(
   [
     "---",
     "title: Features",
-    "description: Every feature and what it installs.",
+    "description: Agents, languages and tools you can rely on.",
     "---",
     "",
     table(

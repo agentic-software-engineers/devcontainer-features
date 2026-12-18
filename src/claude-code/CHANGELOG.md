@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.4.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/claude-code-3.3.0...claude-code-3.4.0) (2026-12-08)
+
+
+### Features
+
+* **repo:** put each o3s file in its tool's admin layer ([#358](https://github.com/agentic-software-engineers/devcontainer-features/issues/358)) ([f9cde44](https://github.com/agentic-software-engineers/devcontainer-features/commit/f9cde4436cd50a8647fb893790501496eee5eb6c))
+
 ## [3.3.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/claude-code-3.2.1...claude-code-3.3.0) (2026-12-02)
 
 

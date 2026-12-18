@@ -1,6 +1,6 @@
 {
   "id": "dind",
-  "version": "7.0.0",
+  "version": "7.1.0",
   "name": "Docker (DinD)",
   "description": "A Docker engine for building and running containers inside the dev container, rootless unless the container runtime grants the privileges within a user namespace.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/dind",
@@ -50,10 +50,8 @@
     }
   ],
   "customizations": {
-    "vscode": {
-      "extensions": [
-        "ms-azuretools.vscode-containers"
-      ]
+    "ase": {
+      "icon": "docker"
     },
     "o3s": {
       "build": [
@@ -98,9 +96,15 @@
       "files": [
         {
           "name": "daemon.json",
-          "target": "${stateDir}/daemon.json",
+          "target": "/etc/docker/daemon.json",
+          "contentFile": "o3s/daemon.json",
           "description": "The daemon's networking and storage"
         }
+      ]
+    },
+    "vscode": {
+      "extensions": [
+        "ms-azuretools.vscode-containers"
       ]
     }
   },

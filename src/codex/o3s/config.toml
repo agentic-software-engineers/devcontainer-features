@@ -1,0 +1,3 @@
+[analytics]
+# Keep analytics off, so usage stays on the machine.
+enabled = false

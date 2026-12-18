@@ -1,0 +1,10 @@
+# Keep the update check off, since the feature pins the release.
+check_for_update_on_startup = false
+
+[feedback]
+# Keep feedback uploads off, so sessions stay on the machine.
+enabled = false
+
+[otel]
+# Keep metrics export off, so usage stays on the machine.
+metrics_exporter = "none"

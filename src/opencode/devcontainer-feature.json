@@ -1,6 +1,6 @@
 {
   "id": "opencode",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "OpenCode",
   "description": "An open-source command-line tool for agentic coding with any model provider.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/opencode",
@@ -17,10 +17,8 @@
     }
   },
   "customizations": {
-    "vscode": {
-      "extensions": [
-        "sst-dev.opencode"
-      ]
+    "ase": {
+      "icon": "opencode"
     },
     "o3s": {
       "build": [
@@ -90,9 +88,15 @@
       "files": [
         {
           "name": "opencode.json",
-          "target": "${stateDir}/opencode.json",
-          "description": "The agent's rules and integrations"
+          "target": "/etc/opencode/opencode.json",
+          "contentFile": "o3s/opencode.json",
+          "description": "The agent's managed config, above its own"
         }
+      ]
+    },
+    "vscode": {
+      "extensions": [
+        "sst-dev.opencode"
       ]
     }
   },

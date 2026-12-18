@@ -1,0 +1,4 @@
+# Run dependency install scripts only on explicit request.
+ignore-scripts=true
+# Keep the update check off, since the Node version brings its own npm.
+update-notifier=false

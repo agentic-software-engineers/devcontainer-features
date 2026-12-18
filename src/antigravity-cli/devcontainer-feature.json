@@ -1,0 +1,114 @@
+{
+  "id": "antigravity-cli",
+  "version": "1.0.2",
+  "name": "Antigravity CLI",
+  "description": "Google's official command-line tool for agentic coding with Gemini.",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/antigravity-cli",
+  "options": {
+    "version": {
+      "type": "string",
+      "default": "latest",
+      "description": "Channel (latest), a release line (major or major.minor), or an exact version (major.minor.patch)."
+    },
+    "stateDir": {
+      "type": "string",
+      "default": "",
+      "description": "If set, puts this feature's data at this path, which must be inside the remote user's home. Mount a volume there to persist it across rebuilds."
+    }
+  },
+  "customizations": {
+    "ase": {
+      "icon": "googlegemini"
+    },
+    "o3s": {
+      "build": [
+        {
+          "name": "archive.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu packages apt installs"
+        },
+        {
+          "name": "github.com",
+          "ports": [
+            443
+          ],
+          "description": "Release tags and downloads"
+        },
+        {
+          "name": "release-assets.githubusercontent.com",
+          "ports": [
+            443
+          ],
+          "description": "Release downloads GitHub redirects to"
+        },
+        {
+          "name": "security.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu security updates apt installs"
+        }
+      ],
+      "run": [
+        {
+          "name": "businessaicode.googleapis.com",
+          "ports": [
+            443
+          ],
+          "description": "Licenses and the model catalog at sign-in"
+        },
+        {
+          "name": "cloudcode-pa.googleapis.com",
+          "ports": [
+            443
+          ],
+          "description": "Client services and model access with a Google account"
+        },
+        {
+          "name": "daily-cloudcode-pa.googleapis.com",
+          "ports": [
+            443
+          ],
+          "description": "The plan and the model list of a personal Google account"
+        },
+        {
+          "name": "generativelanguage.googleapis.com",
+          "ports": [
+            443
+          ],
+          "secret": "GEMINI_API_KEY",
+          "description": "Model inference with an API key"
+        },
+        {
+          "name": "oauth2.googleapis.com",
+          "ports": [
+            443
+          ],
+          "description": "Sign-in"
+        },
+        {
+          "name": "www.googleapis.com",
+          "ports": [
+            443
+          ],
+          "description": "The signed-in account's details after sign-in"
+        }
+      ],
+      "env": [
+        {
+          "name": "AGY_CLI_DISABLE_AUTO_UPDATE",
+          "value": "true",
+          "description": "With true, the tool stays at the release the build installed"
+        }
+      ]
+    },
+    "vscode": {
+      "extensions": [
+        "google.google-antigravity"
+      ]
+    }
+  },
+  "postCreateCommand": "/usr/local/libexec/antigravity-cli/init.sh"
+}

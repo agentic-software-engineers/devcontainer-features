@@ -17,10 +17,8 @@
     }
   },
   "customizations": {
-    "vscode": {
-      "extensions": [
-        "golang.go"
-      ]
+    "ase": {
+      "icon": "go"
     },
     "o3s": {
       "build": [
@@ -85,6 +83,11 @@
           "value": "${stateDir}/cache",
           "description": "Go's build cache in the state dir"
         }
+      ]
+    },
+    "vscode": {
+      "extensions": [
+        "golang.go"
       ]
     }
   },

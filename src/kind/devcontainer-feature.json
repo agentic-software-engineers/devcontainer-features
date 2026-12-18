@@ -22,6 +22,9 @@
     }
   },
   "customizations": {
+    "ase": {
+      "icon": "kubernetes"
+    },
     "o3s": {
       "build": [
         {

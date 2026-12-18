@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.2](https://github.com/agentic-software-engineers/devcontainer-features/compare/python-3.2.1...python-3.2.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* **python:** name the feature's interpreter for VS Code ([#343](https://github.com/agentic-software-engineers/devcontainer-features/issues/343)) ([813c01a](https://github.com/agentic-software-engineers/devcontainer-features/commit/813c01ae58f53dcc220739c436063e53966fc106))
+
 ## [3.2.1](https://github.com/agentic-software-engineers/devcontainer-features/compare/python-3.2.0...python-3.2.1) (2026-11-29)
 
 

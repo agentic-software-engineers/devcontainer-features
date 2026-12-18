@@ -1,11 +1,11 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
-# The pinned release is the one installed.
-check "pinned to 2.4.4" bash -lc "opencode --version | grep -qwF 'v2.4.4'"
+# The feature installs the pinned release.
+check "pinned to 2.5.1" bash -lc "opencode --version | grep -qwF 'v2.5.1'"
 
-# Report result
+# Report the results
 reportResults

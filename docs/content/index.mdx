@@ -2,10 +2,86 @@
 title: Introduction
 ---
 
-A [Dev Container Feature](https://containers.dev/implementors/features/) adds a tool to a dev container through one entry in `devcontainer.json`.
-This repository ships them for agents, languages and tools.
+A [Dev Container Feature](https://containers.dev/implementors/features/) adds a tool to a dev container through one line in `devcontainer.json`.
+Build one up step by step, each step one line.
 
-```json title=".devcontainer/devcontainer.json"
+<div className="fd-steps">
+<div className="fd-step">
+
+## Pick your container
+
+Start with the image and the user your dev container runs as.
+
+```jsonc title=".devcontainer/devcontainer.json"
+{
+  "image": "docker.io/library/ubuntu:26.04",
+  "remoteUser": "ubuntu",
+  "features": {}
+}
+```
+
+</div>
+<div className="fd-step">
+
+## Add the agent
+
+[Claude Code](/docs/devcontainer-features/features/claude-code) joins the container as your agent.
+
+```jsonc title=".devcontainer/devcontainer.json"
+{
+  "image": "docker.io/library/ubuntu:26.04",
+  "remoteUser": "ubuntu",
+  "features": {
+    "ghcr.io/agentic-software-engineers/devcontainer-features/claude-code:3": {} // [!code highlight]
+  }
+}
+```
+
+</div>
+<div className="fd-step">
+
+## Give it a browser
+
+[Chrome Headless Shell](/docs/devcontainer-features/features/chrome-headless-shell) gives the agent a headless Chrome for browser automation.
+
+```jsonc title=".devcontainer/devcontainer.json"
+{
+  "image": "docker.io/library/ubuntu:26.04",
+  "remoteUser": "ubuntu",
+  "features": {
+    "ghcr.io/agentic-software-engineers/devcontainer-features/chrome-headless-shell:2": {}, // [!code highlight]
+    "ghcr.io/agentic-software-engineers/devcontainer-features/claude-code:3": {}
+  }
+}
+```
+
+</div>
+<div className="fd-step">
+
+## Give it Docker
+
+[Docker in Docker](/docs/devcontainer-features/features/dind) gives the agent a Docker engine inside the dev container.
+
+```jsonc title=".devcontainer/devcontainer.json"
+{
+  "image": "docker.io/library/ubuntu:26.04",
+  "remoteUser": "ubuntu",
+  "features": {
+    "ghcr.io/agentic-software-engineers/devcontainer-features/chrome-headless-shell:2": {},
+    "ghcr.io/agentic-software-engineers/devcontainer-features/claude-code:3": {},
+    "ghcr.io/agentic-software-engineers/devcontainer-features/dind:7": {} // [!code highlight]
+  }
+}
+```
+
+</div>
+<div className="fd-step">
+
+## Give it LaTeX
+
+[LaTeX](/docs/devcontainer-features/features/latex) gives the agent TeX Live for typesetting documents.
+
+```jsonc title=".devcontainer/devcontainer.json"
 {
   "image": "docker.io/library/ubuntu:26.04",
   "remoteUser": "ubuntu",
@@ -13,23 +89,22 @@ This repository ships them for agents, languages and tools.
     "ghcr.io/agentic-software-engineers/devcontainer-features/chrome-headless-shell:2": {},
     "ghcr.io/agentic-software-engineers/devcontainer-features/claude-code:3": {},
     "ghcr.io/agentic-software-engineers/devcontainer-features/dind:7": {},
-    "ghcr.io/agentic-software-engineers/devcontainer-features/latex:3": {
-      "scheme": "scheme-full"
-    }
+    "ghcr.io/agentic-software-engineers/devcontainer-features/latex:3": { "scheme": "scheme-full" } // [!code highlight]
   }
 }
 ```
 
-## One way for every feature
+</div>
+<div className="fd-step">
 
-Every feature runs through the same shared library, so what you learn about one holds for all of them.
+## Let the agent work
 
-- **Versions:** `version` takes `latest`, a release line (`major` or `major.minor`) or an exact version. The feature resolves it to an exact release before installing and logs it. Companion programs have their own option, such as `nvmVersion` for Node.js.
-- **Verified downloads:** each feature declares how its download is checked: against published checksums, or, where a project publishes none, with the reason shown in the build log.
-- **State dir:** the optional `stateDir` puts a feature's data at a path inside your home. Mount a volume there and it persists across rebuilds.
-- **Standard layout:** files go where the Filesystem Hierarchy Standard puts them, so every feature lays out the same way.
-- **o3s metadata:** each feature lists in `customizations.o3s` the hosts its install reaches while the image builds and those its tool reaches while the container runs, the variables that harden its defaults and the config files it reads, so [o3s](https://github.com/agentic-software-engineers/o3s) can allow exactly those.
+The agent now reaches further with each feature you gave it.
 
-## Where they come from
+- **Reach a browser:** it opens pages in Chrome Headless Shell.
+- **Run end-to-end tests:** it drives that browser through your app.
+- **Use Docker:** it builds and runs containers.
+- **Write papers:** it typesets them with LaTeX.
 
-Each feature is published to `ghcr.io/agentic-software-engineers/devcontainer-features/<id>`, tagged with its own version.
+</div>
+</div>

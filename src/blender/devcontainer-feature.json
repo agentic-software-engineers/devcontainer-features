@@ -12,6 +12,9 @@
     }
   },
   "customizations": {
+    "ase": {
+      "icon": "blender"
+    },
     "o3s": {
       "build": [
         {

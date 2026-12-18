@@ -17,6 +17,9 @@
     }
   },
   "customizations": {
+    "ase": {
+      "icon": "gitea"
+    },
     "o3s": {
       "build": [
         {

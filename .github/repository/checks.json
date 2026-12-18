@@ -1,0 +1,5 @@
+[
+  {"context": "lib"},
+  {"context": "shellcheck"},
+  {"context": "validate"}
+]

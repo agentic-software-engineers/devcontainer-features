@@ -11,6 +11,7 @@
       "always",
       [
         "age",
+        "antigravity-cli",
         "blender",
         "chrome-headless-shell",
         "claude-code",

@@ -1,6 +1,6 @@
 {
   "id": "python",
-  "version": "3.2.1",
+  "version": "3.2.2",
   "name": "Python",
   "description": "The Python programming language through uv, with python, uv and uvx for running code and managing packages.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/python",
@@ -25,15 +25,8 @@
     }
   },
   "customizations": {
-    "vscode": {
-      "extensions": [
-        "charliermarsh.ruff",
-        "ms-python.mypy-type-checker",
-        "ms-python.python"
-      ],
-      "settings": {
-        "python.defaultInterpreterPath": "/opt/python/bin/python"
-      }
+    "ase": {
+      "icon": "python"
     },
     "o3s": {
       "build": [
@@ -123,6 +116,16 @@
           "description": "uv's tools in the state dir"
         }
       ]
+    },
+    "vscode": {
+      "extensions": [
+        "charliermarsh.ruff",
+        "ms-python.mypy-type-checker",
+        "ms-python.python"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/opt/python/bin/python"
+      }
     }
   },
   "containerEnv": {
