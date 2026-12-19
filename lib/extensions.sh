@@ -12,7 +12,7 @@ for tool in devcontainer docker jq curl; do
   command -v "$tool" >/dev/null || { echo "the extension check needs $tool" >&2; exit 1; }
 done
 
-# The VS Code release whose server the editor streams in, 1.150.0
+# The VS Code release whose server the editor streams in
 commit=c1c08d4bc39acf595a956a93846b9cd257d466af
 # The base image the feature tests run on
 image=ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
@@ -62,7 +62,7 @@ container="$(jq -r '.containerId' "$work/up.json")"
 folder="$(jq -r '.remoteWorkspaceFolder' "$work/up.json")"
 devcontainer build --workspace-folder "$work/client" --image-name "$net-client" > /dev/null
 
-# Stream the server into the container, as Dev Containers streams it into tar through docker exec
+# Stream the server into the container the way the editor brings it in
 case "$(uname -m)" in
   x86_64) arch=x64 ;;
   aarch64) arch=arm64 ;;

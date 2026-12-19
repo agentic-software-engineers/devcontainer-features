@@ -43,7 +43,7 @@ problem() {
 
 # Gather the extension host logs of every host the server started
 hosts=("$logs"/exthost*/remoteexthost.log)
-# Read /dev/null as the record when the logs hold the server agent's log by itself
+# Read an empty record when the logs hold the server agent's log by itself
 if [ ! -e "${hosts[0]}" ]; then hosts=(/dev/null); fi
 
 # Print a text in lower case, so ids compare in any casing.
