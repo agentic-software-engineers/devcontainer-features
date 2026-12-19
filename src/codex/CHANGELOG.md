@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.5.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/codex-3.4.0...codex-3.5.0) (2026-12-19)
+
+
+### Features
+
+* **repo:** split each feature's o3s hosts into build and run ([#352](https://github.com/agentic-software-engineers/devcontainer-features/issues/352)) ([@hansehart](https://github.com/hansehart)) ([5eddaf3](https://github.com/agentic-software-engineers/devcontainer-features/commit/5eddaf3d2905d77e891972c2f607ced5c86345fc))
+
+
+### Bug Fixes
+
+* **codex:** install bubblewrap for the Codex sandbox ([#424](https://github.com/agentic-software-engineers/devcontainer-features/issues/424)) ([@hansehart](https://github.com/hansehart)) ([fd3d970](https://github.com/agentic-software-engineers/devcontainer-features/commit/fd3d970b210ad8713651c3a78c6d143337d8cd39))
+
 ## [3.4.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/codex-3.3.0...codex-3.4.0) (2026-12-08)
 
 
