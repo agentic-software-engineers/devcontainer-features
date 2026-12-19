@@ -19,10 +19,12 @@ resolve_version() {
   delegated="the vendor installer checks each archive against its release digest"
 }
 
-# Run the vendor installer as the dev user, keeping the binary apart from the state dir.
+# Run the vendor installer as the dev user, keeping the binary apart from the state dir, then tidy
+# the session folders the installer's run of the tool made.
 install_program() {
   local codex_env='PATH="$HOME/.local/bin:$PATH" CODEX_HOME="$HOME/.local/share/codex" CODEX_NON_INTERACTIVE=1'
   as_user "curl -fsSL https://chatgpt.com/codex/install.sh | $codex_env sh -s -- --release '$VERSION'"
+  as_user 'rm -rf "$HOME/.local/share/codex"/tmp/arg0*'
 }
 
 # Write the login profile: the tool's PATH and the chosen state dir.
@@ -32,9 +34,10 @@ profile() {
   if [ -n "$STATE_DIR" ]; then echo "export CODEX_HOME=\"$STATE_DIR\""; fi
 }
 
-# Confirm the tool runs for the dev user.
+# Confirm the tool runs for the dev user, then tidy the session folders that run made. The tool's
+# first start then finds an empty session folder.
 confirm() {
-  as_user "codex --version"
+  as_user 'codex --version && rm -rf "${CODEX_HOME:-$HOME/.codex}"/tmp/arg0*'
 }
 
 feature_main
