@@ -10,8 +10,8 @@
   "options": {
     "version": {
       "type": "string",
-      "default": "latest",
-      "description": "Channel (latest), a minor line (major.minor), or an exact version (major.minor.patch)."
+      "default": "3.14",
+      "description": "Channel (latest), a minor line (major.minor), or an exact version (major.minor.patch). Defaults to 3.14, the newest line the stable mypy extension starts on, see https://github.com/microsoft/vscode-mypy/issues/635."
     },
     "uvVersion": {
       "type": "string",

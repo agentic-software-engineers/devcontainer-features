@@ -4,7 +4,9 @@ set -euo pipefail
 
 # Read the options, which the CLI uppercases: VERSION, STATEDIR, UVVERSION
 FEATURE=python
-VERSION="$(option VERSION latest)"
+# Default to the 3.14 line, the newest the stable mypy extension starts on, until its next release:
+# https://github.com/microsoft/vscode-mypy/issues/635
+VERSION="$(option VERSION 3.14)"
 UV_VERSION="$(option UVVERSION latest)"
 
 # Accept only options in the feature's format, before anything is installed
