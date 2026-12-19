@@ -12,6 +12,37 @@
     }
   },
   "customizations": {
-    "o3s": {}
+    "o3s": {
+      "build": [
+        {
+          "name": "archive.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu packages apt installs"
+        },
+        {
+          "name": "github.com",
+          "ports": [
+            443
+          ],
+          "description": "Release tags and downloads"
+        },
+        {
+          "name": "release-assets.githubusercontent.com",
+          "ports": [
+            443
+          ],
+          "description": "Release downloads GitHub redirects to"
+        },
+        {
+          "name": "security.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu security updates apt installs"
+        }
+      ]
+    }
   }
 }

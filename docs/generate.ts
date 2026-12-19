@@ -14,7 +14,7 @@ type Feature = {
   options?: Record<string, Option>
   customizations?: {
     ase?: { icon?: string }
-    o3s?: { hosts?: Entry[]; env?: Entry[]; files?: Entry[] }
+    o3s?: { build?: Entry[]; run?: Entry[]; env?: Entry[]; files?: Entry[] }
     vscode?: { extensions?: string[] }
   }
 }
@@ -27,6 +27,13 @@ const text = (s = "") => s.replace(/[{}|]/g, "\\$&").replace(/</g, "&lt;")
 const code = (s: unknown) => `\`${String(s).replace(/\|/g, "\\|")}\``
 const table = (head: string[], rows: string[][]) =>
   [`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n")
+
+// the hosts one phase reaches, as a table
+const hosts = (entries: Entry[]) =>
+  table(
+    ["Host", "Ports", "Secret", "For"],
+    entries.map((h) => [code(h.name), (h.ports ?? []).join(", "), h.secret ? code(h.secret) : "", text(h.description)]),
+  )
 
 // list the features by the name readers see, the order the README uses too
 const features: Feature[] = readdirSync("src")
@@ -71,20 +78,11 @@ for (const f of features) {
   }
 
   // each customization shows only when the feature sets it, the section only when one does
-  const hasO3s = Boolean(o3s.hosts?.length || o3s.env?.length || o3s.files?.length)
+  const hasO3s = Boolean(o3s.build?.length || o3s.run?.length || o3s.env?.length || o3s.files?.length)
   if (hasO3s || extensions.length) page.push("", "## Customizations", "")
   if (hasO3s) page.push("### Open Secure Software Suite", "")
-  if (o3s.hosts?.length) {
-    page.push(
-      "The hosts the tool reaches:",
-      "",
-      table(
-        ["Host", "Ports", "Secret", "For"],
-        o3s.hosts.map((h) => [code(h.name), (h.ports ?? []).join(", "), h.secret ? code(h.secret) : "", text(h.description)]),
-      ),
-      "",
-    )
-  }
+  if (o3s.build?.length) page.push("The hosts its install reaches while the image builds:", "", hosts(o3s.build), "")
+  if (o3s.run?.length) page.push("The hosts the tool reaches while the container runs:", "", hosts(o3s.run), "")
   if (o3s.env?.length) {
     page.push(
       "The variables that set its defaults:",
