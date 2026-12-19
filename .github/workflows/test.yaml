@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       features: ${{ steps.select.outputs.features }}
+      extended: ${{ steps.extended.outputs.extended }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,6 +55,30 @@ jobs:
           )
           echo "features=$selected" >> "$GITHUB_OUTPUT"
           echo "Testing affected features: $selected"
+      - name: "Select the features whose VS Code extensions to start"
+        id: extended
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          SELECTED: ${{ steps.select.outputs.features }}
+        run: |
+          set -euo pipefail
+
+          # Start every feature's extensions when the way they are started changes.
+          selected="$SELECTED"
+          if git diff --name-only "$BASE_SHA"...HEAD | grep -qE '^lib/extensions(-check)?\.sh$'; then
+            selected=$(ls src | jq -Rsc 'split("\n") | map(select(length > 0))')
+          fi
+
+          # Keep the features that name a VS Code extension.
+          extended=$(
+            for feature in $(echo "$selected" | jq -r '.[]'); do
+              if jq -e '.customizations.vscode.extensions | length > 0' "src/$feature/devcontainer-feature.json" > /dev/null; then
+                echo "$feature"
+              fi
+            done | jq -Rsc 'split("\n") | map(select(length > 0))'
+          )
+          echo "extended=$extended" >> "$GITHUB_OUTPUT"
+          echo "Starting the extensions of: $extended"
 
   test:
     needs: detect
@@ -85,3 +110,30 @@ jobs:
         env:
           FEATURE: ${{ matrix.feature }}
         run: devcontainer features test -f "$FEATURE" -i ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd .
+
+  extensions:
+    needs: detect
+    # Run the job when a selected feature names a VS Code extension.
+    if: ${{ needs.detect.outputs.extended != '[]' }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        feature: ${{ fromJSON(needs.detect.outputs.extended) }}
+        # Start the extensions on every architecture the features install for.
+        runner:
+          - ubuntu-24.04
+          - ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # install the dev container CLI at the version the lockfile pins
+      - name: Install the dev container CLI
+        run: |
+          npm ci --prefix .github/tools --ignore-scripts --no-audit --no-fund
+          echo "$GITHUB_WORKSPACE/.github/tools/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: "Start the VS Code extensions of ${{ matrix.feature }} on ${{ matrix.runner }}"
+        env:
+          FEATURE: ${{ matrix.feature }}
+        run: bash lib/extensions.sh "$FEATURE"
