@@ -70,7 +70,7 @@ o3s["build"] = build
 open(path, "w").write(json.dumps(feature, indent=2, ensure_ascii=False) + "\n")
 PY
   then
-    echo "$metadata lacks the apt hosts of lib/apt-hosts.json; run lib/sync.sh" >&2
+    echo "$metadata differs from the apt hosts of lib/apt-hosts.json, run lib/sync.sh" >&2
     status=1
   fi
 done
