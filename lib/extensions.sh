@@ -7,6 +7,7 @@ set -euo pipefail
 
 feature="${1:?usage: extensions.sh <feature>}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
+# Require each tool the check runs
 for tool in devcontainer docker jq curl; do
   command -v "$tool" >/dev/null || { echo "the extension check needs $tool" >&2; exit 1; }
 done
@@ -82,6 +83,7 @@ done
 # file in the workspace, or for a language
 started=()
 on_command=()
+# Read each extension's manifest from the place the server installed it
 for id in "${extensions[@]}"; do
   manifest="$(docker exec -u "$user" "$container" sh -c 'cat ~/.vscode-server/extensions/extensions.json' \
     | jq -r --arg id "$id" '.[] | select(.identifier.id | ascii_downcase == ($id | ascii_downcase)) | .relativeLocation')"
@@ -144,6 +146,7 @@ docker cp "$container:$logs" "$work/logs"
 # Show the extension host's log and each extension's own logs when the check fails, for the
 # reader of the run
 if ! bash "$root/lib/extensions-check.sh" "$work/logs" "${started[@]}" --on-command "${on_command[@]}"; then
+  # Print each log under its path
   for file in "$work"/logs/exthost*/remoteexthost.log "$work"/logs/exthost*/*/*.log; do
     echo "--- ${file#"$work/logs/"}" >&2
     cat "$file" >&2

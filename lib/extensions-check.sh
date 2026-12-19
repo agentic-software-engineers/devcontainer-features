@@ -6,16 +6,18 @@ set -euo pipefail
 logs="${1:?usage: extensions-check.sh <logs dir> <extension id>... [--on-command <extension id>...]}"
 shift
 
-# Split the extensions into those a client's start activates and those that start on a command alone
 started=()
 on_command=()
+# Split the extensions into those a client's start activates and those that start on a command alone
 for arg in "$@"; do
   # Take the ids after the flag as extensions that start on a command
   if [ "$arg" = --on-command ]; then
     list=on_command
+  # Add an id after the flag to the extensions that start on a command
   elif [ "${list:-}" = on_command ]; then
     on_command+=("$arg")
   else
+    # Add any other id to the extensions a start activates
     started+=("$arg")
   fi
 done
@@ -43,6 +45,7 @@ records="$(cat "${hosts[@]}" | lower)"
 # Print the own logs of an extension, whose folder carries its id in any casing.
 own_logs() {
   local dir
+  # Look through the folders of every extension host
   for dir in "$logs"/exthost*/*/; do
     # Read the folder whose name is the extension's id
     if [ "$(basename "$dir" | lower)" = "$(echo "$1" | lower)" ]; then
