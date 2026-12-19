@@ -9,8 +9,9 @@ VERSION="$(option VERSION latest)"
 # Accept only options in the feature's format, before anything is installed
 require_version '^(latest|[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?)$'
 
-# Install ripgrep, which the tool's searches rely on
-PACKAGES+=(ripgrep)
+# Install bubblewrap, which the tool's sandbox runs from the PATH, and ripgrep, which its searches
+# rely on
+PACKAGES+=(bubblewrap ripgrep)
 
 # Hand the requested version to the vendor installer, which fetches and checks the tool itself.
 resolve_version() {
