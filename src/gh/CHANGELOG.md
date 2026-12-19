@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/gh-1.3.1...gh-1.4.0) (2026-12-19)
+
+
+### Features
+
+* **repo:** split each feature's o3s hosts into build and run ([#352](https://github.com/agentic-software-engineers/devcontainer-features/issues/352)) ([@hansehart](https://github.com/hansehart)) ([5eddaf3](https://github.com/agentic-software-engineers/devcontainer-features/commit/5eddaf3d2905d77e891972c2f607ced5c86345fc))
+
 ## [1.3.1](https://github.com/agentic-software-engineers/devcontainer-features/compare/gh-1.3.0...gh-1.3.1) (2026-12-10)
 
 
