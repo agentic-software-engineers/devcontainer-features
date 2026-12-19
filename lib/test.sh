@@ -1132,7 +1132,7 @@ check "a four-part floor compares by version, not by text" has "passed"
 
 # --- editor extensions ---------------------------------------------------------------------
 
-# Write a server's logs where every extension activated and logged nothing worse than info.
+# Write a server's logs where every extension activated and logged at info level.
 logs() {
   local id
   LOGS="$SANDBOX/logs"
@@ -1164,10 +1164,10 @@ extensions_check example.tool example.other
 
 check "extensions that activated with clean logs pass" passes '2 extensions checked'
 
-# An extension that never activated is named.
+# An extension absent from the activation records is named.
 sandbox; logs example.tool
 
-check "an extension that never activated is named" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool example.other > '$SANDBOX/out' 2>&1 && grep -qF 'example.other: did not activate' '$SANDBOX/out'"
+check "an extension absent from the activation records is named" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool example.other > '$SANDBOX/out' 2>&1 && grep -qF 'example.other: did not activate' '$SANDBOX/out'"
 
 # An extension whose activation failed is named, with the extension host's line.
 sandbox; logs example.tool
@@ -1201,14 +1201,14 @@ echo '2026-01-01 00:00:05.000 [error] Could not start the language server' >> "$
 
 check "an error line in an extension's own log is named" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool > '$SANDBOX/out' 2>&1 && grep -qF 'example.tool: logs an error: 2026-01-01 00:00:05.000 [error] Could not start the language server' '$SANDBOX/out'"
 
-# An error line in another extension's log is left to that extension.
+# The check reads the own logs of the extensions it names.
 sandbox; logs example.tool
 mkdir -p "$LOGS/exthost1/example.builtin"
 echo '2026-01-01 00:00:05.000 [error] Error: getaddrinfo EAI_AGAIN telemetry.example.com' > "$LOGS/exthost1/example.builtin/Builtin.log"
 
 extensions_check example.tool
 
-check "an error line in another extension's log is left to it" passes '1 extensions checked'
+check "the check reads the logs of the extensions it names" passes '1 extensions checked'
 
 # An extension the host records in the casing of its manifest counts as activated.
 sandbox; logs Example.Tool
@@ -1217,12 +1217,12 @@ extensions_check example.tool
 
 check "an extension recorded in another casing counts as activated" passes '1 extensions checked'
 
-# An extension that starts on a command alone need not activate.
+# An extension that starts on a command passes on its install and logs.
 sandbox; logs example.tool
 
 extensions_check example.tool --on-command example.other
 
-check "an extension that starts on a command alone need not activate" passes '2 extensions checked'
+check "an extension that starts on a command passes on its logs" passes '2 extensions checked'
 
 # An error line in the log of an extension that starts on a command is named.
 sandbox; logs example.tool
@@ -1256,19 +1256,19 @@ extensions_check example.tool --accepted "$SANDBOX/accepted.json"
 
 check "an accepted error line passes" passes '1 extensions checked'
 
-# An accepted entry that matches no line is named, so stale entries leave the list.
+# The check requires each accepted entry to match a line, so the list stays current.
 sandbox; logs example.tool
 accepted example.tool 'Known message'
 
-check "an accepted entry that matches no line is named" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool --accepted '$SANDBOX/accepted.json' > '$SANDBOX/out' 2>&1 && grep -qF 'example.tool: the accepted line matched nothing: Known message' '$SANDBOX/out'"
+check "the check requires each accepted entry to match a line" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool --accepted '$SANDBOX/accepted.json' > '$SANDBOX/out' 2>&1 && grep -qF 'example.tool: the accepted line is stale: Known message' '$SANDBOX/out'"
 
-# An accepted message of one extension leaves the same line of another extension named.
+# An accepted message counts for its own extension, and the same line of another extension is named.
 sandbox; logs example.tool example.other
 echo '2026-01-01 00:00:05.000 [error] Known message' >> "$LOGS/exthost1/example.tool/Tool.log"
 echo '2026-01-01 00:00:05.000 [error] Known message' >> "$LOGS/exthost1/example.other/Tool.log"
 accepted example.tool 'Known message'
 
-check "an accepted message of one extension leaves another's line named" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool example.other --accepted '$SANDBOX/accepted.json' > '$SANDBOX/out' 2>&1 && grep -qF 'example.other: logs an error' '$SANDBOX/out' && ! grep -qF 'example.tool: logs an error' '$SANDBOX/out'"
+check "an accepted message counts for its own extension" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool example.other --accepted '$SANDBOX/accepted.json' > '$SANDBOX/out' 2>&1 && grep -qF 'example.other: logs an error' '$SANDBOX/out' && ! grep -qF 'example.tool: logs an error' '$SANDBOX/out'"
 
 # A line that holds more than the accepted message is named.
 sandbox; logs example.tool
@@ -1285,12 +1285,12 @@ extensions_check example.tool --accepted "$SANDBOX/accepted.json"
 
 check "an empty list of accepted lines passes clean logs" passes '1 extensions checked'
 
-# An accepted entry without a reason is named.
+# The check requires a reason for each accepted entry.
 sandbox; logs example.tool
 echo '2026-01-01 00:00:05.000 [error] Known message' >> "$LOGS/exthost1/example.tool/Tool.log"
 echo '[{ "extension": "example.tool", "message": "Known message", "reason": "" }]' > "$SANDBOX/accepted.json"
 
-check "an accepted entry without a reason is named" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool --accepted '$SANDBOX/accepted.json' > '$SANDBOX/out' 2>&1 && grep -qF 'example.tool: the accepted line needs a reason: Known message' '$SANDBOX/out'"
+check "the check requires a reason for each accepted entry" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool --accepted '$SANDBOX/accepted.json' > '$SANDBOX/out' 2>&1 && grep -qF 'example.tool: the accepted line needs a reason: Known message' '$SANDBOX/out'"
 
 # --- README and descriptions -------------------------------------------------------------
 

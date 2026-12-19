@@ -113,7 +113,7 @@ jobs:
 
   extensions:
     needs: detect
-    # Run the job only when a selected feature names a VS Code extension.
+    # Run the job when a selected feature names a VS Code extension.
     if: ${{ needs.detect.outputs.extended != '[]' }}
     runs-on: ${{ matrix.runner }}
     strategy:

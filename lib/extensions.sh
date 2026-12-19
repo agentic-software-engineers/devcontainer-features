@@ -24,7 +24,7 @@ activation_wait=180
 settle=30
 
 mapfile -t extensions < <(jq -r '.customizations.vscode.extensions[]?' "$root/src/$feature/devcontainer-feature.json")
-# Pass a feature that names no extension, since the editor starts none for it
+# Pass a feature with an empty extension list straight away
 if [ "${#extensions[@]}" -eq 0 ]; then
   echo "$feature names no VS Code extension"
   exit 0
@@ -79,7 +79,7 @@ for id in "${extensions[@]}"; do
 done
 
 # Sort the extensions by their manifests into those a client's start activates and those that
-# start on a command alone: a start activates an extension that waits for the start itself, for a
+# start on a command: a start activates an extension that waits for the start itself, for a
 # file in the workspace, or for a language
 started=()
 on_command=()
@@ -105,7 +105,7 @@ devcontainer exec --workspace-folder "$work/server" --id-label "extensions-check
 tries=0
 # Wait for the line that says the server serves its web client
 until docker exec "$container" grep -q 'Web UI available at' /tmp/vscode-server.out 2>/dev/null; do
-  # Give up on a server that stays silent, with what it printed
+  # Stop at a silent server, and print what it wrote
   if [ "$tries" -ge 60 ]; then
     docker exec "$container" cat /tmp/vscode-server.out >&2 || true
     exit 1
@@ -135,7 +135,7 @@ waited=0
 # Wait until every extension a start activates has activated, then a little longer for the errors
 # that follow a start
 until [ "${#started[@]}" -eq 0 ] || [ "$(activated)" -eq "${#started[@]}" ]; do
-  # Stop waiting once the time is up, and let the check name what never activated
+  # Stop waiting once the time is up, and let the check name each extension still waiting
   if [ "$waited" -ge "$activation_wait" ]; then break; fi
   waited=$((waited + 5))
   sleep 5

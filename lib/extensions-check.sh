@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Read the logs of a VS Code server that a client opened, and require each named extension to have
-# activated, the extension host to have kept running, and each extension's own log to hold no error.
+# activated, the extension host to have kept running, and each error line in an extension's own logs
+# to be one the feature accepts.
 set -euo pipefail
 
 logs="${1:?usage: extensions-check.sh <logs dir> <extension id>... [--on-command <extension id>...] [--accepted <file>]}"
@@ -9,7 +10,7 @@ shift
 started=()
 on_command=()
 accepted_file=""
-# Split the extensions into those a client's start activates and those that start on a command alone,
+# Split the extensions into those a client's start activates and those that start on a command,
 # and take the file of accepted error lines
 for arg in "$@"; do
   # Take the argument after the flag as the file of accepted error lines
@@ -42,7 +43,7 @@ problem() {
 
 # Gather the extension host logs of every host the server started
 hosts=("$logs"/exthost*/remoteexthost.log)
-# Read a server whose extension host never started as one without any activation
+# Read /dev/null as the record when the logs hold the server agent's log by itself
 if [ ! -e "${hosts[0]}" ]; then hosts=(/dev/null); fi
 
 # Print a text in lower case, so ids compare in any casing.
@@ -52,9 +53,9 @@ lower() { tr '[:upper:]' '[:lower:]'; }
 records="$(cat "${hosts[@]}" | lower)"
 
 # Read the accepted error lines as an extension id in lower case and the exact message, one per line,
-# and name each entry that gives no reason
+# each with its reason
 accepted=()
-# Load the entries when a file names them, and stop on an entry without a reason
+# Load the entries when a file names them, and require a reason for each
 if [ -n "$accepted_file" ]; then
   entries="$(python3 -I -c '
 import json, sys
@@ -85,7 +86,7 @@ own_logs() {
 for id in "${started[@]}" "${on_command[@]}"; do
   checked=$((checked + 1))
   key="$(echo "$id" | lower)"
-  # Name an extension the host never activated, when a client's start activates it
+  # Require the activation record of each extension a client's start activates
   if [[ " ${started[*]} " == *" $id "* ]] && ! grep -qF "extensionservice#_doactivateextension $key," <<< "$records"; then
     problem "$id: did not activate"
   fi
@@ -93,7 +94,7 @@ for id in "${started[@]}" "${on_command[@]}"; do
   if grep -qF "[error] activating extension $key failed" <<< "$records"; then
     problem "$id: failed to activate"
   fi
-  # Name each error line in the extension's own logs that the accepted lines leave out
+  # Name each error line in the extension's own logs, and pass the ones the feature accepts
   while IFS= read -r line; do
     entry="$key"$'\t'"${line#*\[error\] }"
     # Pass a line whose extension and exact message an entry accepts, and remember the entry
@@ -106,11 +107,11 @@ for id in "${started[@]}" "${on_command[@]}"; do
   done < <(own_logs "$id" | grep -F '[error]' || true)
 done
 
-# Name each accepted line that matched nothing, so stale entries leave the list
+# Require each accepted line to match a log line, so the list stays current
 for entry in "${accepted[@]}"; do
-  # Name an entry no log line matched
+  # Name an entry outside the matched set
   if [ -z "${seen["$entry"]:-}" ]; then
-    problem "${entry%%$'\t'*}: the accepted line matched nothing: ${entry#*$'\t'}"
+    problem "${entry%%$'\t'*}: the accepted line is stale: ${entry#*$'\t'}"
   fi
 done
 
