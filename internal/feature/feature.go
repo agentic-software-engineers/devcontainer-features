@@ -204,7 +204,12 @@ func decodeValue(decoder *json.Decoder) (any, error) {
 			if err != nil {
 				return nil, err
 			}
-			object.put(keyToken.(string), value)
+			key := keyToken.(string)
+			// Take each key once, so every value of the document reaches the checks
+			if _, present := object.values[key]; present {
+				return nil, fmt.Errorf("the object holds the key %q twice", key)
+			}
+			object.put(key, value)
 		}
 		_, err := decoder.Token()
 		return object, err

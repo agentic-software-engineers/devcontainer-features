@@ -118,3 +118,23 @@ func TestAptHostsAcceptsTheRepository(t *testing.T) {
 	}
 	expect(t, problems)
 }
+
+// Each apt host is asked for the fields of a build entry.
+func TestReadAptHostsNamesEachMissingField(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, root, "lib/apt-hosts.json", `[
+	  { "name": "archive.example.com", "ports": [80], "description": "Packages apt installs" },
+	  { "name": "security.example.com", "ports": [] },
+	  "mirror.example.com" ]`)
+
+	_, err := ReadAptHosts(root)
+
+	want := "lib/apt-hosts.json: [1] needs a ports\n" +
+		"lib/apt-hosts.json: [1] needs a description\n" +
+		"lib/apt-hosts.json: [2] needs a name\n" +
+		"lib/apt-hosts.json: [2] needs a ports\n" +
+		"lib/apt-hosts.json: [2] needs a description"
+	if err == nil || err.Error() != want {
+		t.Errorf("ReadAptHosts error = %v\nwant %s", err, want)
+	}
+}

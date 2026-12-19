@@ -99,3 +99,14 @@ func TestGetAndSetFollowAPath(t *testing.T) {
 		t.Errorf("Get = %v, %v, want [one]", value, ok)
 	}
 }
+
+// A key an object holds twice is named.
+func TestDecodeNamesAKeyHeldTwice(t *testing.T) {
+	text := `{ "id": "tool", "options": { "on": true, "on": false } }`
+
+	_, err := Decode([]byte(text))
+
+	if err == nil || err.Error() != `the object holds the key "on" twice` {
+		t.Errorf("Decode error = %v, want the key named", err)
+	}
+}

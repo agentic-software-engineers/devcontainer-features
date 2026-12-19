@@ -2,10 +2,12 @@ package check
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	"github.com/agentic-software-engineers/devcontainer-features/internal/feature"
 )
@@ -25,8 +27,24 @@ func ReadAptHosts(root string) ([]any, error) {
 		return nil, fmt.Errorf("%s: %w", AptHostsFile, err)
 	}
 	hosts, isList := value.([]any)
+	// Ask for a list of hosts
 	if !isList {
 		return nil, fmt.Errorf("%s: needs a list of hosts", AptHostsFile)
+	}
+	var problems []string
+	// Ask each host for the fields of a build entry
+	for i, host := range hosts {
+		// Name each field the host leaves empty
+		for _, field := range []string{"name", "ports", "description"} {
+			// Name the field when its value is empty
+			if empty(entryField(host, field)) {
+				problems = append(problems, fmt.Sprintf("%s: [%d] needs a %s", AptHostsFile, i, field))
+			}
+		}
+	}
+	// Name every problem at once
+	if len(problems) > 0 {
+		return nil, errors.New(strings.Join(problems, "\n"))
 	}
 	return hosts, nil
 }
@@ -43,7 +61,7 @@ func WithAptHosts(metadata *feature.Object, hosts []any) {
 	build, _ := metadata.Get("customizations", "o3s", "build")
 	current, _ := build.([]any)
 	merged := []any{}
-	// Keep each host of the feature's own
+	// Keep the feature's own hosts
 	for _, host := range current {
 		// Keep a host the library leaves to the feature
 		if !names[text(entryField(host, "name"))] {
