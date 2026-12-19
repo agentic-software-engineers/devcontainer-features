@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.5.1](https://github.com/agentic-software-engineers/devcontainer-features/compare/codex-3.5.0...codex-3.5.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **codex:** start the image with an empty session folder ([#431](https://github.com/agentic-software-engineers/devcontainer-features/issues/431)) ([@hansehart](https://github.com/hansehart)) ([f313630](https://github.com/agentic-software-engineers/devcontainer-features/commit/f3136309a73a18262173ad7801ba45d4ce2079d3))
+
 ## [3.5.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/codex-3.4.0...codex-3.5.0) (2026-12-19)
 
 
