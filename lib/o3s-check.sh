@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Keep every feature's o3s metadata in one shape: lists of entries that each carry a name and
 # a description, plus the fields their kind needs, and files that land in the tool's admin layer
-# with their content in a file inside the feature folder.
+# with their content in a file inside the feature folder. The hosts sit in one list for each
+# phase that reaches them, the build and the run.
 set -euo pipefail
 
 root="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
@@ -18,11 +19,11 @@ for path in "$root"/src/*/devcontainer-feature.json; do
   # beside its name and description, and each file that lands where the tool can write
   found="$(jq -r --arg feature "$feature" '
     .customizations.o3s as $o3s
-    | {hosts: ["ports"], env: ["value"], files: ["target", "contentFile"]} as $needs
+    | {build: ["ports"], run: ["ports"], env: ["value"], files: ["target", "contentFile"]} as $needs
     | if $o3s == null then "\($feature): needs an o3s section"
       else
         ($o3s | keys_unsorted[] | select($needs[.] == null)
-          | "\($feature): \(.) sits beside the sections hosts, env and files"),
+          | "\($feature): \(.) sits beside the sections build, run, env and files"),
         ($needs | to_entries[] | .key as $kind | .value as $fields | ($o3s[$kind] // []) as $entries
           | if ($entries | type) != "array" then "\($feature): \($kind) must be a list"
             else $entries | to_entries[] | .key as $i | .value as $entry

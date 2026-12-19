@@ -4,6 +4,9 @@ set -e
 # Load the test library
 source dev-container-features-test-lib
 
+# Checks the fresh image before any test starts the tool: its session folder starts empty.
+check "the session folder starts empty" bash -c 'found="$(find /home/ubuntu -path "*/tmp/arg0*" -prune -print)"; echo "$found"; [ -z "$found" ]'
+
 # The build creates the state dir for the non-root dev user, whose home keeps it theirs
 # across a UID remap.
 check "state dir pre-created" test -d /home/ubuntu/.local/state/codex

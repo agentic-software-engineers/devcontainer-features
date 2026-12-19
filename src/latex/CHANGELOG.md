@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.5.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/latex-3.4.0...latex-3.5.0) (2026-12-19)
+
+
+### Features
+
+* **repo:** split each feature's o3s hosts into build and run ([#352](https://github.com/agentic-software-engineers/devcontainer-features/issues/352)) ([@hansehart](https://github.com/hansehart)) ([5eddaf3](https://github.com/agentic-software-engineers/devcontainer-features/commit/5eddaf3d2905d77e891972c2f607ced5c86345fc))
+
 ## [3.4.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/latex-3.3.1...latex-3.4.0) (2026-12-02)
 
 

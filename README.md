@@ -15,6 +15,11 @@
   <b>Pick the tool. Add one line. Get the environment.</b>
 </p>
 
+<p align="center">
+  <a href="https://github.com/agentic-software-engineers/devcontainer-features/actions/workflows/lint.yaml"><img src="https://img.shields.io/github/actions/workflow/status/agentic-software-engineers/devcontainer-features/lint.yaml?branch=main&event=push&label=ci" alt="ci"></a>
+  <a href="https://github.com/agentic-software-engineers/devcontainer-features/blob/main/LICENSE"><img src="https://img.shields.io/github/license/agentic-software-engineers/devcontainer-features" alt="license"></a>
+</p>
+
 | Icon | Feature | Description | Image |
 |---|---|---|---|
 |  | **Age** | A simple, modern and secure file-encryption tool. | `ghcr.io/agentic-software-engineers/devcontainer-features/age` |

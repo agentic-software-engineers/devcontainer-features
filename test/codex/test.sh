@@ -4,6 +4,9 @@ set -e
 # Load the test library
 source dev-container-features-test-lib
 
+# Checks the fresh image before any test starts the tool: its session folder starts empty.
+check "the session folder starts empty" bash -lc 'found="$(find "$HOME" -path "*/tmp/arg0*" -prune -print)"; echo "$found"; [ -z "$found" ]'
+
 # codex is on the PATH of a login shell and reports its version.
 check "codex on PATH" bash -lc "command -v codex"
 check "codex version" bash -lc "codex --version"

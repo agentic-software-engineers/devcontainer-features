@@ -1,6 +1,6 @@
 {
   "id": "go",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "name": "Go",
   "description": "The Go programming language toolchain, with go and gofmt for building and formatting code.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/go",
@@ -21,7 +21,37 @@
       "icon": "go"
     },
     "o3s": {
-      "hosts": [
+      "build": [
+        {
+          "name": "archive.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu packages apt installs"
+        },
+        {
+          "name": "dl.google.com",
+          "ports": [
+            443
+          ],
+          "description": "Go releases and their checksums"
+        },
+        {
+          "name": "go.dev",
+          "ports": [
+            443
+          ],
+          "description": "The index of Go releases"
+        },
+        {
+          "name": "security.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu security updates apt installs"
+        }
+      ],
+      "run": [
         {
           "name": "proxy.golang.org",
           "ports": [

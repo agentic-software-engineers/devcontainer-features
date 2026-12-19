@@ -985,7 +985,8 @@ profile_file() {
 
 # The o3s check accepts metadata in the documented shape.
 sandbox; repo="$SANDBOX/repo"
-metadata good '{ "hosts": [ { "name": "example.com", "ports": [443], "description": "Downloads" } ],
+metadata good '{ "build": [ { "name": "example.net", "ports": [443], "description": "Release downloads" } ],
+  "run": [ { "name": "example.com", "ports": [443], "description": "Downloads" } ],
   "env": [ { "name": "TOOL_HOME", "value": "${stateDir}/home", "description": "Data in the state dir" } ],
   "files": [ { "name": "config.toml", "target": "/etc/tool/config.toml", "contentFile": "o3s/config.toml", "description": "Tool config" },
     { "name": "settings.json", "target": "/etc/tool/settings.json", "contentFile": "o3s/settings.json", "description": "Tool settings" },
@@ -1001,17 +1002,32 @@ check "the o3s check accepts metadata in the documented shape" bash -c "grep -qx
 
 # The o3s check refuses metadata outside the shape.
 sandbox; repo="$SANDBOX/repo"
-metadata bad '{ "hosts": [ { "name": "example.com", "ports": [443] } ], "env": { "TOOL_HOME": "x" } }'
+metadata bad '{ "run": [ { "name": "example.com", "ports": [443] } ], "env": { "TOOL_HOME": "x" } }'
 
 check "the o3s check refuses metadata outside the shape" bash -c "! bash '$(dirname "$LIB")/o3s-check.sh' '$repo' > '$SANDBOX/out' 2>&1"
 
 # The o3s check names each problem.
 sandbox; repo="$SANDBOX/repo"
-metadata bad '{ "hosts": [ { "name": "example.com", "ports": [443] } ], "env": { "TOOL_HOME": "x" } }'
+metadata bad '{ "run": [ { "name": "example.com", "ports": [443] } ], "env": { "TOOL_HOME": "x" } }'
 
 bash "$(dirname "$LIB")/o3s-check.sh" "$repo" > "$SANDBOX/out" 2>&1
 
-check "the o3s check names each problem" bash -c "grep -qF 'src/bad: hosts[0] needs a description' '$SANDBOX/out' && grep -qF 'src/bad: env must be a list' '$SANDBOX/out'"
+check "the o3s check names each problem" bash -c "grep -qF 'src/bad: run[0] needs a description' '$SANDBOX/out' && grep -qF 'src/bad: env must be a list' '$SANDBOX/out'"
+
+# The o3s check names the build list's entries apart from the run list's.
+sandbox; repo="$SANDBOX/repo"
+metadata split '{ "build": [ { "name": "example.net", "description": "Release downloads" } ],
+  "run": [ { "name": "example.com", "ports": [443], "description": "Downloads" } ] }'
+
+bash "$(dirname "$LIB")/o3s-check.sh" "$repo" > "$SANDBOX/out" 2>&1
+
+check "the o3s check names the build list's entries apart from the run list's" bash -c "grep -qFx 'src/split: build[0] needs a ports' '$SANDBOX/out' && ! grep -qF 'src/split: run' '$SANDBOX/out'"
+
+# The o3s check refuses a section outside the phases.
+sandbox; repo="$SANDBOX/repo"
+metadata unphased '{ "hosts": [ { "name": "example.com", "ports": [443], "description": "Downloads" } ] }'
+
+check "the o3s check refuses a section outside the phases" bash -c "! bash '$(dirname "$LIB")/o3s-check.sh' '$repo' > '$SANDBOX/out' 2>&1 && grep -qF 'src/unphased: hosts sits beside the sections build, run, env and files' '$SANDBOX/out'"
 
 # The o3s check keeps file targets out of the state dir.
 sandbox; repo="$SANDBOX/repo"
@@ -1037,7 +1053,7 @@ check "the o3s check keeps content files inside the feature folder" bash -c "gre
 
 # The o3s check accepts a feature whose tool needs no files.
 sandbox; repo="$SANDBOX/repo"
-metadata plain '{ "hosts": [ { "name": "example.com", "ports": [443], "description": "Downloads" } ] }'
+metadata plain '{ "run": [ { "name": "example.com", "ports": [443], "description": "Downloads" } ] }'
 
 check "the o3s check accepts a feature whose tool needs no files" bash -c "bash '$(dirname "$LIB")/o3s-check.sh' '$repo' > '$SANDBOX/out' 2>&1 && grep -qx '1 features checked' '$SANDBOX/out'"
 
