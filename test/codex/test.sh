@@ -4,9 +4,8 @@ set -e
 # Load the test library
 source dev-container-features-test-lib
 
-# The image carries no session folders from the build's run of the tool, checked before any check
-# starts the tool, so its first start finds only folders of its own to tidy.
-check "no session folders from the build" bash -lc 'found="$(find "$HOME" -path "*/tmp/arg0*" -prune -print)"; echo "$found"; [ -z "$found" ]'
+# Checks the fresh image before any test starts the tool: its session folder starts empty.
+check "the session folder starts empty" bash -lc 'found="$(find "$HOME" -path "*/tmp/arg0*" -prune -print)"; echo "$found"; [ -z "$found" ]'
 
 # codex is on the PATH of a login shell and reports its version.
 check "codex on PATH" bash -lc "command -v codex"
