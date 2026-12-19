@@ -1,0 +1,7 @@
+[
+  {
+    "extension": "openai.chatgpt",
+    "message": "[CodexMcpConnection] cli: message=\"codex_app_server: Codex's Linux sandbox uses bubblewrap and needs access to create user namespaces.\"",
+    "reason": "The check runs the feature in a plain Docker container, whose default seccomp profile allows the namespace flags of clone and unshare only with CAP_SYS_ADMIN, so bubblewrap cannot create a user namespace. Drop this entry once the check runs in an o3s cage (M4), whose profile allows them."
+  }
+]

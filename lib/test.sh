@@ -1238,6 +1238,60 @@ echo '2026-01-01 00:00:05.000 [error] Could not load' > "$LOGS/exthost1/Example.
 
 check "an error line in a log kept in another casing is named" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool > '$SANDBOX/out' 2>&1 && grep -qF 'example.tool: logs an error' '$SANDBOX/out'"
 
+# Write an accepted-lines file with one entry for an extension's exact error message.
+accepted() {
+  cat > "$SANDBOX/accepted.json" <<JSON
+[
+  { "extension": "$1", "message": "$2", "reason": "A reason for the example." }
+]
+JSON
+}
+
+# An accepted error line of its extension passes.
+sandbox; logs example.tool
+echo '2026-01-01 00:00:05.000 [error] Known message' >> "$LOGS/exthost1/example.tool/Tool.log"
+accepted example.tool 'Known message'
+
+extensions_check example.tool --accepted "$SANDBOX/accepted.json"
+
+check "an accepted error line passes" passes '1 extensions checked'
+
+# An accepted entry that matches no line is named, so stale entries leave the list.
+sandbox; logs example.tool
+accepted example.tool 'Known message'
+
+check "an accepted entry that matches no line is named" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool --accepted '$SANDBOX/accepted.json' > '$SANDBOX/out' 2>&1 && grep -qF 'example.tool: the accepted line matched nothing: Known message' '$SANDBOX/out'"
+
+# An accepted message of one extension leaves the same line of another extension named.
+sandbox; logs example.tool example.other
+echo '2026-01-01 00:00:05.000 [error] Known message' >> "$LOGS/exthost1/example.tool/Tool.log"
+echo '2026-01-01 00:00:05.000 [error] Known message' >> "$LOGS/exthost1/example.other/Tool.log"
+accepted example.tool 'Known message'
+
+check "an accepted message of one extension leaves another's line named" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool example.other --accepted '$SANDBOX/accepted.json' > '$SANDBOX/out' 2>&1 && grep -qF 'example.other: logs an error' '$SANDBOX/out' && ! grep -qF 'example.tool: logs an error' '$SANDBOX/out'"
+
+# A line that holds more than the accepted message is named.
+sandbox; logs example.tool
+echo '2026-01-01 00:00:05.000 [error] Known message and more' >> "$LOGS/exthost1/example.tool/Tool.log"
+accepted example.tool 'Known message'
+
+check "a line that holds more than the accepted message is named" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool --accepted '$SANDBOX/accepted.json' > '$SANDBOX/out' 2>&1 && grep -qF 'example.tool: logs an error: 2026-01-01 00:00:05.000 [error] Known message and more' '$SANDBOX/out'"
+
+# An empty list of accepted lines passes clean logs.
+sandbox; logs example.tool
+echo '[]' > "$SANDBOX/accepted.json"
+
+extensions_check example.tool --accepted "$SANDBOX/accepted.json"
+
+check "an empty list of accepted lines passes clean logs" passes '1 extensions checked'
+
+# An accepted entry without a reason is named.
+sandbox; logs example.tool
+echo '2026-01-01 00:00:05.000 [error] Known message' >> "$LOGS/exthost1/example.tool/Tool.log"
+echo '[{ "extension": "example.tool", "message": "Known message", "reason": "" }]' > "$SANDBOX/accepted.json"
+
+check "an accepted entry without a reason is named" bash -c "! bash '$(dirname "$LIB")/extensions-check.sh' '$LOGS' example.tool --accepted '$SANDBOX/accepted.json' > '$SANDBOX/out' 2>&1 && grep -qF 'example.tool: the accepted line needs a reason: Known message' '$SANDBOX/out'"
+
 # --- README and descriptions -------------------------------------------------------------
 
 # Write a feature's metadata and its README row into a sandbox repo, with the Icon cell given fourth and the icon

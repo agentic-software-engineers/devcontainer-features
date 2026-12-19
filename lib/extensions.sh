@@ -143,9 +143,14 @@ done
 sleep "$settle"
 
 docker cp "$container:$logs" "$work/logs"
+accepted=()
+# Hand the check the error lines the feature accepts, when it lists any
+if [ -f "$root/test/$feature/extensions-accepted.json" ]; then
+  accepted=(--accepted "$root/test/$feature/extensions-accepted.json")
+fi
 # Show the extension host's log and each extension's own logs when the check fails, for the
 # reader of the run
-if ! bash "$root/lib/extensions-check.sh" "$work/logs" "${started[@]}" --on-command "${on_command[@]}"; then
+if ! bash "$root/lib/extensions-check.sh" "$work/logs" "${started[@]}" --on-command "${on_command[@]}" "${accepted[@]}"; then
   # Print each log under its path
   for file in "$work"/logs/exthost*/remoteexthost.log "$work"/logs/exthost*/*/*.log; do
     echo "--- ${file#"$work/logs/"}" >&2
