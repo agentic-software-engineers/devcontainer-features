@@ -17,6 +17,9 @@ check "bwrap on PATH" bash -lc "command -v bwrap"
 # The binary sits apart from the state dir, so a volume there leaves it in view.
 check "payload outside the state dir" bash -lc 'case "$(readlink -f "$(command -v codex)")" in "$HOME"/.local/share/codex/*) ;; *) exit 1;; esac'
 check "state dir holds no payload" bash -lc 'test ! -e "$HOME/.codex/packages"'
+# The image carries no session folders from the build's run of the tool, so its first start finds
+# only folders of its own to tidy.
+check "no session folders from the build" bash -lc '! find "$HOME" -path "*/tmp/arg0*" -print -quit | grep -q .'
 # The tool's config arrives as a file the environment copies in, so the build records none.
 check "no recorded config" test ! -e /usr/local/etc/codex/requested-config.toml
 # The shared hook reads the state dir the build recorded.
