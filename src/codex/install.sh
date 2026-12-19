@@ -35,7 +35,7 @@ profile() {
 # Confirm the tool runs for the dev user, then tidy the session folders that run made, so the image
 # hands the tool's first start a home with folders of its own alone.
 confirm() {
-  as_user 'codex --version && rm -rf "${CODEX_HOME:-$HOME/.codex}/tmp/arg0"'
+  as_user 'codex --version && rm -rf "${CODEX_HOME:-$HOME/.codex}"/tmp/arg0*'
 }
 
 feature_main
