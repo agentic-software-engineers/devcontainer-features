@@ -10,6 +10,10 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # The base image every feature test and extension start runs on
+  IMAGE: ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+
 jobs:
   # Narrows the test matrix down to the features a pull request touches.
   detect:
@@ -65,7 +69,7 @@ jobs:
 
           # Start every feature's extensions when the way they are started changes.
           selected="$SELECTED"
-          if git diff --name-only "$BASE_SHA"...HEAD | grep -qE '^lib/extensions(-check)?\.sh$'; then
+          if git diff --name-only "$BASE_SHA"...HEAD | grep -qE '^(lib/extensions\.sh|internal/check/extensions\.go)$'; then
             selected=$(ls src | jq -Rsc 'split("\n") | map(select(length > 0))')
           fi
 
@@ -109,7 +113,7 @@ jobs:
       - name: "Test ${{ matrix.feature }} on ${{ matrix.runner }}"
         env:
           FEATURE: ${{ matrix.feature }}
-        run: devcontainer features test -f "$FEATURE" -i ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd .
+        run: devcontainer features test -f "$FEATURE" -i "$IMAGE" .
 
   extensions:
     needs: detect
@@ -133,6 +137,9 @@ jobs:
         run: |
           npm ci --prefix .github/tools --ignore-scripts --no-audit --no-fund
           echo "$GITHUB_WORKSPACE/.github/tools/node_modules/.bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
       - name: "Start the VS Code extensions of ${{ matrix.feature }} on ${{ matrix.runner }}"
         env:
           FEATURE: ${{ matrix.feature }}
