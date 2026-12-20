@@ -5,7 +5,7 @@ set -e
 source dev-container-features-test-lib
 
 # The feature installs the pinned release.
-check "pinned to 0.178.0" bash -lc "codex --version | grep -qwF '0.178.0'"
+check "pinned to 0.179.0" bash -lc "codex --version | grep -qwF '0.179.0'"
 
 # Report the results
 reportResults
