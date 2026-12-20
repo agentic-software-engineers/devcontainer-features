@@ -4,7 +4,7 @@ set -e
 # Load the test library
 source dev-container-features-test-lib
 
-NODE="26.15.0"
+NODE="26.15.1"
 NVM="0.42.0"
 
 # The feature installs the pinned releases of Node and nvm.
