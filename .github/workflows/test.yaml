@@ -144,3 +144,16 @@ jobs:
         env:
           FEATURE: ${{ matrix.feature }}
         run: bash lib/extensions.sh "$FEATURE"
+
+  test-result:
+    # Stand for every feature test and extension start as one required check: green when each
+    # selected job ran green, and green when the pull request selects no feature. The job runs in
+    # every case, so a cancelled run turns it red.
+    if: ${{ always() }}
+    needs: [detect, test, extensions]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+        with:
+          allowed-skips: test, extensions
+          jobs: ${{ toJSON(needs) }}
