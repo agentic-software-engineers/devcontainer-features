@@ -49,8 +49,15 @@ cp -r "$root/src/chrome-headless-shell" "$work/client/.devcontainer/feature"
 if [ -d "$root/test/$feature/workspace" ]; then
   cp -r "$root/test/$feature/workspace/." "$work/server/"
 fi
-jq -n --arg image "$image" --arg user "$user" --arg net "$net" '{
-  image: $image, remoteUser: $user, features: { "./feature": {} },
+# Build the server on the base image with git, as the workspace image carries it, so tools that sync
+# over git take that path
+cat > "$work/server/.devcontainer/Dockerfile" <<DOCKERFILE
+FROM $image
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git \\
+  && rm -rf /var/lib/apt/lists/*
+DOCKERFILE
+jq -n --arg user "$user" --arg net "$net" '{
+  build: { dockerfile: "Dockerfile" }, remoteUser: $user, features: { "./feature": {} },
   runArgs: ["--network", $net, "--network-alias", "code"]
 }' > "$work/server/.devcontainer/devcontainer.json"
 jq -n --arg image "$image" '{ image: $image, features: { "./feature": {} } }' \
