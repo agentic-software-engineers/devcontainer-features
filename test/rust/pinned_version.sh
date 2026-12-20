@@ -5,7 +5,7 @@ set -e
 source dev-container-features-test-lib
 
 RUST="1.100.1"
-RUSTUP="1.29.3"
+RUSTUP="1.29.4"
 
 # The feature installs the pinned releases of Rust and rustup.
 check "rust pinned to $RUST" bash -lc "rustc --version | grep -qwF '$RUST'"
