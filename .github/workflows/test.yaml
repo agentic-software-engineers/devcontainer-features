@@ -85,3 +85,16 @@ jobs:
         env:
           FEATURE: ${{ matrix.feature }}
         run: devcontainer features test -f "$FEATURE" -i ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd .
+
+  test-result:
+    # Stand for every feature test as one required check: green when each selected test ran green,
+    # and green when the pull request selects no feature. The job runs in every case, so a cancelled
+    # run turns it red.
+    if: ${{ always() }}
+    needs: [detect, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+        with:
+          allowed-skips: test
+          jobs: ${{ toJSON(needs) }}
