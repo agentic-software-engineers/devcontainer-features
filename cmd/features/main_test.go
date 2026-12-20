@@ -28,3 +28,15 @@ func TestRunNamesTheUsage(t *testing.T) {
 		t.Errorf("status %d, stderr %q", status, stderr.String())
 	}
 }
+
+// The extension check reads its flags before the logs folder and the ids, and counts every extension.
+func TestExtensionsReadsItsArguments(t *testing.T) {
+	logs := t.TempDir()
+	var stdout, stderr bytes.Buffer
+
+	status := run([]string{"extensions", "-on-command", "example.a,example.b", logs, "example.tool"}, &stdout, &stderr)
+
+	if status != 1 || stdout.String() != "3 extensions checked\n" || stderr.String() != "example.tool: did not activate\n" {
+		t.Errorf("status %d, stdout %q, stderr %q", status, stdout.String(), stderr.String())
+	}
+}

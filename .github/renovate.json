@@ -21,6 +21,18 @@
     },
     {
       "customType": "regex",
+      "description": "Keep the VS Code server the extension check streams in on the newest release, by its tag and commit.",
+      "managerFilePatterns": [
+        "/^lib/extensions\\.sh$/"
+      ],
+      "matchStrings": [
+        "commit=(?<currentDigest>[a-f0-9]{40}) # (?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "github-tags",
+      "depNameTemplate": "microsoft/vscode"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned age release in its test on the newest release.",
       "managerFilePatterns": [
         "/^test/age/scenarios\\.json$/",
