@@ -98,6 +98,7 @@ func runExtensions(args []string, stdout, stderr io.Writer) int {
 	flags.SetOutput(stderr)
 	acceptedFile := flags.String("accepted", "", "the file of error lines the feature accepts")
 	onCommand := flags.String("on-command", "", "the comma-separated extensions that start on a command")
+	// Hand flag errors back as a usage error, after the flag set names them
 	if err := flags.Parse(args); err != nil {
 		return 2
 	}
@@ -112,6 +113,7 @@ func runExtensions(args []string, stdout, stderr io.Writer) int {
 	if *acceptedFile != "" {
 		var err error
 		accepted, err = check.ReadAccepted(*acceptedFile)
+		// Name the file's problems and stop before the logs
 		if err != nil {
 			fmt.Fprintln(stderr, err)
 			return 1

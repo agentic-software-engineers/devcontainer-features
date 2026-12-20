@@ -23,10 +23,12 @@ var hostExit = regexp.MustCompile(`<[0-9]+> Extension Host Process exited with c
 // ReadAccepted reads a feature's accepted error lines and asks each for a reason.
 func ReadAccepted(path string) ([]Accepted, error) {
 	data, err := os.ReadFile(path)
+	// Hand back the read error with its path
 	if err != nil {
 		return nil, err
 	}
 	var entries []Accepted
+	// Read the file as a list of entries
 	if err := json.Unmarshal(data, &entries); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
