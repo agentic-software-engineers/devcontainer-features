@@ -38,5 +38,5 @@ jobs:
           go-version-file: go.mod
       - name: "Test the repository tooling"
         run: go vet ./... && go test ./...
-      - name: "Check every feature's copies, apt hosts, o3s metadata and README row"
+      - name: "Check every feature's copies, apt hosts, o3s metadata and README row, and each Renovate pin"
         run: go run ./cmd/features check
