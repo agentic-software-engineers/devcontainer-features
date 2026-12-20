@@ -61,10 +61,16 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
+	renovateProblems, err := check.Renovate(root)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
 	problems = append(problems, check.Drift(root, copies)...)
 	problems = append(problems, aptProblems...)
 	problems = append(problems, check.O3s(features)...)
 	problems = append(problems, check.Readme(root, features)...)
+	problems = append(problems, renovateProblems...)
 	// Name each problem
 	for _, problem := range problems {
 		fmt.Fprintln(stderr, problem)
