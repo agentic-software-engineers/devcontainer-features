@@ -8,14 +8,14 @@ set -euo pipefail
 feature="${1:?usage: extensions.sh <feature>}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 # Require each tool the check runs
-for tool in devcontainer docker jq curl; do
+for tool in devcontainer docker go jq curl; do
   command -v "$tool" >/dev/null || { echo "the extension check needs $tool" >&2; exit 1; }
 done
 
 # The VS Code release whose server the editor streams in
-commit=c1c08d4bc39acf595a956a93846b9cd257d466af
-# The base image the feature tests run on
-image=ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+commit=c1c08d4bc39acf595a956a93846b9cd257d466af # 1.150.0
+# The base image the feature tests run on, which the test workflow names
+image="${IMAGE:?set IMAGE to the base image the test workflow names}"
 user=ubuntu
 port=8000
 logs=/tmp/vscode-server-logs
@@ -146,11 +146,12 @@ docker cp "$container:$logs" "$work/logs"
 accepted=()
 # Hand the check the error lines the feature accepts, when it lists any
 if [ -f "$root/test/$feature/extensions-accepted.json" ]; then
-  accepted=(--accepted "$root/test/$feature/extensions-accepted.json")
+  accepted=(-accepted "$root/test/$feature/extensions-accepted.json")
 fi
 # Show the extension host's log and each extension's own logs when the check fails, for the
 # reader of the run
-if ! bash "$root/lib/extensions-check.sh" "$work/logs" "${started[@]}" --on-command "${on_command[@]}" "${accepted[@]}"; then
+if ! (cd "$root" && go run ./cmd/features extensions "${accepted[@]}" -on-command "$(IFS=,; echo "${on_command[*]}")" \
+  "$work/logs" "${started[@]}"); then
   # Print each log under its path
   for file in "$work"/logs/exthost*/remoteexthost.log "$work"/logs/exthost*/*/*.log; do
     echo "--- ${file#"$work/logs/"}" >&2
