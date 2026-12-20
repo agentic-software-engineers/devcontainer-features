@@ -88,8 +88,9 @@ jobs:
 
   test-result:
     # Stand for every feature test as one required check: green when each selected test ran green,
-    # and green when the pull request selects no feature.
-    if: ${{ !cancelled() }}
+    # and green when the pull request selects no feature. The job runs in every case, so a cancelled
+    # run turns it red.
+    if: ${{ always() }}
     needs: [detect, test]
     runs-on: ubuntu-latest
     steps:
