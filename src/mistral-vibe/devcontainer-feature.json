@@ -17,8 +17,62 @@
     }
   },
   "customizations": {
+    "ase": {
+      "icon": "mistralai"
+    },
     "o3s": {
-      "hosts": [
+      "build": [
+        {
+          "name": "archive.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu packages apt installs"
+        },
+        {
+          "name": "files.pythonhosted.org",
+          "ports": [
+            443
+          ],
+          "description": "Package downloads"
+        },
+        {
+          "name": "github.com",
+          "ports": [
+            443
+          ],
+          "description": "Release tags and downloads of uv"
+        },
+        {
+          "name": "pypi.org",
+          "ports": [
+            443
+          ],
+          "description": "Package index"
+        },
+        {
+          "name": "release-assets.githubusercontent.com",
+          "ports": [
+            443
+          ],
+          "description": "Release downloads GitHub redirects to"
+        },
+        {
+          "name": "releases.astral.sh",
+          "ports": [
+            443
+          ],
+          "description": "Python versions uv installs"
+        },
+        {
+          "name": "security.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu security updates apt installs"
+        }
+      ],
+      "run": [
         {
           "name": "api.mistral.ai",
           "ports": [
@@ -28,19 +82,28 @@
           "description": "Model inference"
         },
         {
-          "name": "console.mistral.ai",
+          "name": "auth.mistral.ai",
           "ports": [
             443
           ],
           "description": "Sign-in"
+        },
+        {
+          "name": "chat.mistral.ai",
+          "ports": [
+            443
+          ],
+          "description": "Sign-in and the organization's managed config"
+        },
+        {
+          "name": "console.mistral.ai",
+          "ports": [
+            443
+          ],
+          "description": "Sign-in with an API key"
         }
       ],
       "env": [
-        {
-          "name": "VIBE_ENABLE_AUTO_UPDATE",
-          "value": "false",
-          "description": "With false, the tool stays at the release the build installed"
-        },
         {
           "name": "VIBE_ENABLE_TELEMETRY",
           "value": "false",
@@ -50,6 +113,11 @@
           "name": "VIBE_ENABLE_UPDATE_CHECKS",
           "value": "false",
           "description": "With false, the tool looks for no newer release"
+        },
+        {
+          "name": "VIBE_EXPERIMENTS",
+          "value": "{\"enable\": false}",
+          "description": "With enable false, the tool fetches no experiments"
         },
         {
           "name": "VIBE_HOME",

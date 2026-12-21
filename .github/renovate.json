@@ -206,12 +206,16 @@
     },
     {
       "customType": "regex",
-      "description": "Keep the pinned Mistral Vibe release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/mistral-vibe/scenarios\\.json$/", "/^test/mistral-vibe/pinned_version\\.sh$/"],
-      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
-      "datasourceTemplate": "github-releases",
-      "depNameTemplate": "mistralai/mistral-vibe",
-      "extractVersionTemplate": "^v(?<version>.+)$"
+      "description": "Keep the pinned Mistral Vibe release in its test on the newest release the package index publishes.",
+      "managerFilePatterns": [
+        "/^test/mistral-vibe/scenarios\\.json$/",
+        "/^test/mistral-vibe/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"
+      ],
+      "datasourceTemplate": "pypi",
+      "depNameTemplate": "mistral-vibe"
     },
     {
       "customType": "regex",

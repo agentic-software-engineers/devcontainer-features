@@ -1,10 +1,11 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
-check "pinned to 3.2.1" bash -lc "vibe --version | grep -qwF '3.2.1'"
+# The feature installs the pinned release.
+check "pinned to 3.2.7" bash -lc "vibe --version | grep -qwF '3.2.7'"
 
-# Report result
+# Report the results
 reportResults
