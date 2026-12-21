@@ -39,7 +39,7 @@
           "ports": [
             443
           ],
-          "description": "Release tags of Lean and elan, and elan's download"
+          "description": "Release tags and links of Lean and elan, and elan's download"
         },
         {
           "name": "release-assets.githubusercontent.com",
@@ -49,18 +49,11 @@
           "description": "elan's download"
         },
         {
-          "name": "release.lean-lang.org",
-          "ports": [
-            443
-          ],
-          "description": "The index of Lean releases elan installs from"
-        },
-        {
           "name": "releases.lean-lang.org",
           "ports": [
             443
           ],
-          "description": "Lean toolchains elan installs"
+          "description": "The Lean toolchain the feature installs"
         },
         {
           "name": "security.ubuntu.com",
