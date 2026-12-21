@@ -12,6 +12,7 @@
       [
         "age",
         "antigravity-cli",
+        "bend",
         "blender",
         "chrome-headless-shell",
         "claude-code",
