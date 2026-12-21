@@ -1,11 +1,11 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
-# Strip the color codes the tool prints around its version.
+# The feature installs the pinned release, read with the color codes around the version stripped.
 check "pinned to 0.16.0" bash -c "tea --version | sed 's/\x1b\[[0-9;]*m//g' | grep -qwF '0.16.0'"
 
-# Report result
+# Report the results
 reportResults

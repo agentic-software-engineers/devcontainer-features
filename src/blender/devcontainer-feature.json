@@ -1,6 +1,6 @@
 {
   "id": "blender",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "Blender",
   "description": "The Blender 3D suite, run headless for scripted modelling, rendering and export, on amd64.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/blender",
@@ -12,6 +12,40 @@
     }
   },
   "customizations": {
-    "o3s": {}
+    "ase": {
+      "icon": "blender"
+    },
+    "o3s": {
+      "build": [
+        {
+          "name": "archive.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu packages apt installs"
+        },
+        {
+          "name": "download.blender.org",
+          "ports": [
+            443
+          ],
+          "description": "Blender builds and their checksums"
+        },
+        {
+          "name": "github.com",
+          "ports": [
+            443
+          ],
+          "description": "Release tags"
+        },
+        {
+          "name": "security.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu security updates apt installs"
+        }
+      ]
+    }
   }
 }

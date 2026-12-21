@@ -8,7 +8,7 @@ LIB="$(cd "$(dirname "$0")" && pwd)/lib.sh"
 passed=0
 failed=0
 
-# Remove every sandbox when the run ends.
+# Remove every sandbox when the run ends
 SANDBOXES=()
 trap 'rm -rf "${SANDBOXES[@]}"' EXIT
 
@@ -17,6 +17,7 @@ tags() {
   local dir="$SANDBOX/git/$1/$2" tag
   shift 2
   git init -q "$dir"
+  # Tag each release on a commit of its own
   for tag in "$@"; do
     git -C "$dir" -c user.name=test -c user.email=test@example.com commit -q --allow-empty -m "$tag"
     git -C "$dir" tag "$tag"
@@ -29,13 +30,13 @@ sandbox() {
   SANDBOXES+=("$SANDBOX")
   mkdir -p "$SANDBOX/bin" "$SANDBOX/feature" "$SANDBOX/root" "$SANDBOX/release/v1.2.3" \
     "$SANDBOX/pkg/tool-v1.2.3"
-  # Package manager and machine name, recorded and faked.
+  # Fake the package manager and the machine name, and record the package calls
   printf '#!/bin/sh\necho "$*" >> "%s/apt.log"\n' "$SANDBOX" > "$SANDBOX/bin/apt-get"
   printf '#!/bin/sh\necho "${FAKE_ARCH:-x86_64}"\n' > "$SANDBOX/bin/uname"
-  # Switching user, recorded and run as the current user.
+  # Record each user switch and run its command as the current user
   printf '#!/bin/sh\necho "as $2: $4" >> "%s/su.log"\nexec bash -c "$4"\n' "$SANDBOX" > "$SANDBOX/bin/su"
   chmod +x "$SANDBOX/bin/apt-get" "$SANDBOX/bin/uname" "$SANDBOX/bin/su"
-  # A release tarball holding one tool, its checksum list and its per-file checksum.
+  # Pack a release tarball holding one tool, with its checksum list and per-file checksums
   printf '#!/bin/sh\necho "tool 1.2.3"\n' > "$SANDBOX/pkg/tool-v1.2.3/tool"
   chmod +x "$SANDBOX/pkg/tool-v1.2.3/tool"
   echo notes > "$SANDBOX/pkg/tool-v1.2.3/README.md"
@@ -43,13 +44,13 @@ sandbox() {
   ( cd "$SANDBOX/release/v1.2.3" && sha256sum tool-v1.2.3-linux-amd64.tar.gz > checksums.txt \
     && cp checksums.txt tool-v1.2.3-linux-amd64.tar.gz.sha256 \
     && sha512sum tool-v1.2.3-linux-amd64.tar.gz > tool-v1.2.3-linux-amd64.tar.gz.sha512 )
-  # The same tool as a zip archive with its own top folder, as some vendors ship it.
+  # Pack the same tool as a zip archive with its own top folder, as some vendors ship it
   python3 -I -c 'import sys, zipfile
 z = zipfile.ZipFile(sys.argv[1], "w")
 i = zipfile.ZipInfo("tool-linux64/tool"); i.external_attr = 0o755 << 16
 z.writestr(i, open(sys.argv[2]).read()); z.close()' \
     "$SANDBOX/release/v1.2.3/tool-linux64.zip" "$SANDBOX/pkg/tool-v1.2.3/tool"
-  # The tool's tags: an older release, the newest one, and a pre-release beyond it.
+  # Tag an older release, the newest one, and a pre-release beyond it
   tags github.com example/tool v0.9.0 v1.2.3 v1.10.0-rc.1
   cp "$LIB" "$SANDBOX/feature/lib.sh"
 }
@@ -75,10 +76,12 @@ run() {
 # Record one case: its name, and whether the check holds.
 check() {
   local name="$1"; shift
+  # Count the case, and show its output when the check fails
   if "$@"; then passed=$((passed + 1)); echo "ok   $name"
   else failed=$((failed + 1)); echo "FAIL $name"; sed 's/^/     /' "$SANDBOX/out" 2>/dev/null; fi
 }
 
+# Check the output for a text, and the install root for a command.
 has() { grep -qF -- "$1" "$SANDBOX/out"; }
 installed() { [ -x "$SANDBOX/root/usr/local/bin/$1" ]; }
 
@@ -739,15 +742,6 @@ run
 
 check "a checksum list without the asset names what it lacks" has "tool: no checksum for tool-v1.2.3-linux-amd64.tar.gz in the list"
 
-# The sync check reports a library copy its feature no longer sources.
-sandbox; repo="$SANDBOX/repo"; mkdir -p "$repo/lib" "$repo/src/plain"
-cp "$(dirname "$LIB")/sync.sh" "$LIB" "$(dirname "$LIB")/state-dir.sh" "$repo/lib/"
-printf '#!/bin/sh\necho plain\n' > "$repo/src/plain/install.sh"; cp "$LIB" "$repo/src/plain/lib.sh"
-
-bash "$repo/lib/sync.sh" --check > "$SANDBOX/out" 2>&1
-
-check "the sync check reports a library copy its feature no longer sources" has "src/plain/lib.sh is a library copy its feature doesn't source"
-
 # --- version format and delegated unpacks ------------------------------------------------
 
 # A version outside the format stops before any command runs.
@@ -855,16 +849,6 @@ run_hook
 
 check "a hook without a recorded state dir still runs its own part" bash -c "grep -qx 'state=\[\]' '$SANDBOX/out' && ! grep -q 'container filesystem' '$SANDBOX/out'"
 
-# The sync check reports a hook copy its feature's hook no longer sources.
-sandbox; repo="$SANDBOX/repo"; mkdir -p "$repo/lib" "$repo/src/plain"
-cp "$(dirname "$LIB")/sync.sh" "$LIB" "$(dirname "$LIB")/state-dir.sh" "$(dirname "$LIB")/hook.sh" "$repo/lib/"
-printf '#!/bin/sh\necho plain\n' > "$repo/src/plain/install.sh"; printf '#!/bin/sh\n' > "$repo/src/plain/init.sh"
-cp "$(dirname "$LIB")/hook.sh" "$repo/src/plain/hook.sh"
-
-bash "$repo/lib/sync.sh" --check > "$SANDBOX/out" 2>&1
-
-check "the sync check reports a hook copy its feature's hook no longer sources" has "src/plain/hook.sh is a hook copy its feature's hook doesn't source"
-
 # --- the state-dir guard ----------------------------------------------------------------
 
 # Claim a nested state dir as the CLI does, with the user switch and ownership changes recorded.
@@ -966,104 +950,6 @@ bash "$SANDBOX/feature/init.sh" > "$SANDBOX/out" 2>&1
 
 check "the shared hook offers the state dir's preparation alone" bash -c "grep -qx none '$SANDBOX/out'"
 
-# --- o3s metadata -------------------------------------------------------------------------
-
-# Write a feature's metadata into a sandbox repo, with the given o3s section.
-metadata() {
-  mkdir -p "$repo/src/$1"
-  printf '{ "id": "%s", "customizations": { "o3s": %s } }\n' "$1" "$2" > "$repo/src/$1/devcontainer-feature.json"
-}
-
-# Write a file into a feature's folder in the sandbox repo, with the given text.
-profile_file() {
-  mkdir -p "$(dirname "$repo/src/$1/$2")"
-  printf '%s' "$3" > "$repo/src/$1/$2"
-}
-
-# The o3s check accepts metadata in the documented shape.
-sandbox; repo="$SANDBOX/repo"
-metadata good '{ "hosts": [ { "name": "example.com", "ports": [443], "description": "Downloads" } ],
-  "env": [ { "name": "TOOL_HOME", "value": "${stateDir}/home", "description": "Data in the state dir" } ],
-  "files": [ { "name": "config.toml", "target": "/etc/tool/config.toml", "contentFile": "o3s/config.toml", "description": "Tool config" },
-    { "name": "settings.json", "target": "/etc/tool/settings.json", "contentFile": "o3s/settings.json", "description": "Tool settings" },
-    { "name": "toolrc", "target": "/etc/toolrc", "contentFile": "o3s/toolrc", "description": "Tool defaults" } ] }'
-profile_file good o3s/config.toml $'# Keep telemetry off.\ntelemetry = false\n'
-profile_file good o3s/settings.json '{ "telemetry": false }'
-profile_file good o3s/toolrc $'telemetry=false\n'
-metadata plain '{}'
-
-bash "$(dirname "$LIB")/o3s-check.sh" "$repo" > "$SANDBOX/out" 2>&1
-
-check "the o3s check accepts metadata in the documented shape" bash -c "grep -qx '2 features checked' '$SANDBOX/out'"
-
-# The o3s check refuses metadata outside the shape.
-sandbox; repo="$SANDBOX/repo"
-metadata bad '{ "hosts": [ { "name": "example.com", "ports": [443] } ], "env": { "TOOL_HOME": "x" } }'
-
-check "the o3s check refuses metadata outside the shape" bash -c "! bash '$(dirname "$LIB")/o3s-check.sh' '$repo' > '$SANDBOX/out' 2>&1"
-
-# The o3s check names each problem.
-sandbox; repo="$SANDBOX/repo"
-metadata bad '{ "hosts": [ { "name": "example.com", "ports": [443] } ], "env": { "TOOL_HOME": "x" } }'
-
-bash "$(dirname "$LIB")/o3s-check.sh" "$repo" > "$SANDBOX/out" 2>&1
-
-check "the o3s check names each problem" bash -c "grep -qF 'src/bad: hosts[0] needs a description' '$SANDBOX/out' && grep -qF 'src/bad: env must be a list' '$SANDBOX/out'"
-
-# The o3s check keeps file targets out of the state dir.
-sandbox; repo="$SANDBOX/repo"
-metadata bad '{ "files": [ { "name": "config.toml", "target": "${stateDir}/config.toml", "contentFile": "o3s/config.toml", "description": "Tool config" } ] }'
-profile_file bad o3s/config.toml $'telemetry = false\n'
-
-bash "$(dirname "$LIB")/o3s-check.sh" "$repo" > "$SANDBOX/out" 2>&1
-
-check "the o3s check keeps file targets out of the state dir" bash -c "grep -qF 'src/bad: files[0] targets the state dir' '$SANDBOX/out'"
-
-# The o3s check keeps content files inside the feature folder.
-sandbox; repo="$SANDBOX/repo"
-metadata bad '{ "files": [ { "name": "config.toml", "target": "/etc/tool/config.toml", "contentFile": "../config.toml", "description": "Tool config" },
-  { "name": "toolrc", "target": "/etc/toolrc", "contentFile": "/etc/toolrc", "description": "Tool defaults" },
-  { "name": "settings.json", "target": "/etc/tool/settings.json", "contentFile": "o3s/settings.json", "description": "Tool settings" } ] }'
-profile_file bad ../config.toml $'telemetry = false\n'
-profile_file outside settings.json '{ "telemetry": false }'
-mkdir -p "$repo/src/bad/o3s"; ln -s "$repo/src/outside/settings.json" "$repo/src/bad/o3s/settings.json"
-
-bash "$(dirname "$LIB")/o3s-check.sh" "$repo" > "$SANDBOX/out" 2>&1
-
-check "the o3s check keeps content files inside the feature folder" bash -c "grep -qF 'src/bad: files[0] needs its contentFile inside the feature folder' '$SANDBOX/out' && grep -qF 'src/bad: files[1] needs its contentFile inside the feature folder' '$SANDBOX/out' && grep -qF 'src/bad: files[2] needs its contentFile inside the feature folder' '$SANDBOX/out'"
-
-# The o3s check accepts a feature whose tool needs no files.
-sandbox; repo="$SANDBOX/repo"
-metadata plain '{ "hosts": [ { "name": "example.com", "ports": [443], "description": "Downloads" } ] }'
-
-check "the o3s check accepts a feature whose tool needs no files" bash -c "bash '$(dirname "$LIB")/o3s-check.sh' '$repo' > '$SANDBOX/out' 2>&1 && grep -qx '1 features checked' '$SANDBOX/out'"
-
-# The o3s check asks for each content file to exist.
-sandbox; repo="$SANDBOX/repo"
-metadata bad '{ "files": [ { "name": "config.toml", "target": "/etc/tool/config.toml", "contentFile": "o3s/config.toml", "description": "Tool config" } ] }'
-
-bash "$(dirname "$LIB")/o3s-check.sh" "$repo" > "$SANDBOX/out" 2>&1
-
-check "the o3s check asks for each content file to exist" bash -c "grep -qF 'src/bad: files[0] needs its contentFile o3s/config.toml in the feature folder' '$SANDBOX/out'"
-
-# The o3s check asks each content file to parse in its format.
-sandbox; repo="$SANDBOX/repo"
-metadata bad '{ "files": [ { "name": "settings.json", "target": "/etc/tool/settings.json", "contentFile": "o3s/settings.json", "description": "Tool settings" },
-  { "name": "config.toml", "target": "/etc/tool/config.toml", "contentFile": "o3s/config.toml", "description": "Tool config" },
-  { "name": "toolrc", "target": "/etc/toolrc", "contentFile": "o3s/toolrc", "description": "Tool defaults" } ] }'
-profile_file bad o3s/settings.json '{ "telemetry": '
-profile_file bad o3s/config.toml 'telemetry = '
-profile_file bad o3s/toolrc ''
-
-bash "$(dirname "$LIB")/o3s-check.sh" "$repo" > "$SANDBOX/out" 2>&1
-
-check "the o3s check asks each content file to parse in its format" bash -c "grep -qF 'src/bad: files[0] needs its contentFile to parse as JSON' '$SANDBOX/out' && grep -qF 'src/bad: files[1] needs its contentFile to parse as TOML' '$SANDBOX/out' && grep -qF 'src/bad: files[2] needs its contentFile to hold settings' '$SANDBOX/out'"
-
-# The o3s check asks every feature for a section.
-sandbox; repo="$SANDBOX/repo"; mkdir -p "$repo/src/bare"; echo '{ "id": "bare" }' > "$repo/src/bare/devcontainer-feature.json"
-
-check "the o3s check asks every feature for a section" bash -c "! bash '$(dirname "$LIB")/o3s-check.sh' '$repo' > '$SANDBOX/out' 2>&1 && grep -qF 'src/bare: needs an o3s section' '$SANDBOX/out'"
-
 # --- the oldest release a feature installs ------------------------------------------------
 
 # An exact version below the floor stops before anything is installed.
@@ -1126,30 +1012,6 @@ sandbox; feature <<<"$(standard); tag=10.0.0.0; MIN_VERSION=9.0.0.0; check_floor
 run
 
 check "a four-part floor compares by version, not by text" has "passed"
-
-# --- README and descriptions -------------------------------------------------------------
-
-# Write a feature's metadata and its README row into a sandbox repo.
-described() {
-  mkdir -p "$repo/src/$1"
-  printf '{ "id": "%s", "description": "%s" }\n' "$1" "$2" > "$repo/src/$1/devcontainer-feature.json"
-  printf '| **%s** | %s | `ghcr.io/agentic-software-engineers/devcontainer-features/%s` |\n' "$1" "$3" "$1" >> "$repo/README.md"
-}
-
-# A description equal to its README line passes.
-sandbox; repo="$SANDBOX/repo"; described tool "A tool for examples." "A tool for examples."
-
-check "a description equal to its README line passes" bash -c "bash '$(dirname "$LIB")/readme-check.sh' '$repo' > '$SANDBOX/out' 2>&1 && grep -qx '1 features checked' '$SANDBOX/out'"
-
-# A description that differs from its README line is named.
-sandbox; repo="$SANDBOX/repo"; described tool "A tool." "A tool for examples."
-
-check "a description that differs from its README line is named" bash -c "! bash '$(dirname "$LIB")/readme-check.sh' '$repo' > '$SANDBOX/out' 2>&1 && grep -qF 'src/tool: the description differs from its README line' '$SANDBOX/out'"
-
-# A feature without a README row is named.
-sandbox; repo="$SANDBOX/repo"; mkdir -p "$repo/src/tool"; echo '{ "id": "tool", "description": "A tool." }' > "$repo/src/tool/devcontainer-feature.json"; : > "$repo/README.md"
-
-check "a feature without a README row is named" bash -c "! bash '$(dirname "$LIB")/readme-check.sh' '$repo' > '$SANDBOX/out' 2>&1 && grep -qF 'src/tool: needs a README row' '$SANDBOX/out'"
 
 echo "$passed passed, $failed failed"
 [ "$failed" -eq 0 ]

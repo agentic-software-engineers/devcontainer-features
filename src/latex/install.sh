@@ -2,12 +2,12 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# Options (uppercased by the CLI): VERSION, STATEDIR, SCHEME.
+# Read the options, which the CLI uppercases: VERSION, STATEDIR, SCHEME
 FEATURE=latex
 VERSION="$(option VERSION 2025)"
 SCHEME="$(option SCHEME scheme-basic)"
 
-# Accept only options in the feature's format, before anything is installed.
+# Accept only options in the feature's format, before anything is installed
 require_version '^20[0-9]{2}$'
 PACKAGES+=(fontconfig perl wget)
 
@@ -44,6 +44,7 @@ install_program() {
 
 # Point the user's own trees at the state dir when set.
 profile() {
+  # Keep the user's trees in the state dir when one is set
   if [ -n "$STATE_DIR" ]; then
     echo "export TEXMFHOME=\"$STATE_DIR/texmf\""
     echo "export TEXMFVAR=\"$STATE_DIR/texmf-var\""

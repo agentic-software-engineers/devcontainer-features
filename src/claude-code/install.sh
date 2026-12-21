@@ -2,11 +2,11 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# Options (uppercased by the CLI): VERSION, STATEDIR.
+# Read the options, which the CLI uppercases: VERSION, STATEDIR
 FEATURE=claude-code
 VERSION="$(option VERSION latest)"
 
-# Accept only options in the feature's format, before anything is installed.
+# Accept only options in the feature's format, before anything is installed
 require_version '^(latest|stable|[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?)$'
 
 # Hand the requested version to the vendor installer, which fetches and checks the tool itself.
@@ -23,6 +23,7 @@ install_program() {
 # Write the login profile: the tool's PATH and the state dir when set.
 profile() {
   echo 'export PATH="$HOME/.local/bin:$PATH"'
+  # Keep the tool's config in the state dir when one is set
   if [ -n "$STATE_DIR" ]; then echo "export CLAUDE_CONFIG_DIR=\"$STATE_DIR\""; fi
 }
 
