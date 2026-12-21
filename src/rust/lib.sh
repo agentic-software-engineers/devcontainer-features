@@ -250,7 +250,7 @@ download_release() {
   elif [ -n "$checksum" ]; then
     # Check the download against its own checksum file
     curl -fsSL "$checksum" -o "$tmp/$asset.sum"
-    # Take the digest the file leads with, whether or not it names the asset too
+    # Take the digest the file leads with, alone or beside the asset name
     check_digest "$(awk '{ print $1; exit }' "$tmp/$asset.sum")"
   else
     # Rely on HTTPS alone, as the feature declared

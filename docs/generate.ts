@@ -43,6 +43,7 @@ const features: Feature[] = readdirSync("src")
 rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
 
+// Write each feature's page
 for (const f of features) {
   const major = f.version.split(".")[0]
   const options = Object.entries(f.options ?? {})
@@ -65,6 +66,7 @@ for (const f of features) {
     `Version ${code(f.version)}, see the [changelog](${f.documentationURL}/CHANGELOG.md) for what changed.`,
   ]
 
+  // List the options of a feature that has any
   if (options.length) {
     page.push(
       "",
@@ -79,10 +81,15 @@ for (const f of features) {
 
   // each customization shows only when the feature sets it, the section only when one does
   const hasO3s = Boolean(o3s.build?.length || o3s.run?.length || o3s.env?.length || o3s.files?.length)
+  // Open the section for a feature with a customization
   if (hasO3s || extensions.length) page.push("", "## Customizations", "")
+  // Head the o3s part for a feature with o3s metadata
   if (hasO3s) page.push("### Open Secure Software Suite", "")
+  // List the hosts of the build
   if (o3s.build?.length) page.push("The hosts its install reaches while the image builds:", "", hosts(o3s.build), "")
+  // List the hosts of the run
   if (o3s.run?.length) page.push("The hosts the tool reaches while the container runs:", "", hosts(o3s.run), "")
+  // List the variables
   if (o3s.env?.length) {
     page.push(
       "The variables that set its defaults:",
@@ -91,6 +98,7 @@ for (const f of features) {
       "",
     )
   }
+  // List the config files
   if (o3s.files?.length) {
     page.push(
       "The config files it reads:",
@@ -100,6 +108,7 @@ for (const f of features) {
     )
   }
 
+  // List the VS Code extensions
   if (extensions.length) {
     page.push(
       "### VS Code",

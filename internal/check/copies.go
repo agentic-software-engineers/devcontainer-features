@@ -77,9 +77,11 @@ func SyncCopies(root string, copies []Copy) error {
 	// Write each copy from its source
 	for _, c := range copies {
 		data, err := os.ReadFile(filepath.Join(root, c.Source))
+		// Hand the error back to the caller
 		if err != nil {
 			return err
 		}
+		// Hand the error back to the caller
 		if err := os.WriteFile(filepath.Join(root, c.Target), data, 0o644); err != nil {
 			return err
 		}

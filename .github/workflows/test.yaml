@@ -51,7 +51,9 @@ jobs:
 
           # Select a feature when its own sources or tests change.
           selected=$(
+            # Read each feature's paths
             for feature in $(ls src); do
+              # Name a feature whose sources or tests change
               if echo "$changed" | grep -qE "^(src|test)/${feature}/"; then
                 echo "$feature"
               fi
@@ -69,13 +71,16 @@ jobs:
 
           # Start every feature's extensions when the way they are started changes.
           selected="$SELECTED"
+          # Take every feature when the start or its check changes
           if git diff --name-only "$BASE_SHA"...HEAD | grep -qE '^(lib/extensions\.sh|internal/check/extensions\.go)$'; then
             selected=$(ls src | jq -Rsc 'split("\n") | map(select(length > 0))')
           fi
 
           # Keep the features that name a VS Code extension.
           extended=$(
+            # Read each selected feature's extensions
             for feature in $(echo "$selected" | jq -r '.[]'); do
+              # Name a feature with an extension
               if jq -e '.customizations.vscode.extensions | length > 0' "src/$feature/devcontainer-feature.json" > /dev/null; then
                 echo "$feature"
               fi

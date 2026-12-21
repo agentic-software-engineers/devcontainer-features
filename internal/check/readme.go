@@ -42,9 +42,9 @@ func readmeProblem(f feature.Feature, lines []string) string {
 	anyRow := regexp.MustCompile(`^\| .*` + image)
 	row := regexp.MustCompile(`^\| ` + iconCell + ` \| [^|]+ \| (.+)` + image)
 
-	// Find a line that names the image, and the first one in the row's shape
 	found := false
 	var match []string
+	// Find a line that names the image, and the first one in the row's shape
 	for _, line := range lines {
 		found = found || anyRow.MatchString(line)
 		// Take the cells of the first line in the row's shape
@@ -52,20 +52,22 @@ func readmeProblem(f feature.Feature, lines []string) string {
 			match = row.FindStringSubmatch(line)
 		}
 	}
-	// Ask for a row, then for an Icon cell in shape
+	// Ask for a row
 	if !found {
 		return "needs a README row"
 	}
+	// Ask for an Icon cell in shape
 	if match == nil {
 		return "the Icon cell is empty or one 40 px simple-icons mark"
 	}
 
 	description, _ := f.Metadata.Get("description")
 	icon, _ := f.Metadata.Get("customizations", "ase", "icon")
-	// Compare the description, then the icon
+	// Compare the description with the row's
 	if textOrEmpty(description) != match[2] {
 		return "the description differs from its README line"
 	}
+	// Compare the icon with the row's mark
 	if textOrEmpty(icon) != match[1] {
 		return "the Icon cell differs from customizations.ase.icon"
 	}

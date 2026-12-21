@@ -33,6 +33,7 @@ type Feature struct {
 // Load reads every feature below the root's src folder, in name order.
 func Load(root string) ([]Feature, error) {
 	paths, err := filepath.Glob(filepath.Join(root, "src", "*", MetadataFile))
+	// Hand the error back to the caller
 	if err != nil {
 		return nil, err
 	}
@@ -42,10 +43,12 @@ func Load(root string) ([]Feature, error) {
 	// Read and decode each feature's metadata
 	for _, path := range paths {
 		raw, err := os.ReadFile(path)
+		// Hand the error back to the caller
 		if err != nil {
 			return nil, err
 		}
 		doc, err := Decode(raw)
+		// Hand the error back with what it concerns
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", path, err)
 		}
@@ -89,10 +92,12 @@ func (o *Object) Get(keys ...string) (any, bool) {
 	// Step into one nested object per key
 	for _, key := range keys {
 		object, isObject := value.(*Object)
+		// Find the path's end inside an object
 		if !isObject {
 			return nil, false
 		}
 		next, present := object.values[key]
+		// Find each key the path names
 		if !present {
 			return nil, false
 		}
@@ -137,10 +142,12 @@ func (o *Object) MarshalJSON() ([]byte, error) {
 			out.WriteByte(',')
 		}
 		name, err := marshal(key)
+		// Hand the error back to the caller
 		if err != nil {
 			return nil, err
 		}
 		value, err := marshal(o.values[key])
+		// Hand the error back to the caller
 		if err != nil {
 			return nil, err
 		}
@@ -155,10 +162,12 @@ func (o *Object) MarshalJSON() ([]byte, error) {
 // Decode reads a JSON document whose top level is an object, keeping key order and number spelling.
 func Decode(data []byte) (*Object, error) {
 	value, err := DecodeValue(data)
+	// Hand the error back to the caller
 	if err != nil {
 		return nil, err
 	}
 	object, isObject := value.(*Object)
+	// Ask for an object at the top level
 	if !isObject {
 		return nil, fmt.Errorf("the document holds a %T at its top level, where an object belongs", value)
 	}
@@ -170,6 +179,7 @@ func DecodeValue(data []byte) (any, error) {
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.UseNumber()
 	value, err := decodeValue(decoder)
+	// Hand the error back to the caller
 	if err != nil {
 		return nil, err
 	}
@@ -183,6 +193,7 @@ func DecodeValue(data []byte) (any, error) {
 // decodeValue reads one value: an ordered object, a list, or a scalar.
 func decodeValue(decoder *json.Decoder) (any, error) {
 	token, err := decoder.Token()
+	// Hand the error back to the caller
 	if err != nil {
 		return nil, err
 	}
@@ -197,10 +208,12 @@ func decodeValue(decoder *json.Decoder) (any, error) {
 		// Read each key and its value until the object closes
 		for decoder.More() {
 			keyToken, err := decoder.Token()
+			// Hand the error back to the caller
 			if err != nil {
 				return nil, err
 			}
 			value, err := decodeValue(decoder)
+			// Hand the error back to the caller
 			if err != nil {
 				return nil, err
 			}
@@ -218,6 +231,7 @@ func decodeValue(decoder *json.Decoder) (any, error) {
 	// Read each item until the list closes
 	for decoder.More() {
 		value, err := decodeValue(decoder)
+		// Hand the error back to the caller
 		if err != nil {
 			return nil, err
 		}
@@ -231,10 +245,12 @@ func decodeValue(decoder *json.Decoder) (any, error) {
 // and a closing newline.
 func Encode(doc *Object) ([]byte, error) {
 	compact, err := marshal(doc)
+	// Hand the error back to the caller
 	if err != nil {
 		return nil, err
 	}
 	var out bytes.Buffer
+	// Hand the error back to the caller
 	if err := json.Indent(&out, compact, "", "  "); err != nil {
 		return nil, err
 	}
@@ -247,6 +263,7 @@ func marshal(value any) ([]byte, error) {
 	var out bytes.Buffer
 	encoder := json.NewEncoder(&out)
 	encoder.SetEscapeHTML(false)
+	// Hand the error back to the caller
 	if err := encoder.Encode(value); err != nil {
 		return nil, err
 	}

@@ -100,6 +100,7 @@ for id in "${extensions[@]}"; do
       or startswith("workspaceContains:") or startswith("onLanguage:"))' > /dev/null; then
     started+=("$id")
   else
+    # Count any other extension as one that starts on a command
     on_command+=("$id")
   fi
 done

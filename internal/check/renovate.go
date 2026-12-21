@@ -26,16 +26,19 @@ type manager struct {
 // A pin the manager reads stays current with every update it proposes.
 func Renovate(root string) ([]string, error) {
 	data, err := os.ReadFile(filepath.Join(root, RenovateFile))
+	// Hand the error back to the caller
 	if err != nil {
 		return nil, err
 	}
 	var config struct {
 		CustomManagers []manager `json:"customManagers"`
 	}
+	// Hand the error back with what it concerns
 	if err := json.Unmarshal(data, &config); err != nil {
 		return nil, fmt.Errorf("%s: %w", RenovateFile, err)
 	}
 	files, err := repositoryFiles(root)
+	// Hand the error back to the caller
 	if err != nil {
 		return nil, err
 	}
@@ -116,6 +119,7 @@ func filePattern(pattern string) (*regexp.Regexp, error) {
 // anyMatch reports whether a file's text holds a match for one of the regular expressions.
 func anyMatch(path string, matchStrings []*regexp.Regexp) bool {
 	data, err := os.ReadFile(path)
+	// Hand the error back to the caller
 	if err != nil {
 		return false
 	}
@@ -134,6 +138,7 @@ func anyMatch(path string, matchStrings []*regexp.Regexp) bool {
 func repositoryFiles(root string) ([]string, error) {
 	var files []string
 	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
+		// Hand the error back to the caller
 		if err != nil {
 			return err
 		}
@@ -144,6 +149,7 @@ func repositoryFiles(root string) ([]string, error) {
 		// Collect each regular file by its path from the root
 		if entry.Type().IsRegular() {
 			rel, err := filepath.Rel(root, path)
+			// Hand the error back to the caller
 			if err != nil {
 				return err
 			}
