@@ -13,7 +13,7 @@ require_version "$format"
 require_version "$format" "$KUBECTL_VERSION" kubectlVersion
 # Name the oldest release with the files this feature installs
 MIN_VERSION=0.12.0
-# Resolve the latest releases from the projects' git tags
+# Resolve release lines from the projects' git tags
 PACKAGES+=(git)
 
 # Resolve the request to a release, its binary and its checksum.

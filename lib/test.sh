@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests for the shared install sequence: each case writes a small feature into a sandbox and runs
 # it the way the dev container CLI runs a feature, with releases and checksums served from local
-# files, and the releases' tags from local repos.
+# files, the releases' tags from local repos, and each host's latest release from a local file.
 set -uo pipefail
 
 LIB="$(cd "$(dirname "$0")" && pwd)/lib.sh"
@@ -22,6 +22,15 @@ tags() {
     git -C "$dir" -c user.name=test -c user.email=test@example.com commit -q --allow-empty -m "$tag"
     git -C "$dir" tag "$tag"
   done
+}
+
+# Point a host's latest-release link at the named tag, the way the host redirects it.
+latest() {
+  local link="$1/$2/releases/latest"
+  # Place GitLab's link under the project's dash path
+  if [ "$1" = gitlab.com ]; then link="$1/$2/-/releases/permalink/latest"; fi
+  mkdir -p "$SANDBOX/releases/$(dirname "$link")"
+  printf '302 https://%s/%s/releases/tag/%s' "$1" "$2" "$3" > "$SANDBOX/releases/$link"
 }
 
 # Build a sandbox with a fake release, fake system tools and an empty install root.
@@ -52,6 +61,7 @@ z.writestr(i, open(sys.argv[2]).read()); z.close()' \
     "$SANDBOX/release/v1.2.3/tool-linux64.zip" "$SANDBOX/pkg/tool-v1.2.3/tool"
   # Tag an older release, the newest one, and a pre-release beyond it
   tags github.com example/tool v0.9.0 v1.2.3 v1.10.0-rc.1
+  latest github.com example/tool v1.2.3
   cp "$LIB" "$SANDBOX/feature/lib.sh"
 }
 
@@ -70,6 +80,7 @@ feature() {
 # Run the feature like the CLI does, with the sandbox's tools and paths.
 run() {
   env PATH="$SANDBOX/bin:$PATH" _FEATURE_TEST_ROOT="$SANDBOX/root" _FEATURE_TEST_GIT="$SANDBOX/git" \
+    _FEATURE_TEST_RELEASES="$SANDBOX/releases" \
     REL="file://$SANDBOX/release" "$@" bash "$SANDBOX/feature/install.sh" > "$SANDBOX/out" 2>&1
 }
 
@@ -127,41 +138,101 @@ run
 
 check "release_tag resolves latest, prefixes exact versions and keeps bare ones bare" has "l=v1.2.3 e=v2.0.0 v=v2.0.0 b=2.0.0 w=2.0.0"
 
-# release_tag reads a Gitea host's tags.
-sandbox; tags gitea.example example/tool v9.9.9
-feature <<<"$(standard); echo \"g=\$(release_tag gitea.example example/tool latest)\"; exit 0"
+# release_tag follows the latest-release links of Gitea and GitLab.
+sandbox; latest gitea.example example/tool v9.9.9; latest gitlab.com example/tool v8.8.8
+feature <<<"$(standard); echo \"g=\$(release_tag gitea.example example/tool latest) h=\$(release_tag gitlab.com example/tool latest)\"; exit 0"
 
 run
 
-check "release_tag reads a Gitea host's tags" has "g=v9.9.9"
+check "release_tag follows the latest-release links of Gitea and GitLab" has "g=v9.9.9 h=v8.8.8"
 
 # release_tag orders tags by version, not by text.
 sandbox; tags github.com example/sorted v1.9.0 v1.10.0
-feature <<<"$(standard); echo \"s=\$(release_tag github example/sorted latest)\"; exit 0"
+feature <<<"$(standard); echo \"s=\$(release_tag github example/sorted latest --tags)\"; exit 0"
 
 run
 
 check "release_tag orders tags by version, not by text" has "s=v1.10.0"
 
+# release_tag reads a line from its tags while the latest release sits on an older line.
+sandbox; tags github.com example/backport v1.9.0 v1.9.1 v2.0.0 v2.1.0; latest github.com example/backport v1.9.1
+feature <<<"$(standard); echo \"l=\$(release_tag github example/backport latest) m=\$(release_tag github example/backport 2) n=\$(release_tag github example/backport 1.9)\"; exit 0"
+
+run
+
+check "release_tag reads a line from its tags while the latest release sits on an older line" has "l=v1.9.1 m=v2.1.0 n=v1.9.1"
+
+# A line installs the newest release whose download answers, past a tag that waits for its release.
+sandbox; tags github.com example/tool v1.2.4; feature <<<"$(standard)
+feature_main"
+
+run VERSION=1.2
+
+check "a line installs the newest release whose download answers, past a tag that waits for its release" bash -c "grep -qF 'tool: installing v1.2.3 (1.2)' '$SANDBOX/out' && [ -x '$SANDBOX/root/usr/local/bin/tool' ]"
+
+# A line whose newest releases all lack their download stops with the line's name.
+sandbox; tags github.com example/tool v1.2.4 v1.2.5 v1.2.6; rm -r "$SANDBOX/release/v1.2.3"
+feature <<<"$(standard)
+feature_main"
+
+run VERSION=1.2
+
+check "a line whose newest releases all lack their download stops with the line's name" has "tool: none of the newest 3 releases for '1.2' offers its download"
+
+# A latest release whose download is missing stops with its tag.
+sandbox; rm -r "$SANDBOX/release/v1.2.3"; feature <<<"$(standard)
+feature_main"
+
+run
+
+check "a latest release whose download is missing stops with its tag" has "tool: the release v1.2.3 for 'latest' offers no download yet"
+
+# A latest release in another tag form stops the resolve.
+sandbox; latest github.com example/other other-v1.0.0
+feature <<<"$(standard); release_tag github example/other latest"
+
+run
+
+check "a latest release in another tag form stops the resolve" has "tool: the latest release 'other-v1.0.0' sits outside the x.y.z tags"
+
 # A repo without release tags stops the resolve.
 sandbox; tags github.com example/untagged
-feature <<<"$(standard); release_tag github example/untagged latest"
+feature <<<"$(standard); release_tag github example/untagged latest --tags"
 
 run
 
 check "a repo without release tags stops the resolve" has "tool: could not resolve the latest version"
 
 # A missing repo stops the resolve.
-sandbox; feature <<<"$(standard); release_tag github example/missing latest"
+sandbox; feature <<<"$(standard); tag=\"\$(release_tag github example/missing latest)\""
 
 run
 
-check "a missing repo stops the resolve" has "tool: could not resolve the latest version"
+check "a missing repo stops the resolve with one message" bash -c "[ \"\$(cat '$SANDBOX/out')\" = 'tool: example/missing publishes no release on github.com' ]"
+
+# A project whose latest link leads to its release list publishes no release.
+sandbox; mkdir -p "$SANDBOX/releases/github.com/example/bare/releases"
+echo "302 https://github.com/example/bare/releases" > "$SANDBOX/releases/github.com/example/bare/releases/latest"
+feature <<<"$(standard); release_tag github example/bare latest"
+
+run
+
+check "a project whose latest link leads to its release list publishes no release" has "tool: example/bare publishes no release on github.com"
+
+# An unreachable host stops the resolve with its name.
+sandbox; mkdir -p "$SANDBOX/releases/gitlab.com/example/far/-/releases/permalink"
+echo "000" > "$SANDBOX/releases/gitlab.com/example/far/-/releases/permalink/latest"
+feature <<<"$(standard); release_tag gitlab.com example/far latest"
+
+run
+
+check "an unreachable host stops the resolve with its name" has "tool: could not reach the latest release of example/far on gitlab.com"
 
 # --- release lines and tag prefixes -------------------------------------------------------
 
 # release_tag resolves a major and a minor line to their newest release.
 sandbox; tags github.com example/lines v1.2.0 v1.2.9 v1.9.0 v1.10.0 v1.3.0-rc.1 v2.0.0
+latest github.com example/lines v2.0.0
 feature <<<"$(standard); echo \"m=\$(release_tag github example/lines 1) n=\$(release_tag github example/lines 1.2) o=\$(release_tag github example/lines 2) b=\$(release_tag github example/lines 1.2 --bare)\"; exit 0"
 
 run
@@ -169,7 +240,7 @@ run
 check "release_tag resolves a major and a minor line to their newest release" has "m=v1.10.0 n=v1.2.9 o=v2.0.0 b=1.2.9"
 
 # A line holding pre-releases alone stops the resolve.
-sandbox; tags github.com example/lines v1.2.0 v1.3.0-rc.1
+sandbox; tags github.com example/lines v1.2.0 v1.3.0-rc.1; latest github.com example/lines v1.2.0
 feature <<<"$(standard); release_tag github example/lines 1.3"
 
 run
@@ -178,6 +249,7 @@ check "a line holding pre-releases alone stops the resolve" has "tool: no releas
 
 # release_tag reads only the tags behind a prefix.
 sandbox; tags github.com example/prefixed rust-v0.168.0 rust-v0.169.0 v9.0.0 other-v1.0.0
+latest github.com example/prefixed rust-v0.169.0
 feature <<<"$(standard); echo \"l=\$(release_tag github example/prefixed latest --prefix rust-) b=\$(release_tag github example/prefixed latest --bare --prefix rust-) n=\$(release_tag github example/prefixed 0.168 --prefix rust- --bare)\"; exit 0"
 
 run

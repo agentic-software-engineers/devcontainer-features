@@ -10,7 +10,7 @@ VERSION="$(option VERSION latest)"
 require_version '^(latest|v?[0-9]+(\.[0-9]+){0,2})$'
 # Name the oldest release with the files this feature installs
 MIN_VERSION=2.2.0
-# Resolve the latest release from the project's git tags
+# Resolve release lines from the project's git tags
 PACKAGES+=(git)
 # Back the tool's searches with ripgrep
 PACKAGES+=(ripgrep)
