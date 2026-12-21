@@ -124,7 +124,7 @@ writeFileSync(
     "",
     table(
       ["Feature", "Description"],
-      features.map((f) => [`[${text(f.name)}](/docs/devcontainer-features/features/${f.id})`, text(f.description)]),
+      features.map((f) => [`[${text(f.name)}](./${f.id}.mdx)`, text(f.description)]),
     ),
     "",
   ].join("\n"),
