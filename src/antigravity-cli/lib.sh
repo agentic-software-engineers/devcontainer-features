@@ -82,7 +82,7 @@ release_tag() {
     tag="${prefix}v$version"
   elif [ "$version" = latest ] && [ -z "$from_tags" ]; then
     # Follow the host's link to its latest release
-    tag="$(latest_release "$host" "$repo")"
+    tag="$(latest_release "$host" "$repo")" || exit 1
     [[ "$tag" =~ $pattern ]] || die "the latest release '$tag' sits outside the ${prefix}x.y.z tags"
   else
     # Read a line, or the latest of a project that resolves from its tags

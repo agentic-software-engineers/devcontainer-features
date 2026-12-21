@@ -204,11 +204,11 @@ run
 check "a repo without release tags stops the resolve" has "tool: could not resolve the latest version"
 
 # A missing repo stops the resolve.
-sandbox; feature <<<"$(standard); release_tag github example/missing latest"
+sandbox; feature <<<"$(standard); tag=\"\$(release_tag github example/missing latest)\""
 
 run
 
-check "a missing repo stops the resolve" has "tool: example/missing publishes no release on github.com"
+check "a missing repo stops the resolve with one message" bash -c "[ \"\$(cat '$SANDBOX/out')\" = 'tool: example/missing publishes no release on github.com' ]"
 
 # A project whose latest link leads to its release list publishes no release.
 sandbox; mkdir -p "$SANDBOX/releases/github.com/example/bare/releases"
