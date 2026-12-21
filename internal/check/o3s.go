@@ -107,7 +107,7 @@ func o3sProblems(f feature.Feature) []string {
 // and format, or returns an empty text when the file meets them all.
 func contentProblem(dir, file string) string {
 	dirReal, err := filepath.EvalSymlinks(dir)
-	// Hand the error back to the caller
+	// Ask for a feature folder that resolves
 	if err != nil {
 		return "needs its feature folder to resolve"
 	}
@@ -136,7 +136,7 @@ func contentProblem(dir, file string) string {
 	case ".toml":
 		// Parse TOML settings
 		var settings map[string]any
-		// Hand the error back to the caller
+		// Ask for settings that parse as TOML
 		if err := toml.Unmarshal(data, &settings); err != nil {
 			return "needs its contentFile to parse as TOML"
 		}

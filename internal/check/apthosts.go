@@ -19,7 +19,7 @@ const AptHostsFile = "lib/apt-hosts.json"
 // ReadAptHosts reads the apt hosts the library declares.
 func ReadAptHosts(root string) ([]any, error) {
 	data, err := os.ReadFile(filepath.Join(root, AptHostsFile))
-	// Hand the error back to the caller
+	// Hand back an apt hosts file that fails to read
 	if err != nil {
 		return nil, err
 	}
@@ -88,7 +88,7 @@ func AptHosts(features []feature.Feature, hosts []any) ([]string, error) {
 			continue
 		}
 		synced, err := withAptHosts(f, hosts)
-		// Hand the error back to the caller
+		// Hand back metadata that fails to take the apt hosts
 		if err != nil {
 			return nil, err
 		}
@@ -109,11 +109,11 @@ func SyncAptHosts(features []feature.Feature, hosts []any) error {
 			continue
 		}
 		synced, err := withAptHosts(f, hosts)
-		// Hand the error back to the caller
+		// Hand back metadata that fails to take the apt hosts
 		if err != nil {
 			return err
 		}
-		// Hand the error back to the caller
+		// Hand back metadata that fails to write
 		if err := os.WriteFile(filepath.Join(f.Dir, feature.MetadataFile), synced, 0o644); err != nil {
 			return err
 		}
