@@ -8,8 +8,6 @@ VERSION="$(option VERSION latest)"
 
 # Accept only options in the feature's format, before anything is installed
 require_version '^(latest|v?[0-9]+(\.[0-9]+){0,2})$'
-# Resolve uv's latest release from its git tags
-PACKAGES+=(git)
 
 # Resolve uv, its archive and its checksum. The package index resolves the tool's own release,
 # so the request always lands on a release the index publishes.
