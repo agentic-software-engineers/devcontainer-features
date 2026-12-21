@@ -1,6 +1,6 @@
 {
   "id": "antigravity-cli",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "Antigravity CLI",
   "description": "Google's official command-line tool for agentic coding with Gemini.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/antigravity-cli",
@@ -17,13 +17,41 @@
     }
   },
   "customizations": {
-    "vscode": {
-      "extensions": [
-        "google.google-antigravity"
-      ]
+    "ase": {
+      "icon": "googlegemini"
     },
     "o3s": {
-      "hosts": [
+      "build": [
+        {
+          "name": "archive.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu packages apt installs"
+        },
+        {
+          "name": "github.com",
+          "ports": [
+            443
+          ],
+          "description": "Release tags and downloads"
+        },
+        {
+          "name": "release-assets.githubusercontent.com",
+          "ports": [
+            443
+          ],
+          "description": "Release downloads GitHub redirects to"
+        },
+        {
+          "name": "security.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu security updates apt installs"
+        }
+      ],
+      "run": [
         {
           "name": "businessaicode.googleapis.com",
           "ports": [
@@ -39,6 +67,13 @@
           "description": "Client services and model access with a Google account"
         },
         {
+          "name": "daily-cloudcode-pa.googleapis.com",
+          "ports": [
+            443
+          ],
+          "description": "The plan and the model list of a personal Google account"
+        },
+        {
           "name": "generativelanguage.googleapis.com",
           "ports": [
             443
@@ -52,6 +87,13 @@
             443
           ],
           "description": "Sign-in"
+        },
+        {
+          "name": "www.googleapis.com",
+          "ports": [
+            443
+          ],
+          "description": "The signed-in account's details after sign-in"
         }
       ],
       "env": [
@@ -60,6 +102,11 @@
           "value": "true",
           "description": "With true, the tool stays at the release the build installed"
         }
+      ]
+    },
+    "vscode": {
+      "extensions": [
+        "google.google-antigravity"
       ]
     }
   },

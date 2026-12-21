@@ -1,10 +1,11 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
-check "pinned to 2.1.337" bash -lc "claude --version | grep -qwF '2.1.337'"
+# The feature installs the pinned release.
+check "pinned to 2.1.348" bash -lc "claude --version | grep -qwF '2.1.348'"
 
-# Report result
+# Report the results
 reportResults

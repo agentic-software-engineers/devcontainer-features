@@ -1,10 +1,10 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
-# Use a login shell, which reads the feature's profile.
+# go and gofmt are on the PATH of a login shell, and go reports its version.
 check "go on PATH" bash -lc "command -v go"
 check "gofmt on PATH" bash -lc "command -v gofmt"
 check "go version" bash -lc "go version"
@@ -26,5 +26,5 @@ check "toolchain left at Go's default" bash -lc '[ "$(go env GOTOOLCHAIN)" = aut
 # Installed tools land on the PATH.
 check "installed tools on PATH" bash -lc 'case ":$PATH:" in *":$(go env GOPATH)/bin:"*) ;; *) exit 1;; esac'
 
-# Report result
+# Report the results
 reportResults

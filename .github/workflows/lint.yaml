@@ -4,6 +4,13 @@ on:
     branches:
       - main
   pull_request:
+  # lint again in the merge queue, which needs every required check
+  merge_group:
+
+# stop a pull request's run once a newer push supersedes it
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -26,9 +33,10 @@ jobs:
           persist-credentials: false
       - name: "Test the shared library"
         run: bash lib/test.sh
-      - name: "Check every feature carries the current library"
-        run: bash lib/sync.sh --check
-      - name: "Check every feature's o3s metadata"
-        run: bash lib/o3s-check.sh
-      - name: "Check every feature's description against the README"
-        run: bash lib/readme-check.sh
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: "Test the repository tooling"
+        run: go vet ./... && go test ./...
+      - name: "Check every feature's copies, apt hosts, o3s metadata and README row, and each Renovate pin"
+        run: go run ./cmd/features check

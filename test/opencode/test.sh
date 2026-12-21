@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
 # opencode is on the PATH of a login shell, which reads the feature's profile.
@@ -22,5 +22,5 @@ check "updates left at the vendor default" bash -lc '[ -z "${OPENCODE_DISABLE_AU
 # The config dir keeps the vendor default when no state dir is set.
 check "config dir left at the vendor default" bash -lc '[ -z "${OPENCODE_CONFIG_DIR:-}" ]'
 
-# Report result
+# Report the results
 reportResults
