@@ -111,7 +111,7 @@ untar() {
   tar -xf "$tmp/$asset" -C "$tmp" --strip-components="$(tar_depth)" --no-same-owner
 }
 
-# Count the folders to step past: the archive's single top folder, or none when its files sit at
+# Count the folders to step past: the archive's single top folder, or zero when its files sit at
 # the top, as a zip is read.
 tar_depth() {
   local entries
@@ -125,7 +125,7 @@ tar_depth() {
   fi
 }
 
-# Unpack the release into its own tree, without the archive's single top folder or its owners.
+# Unpack the release into its own tree, dropping the archive's single top folder and its owners.
 unpack() {
   local dest="$FEATURE_ROOT$1" staging="$tmp/unpacked" entries
   shift

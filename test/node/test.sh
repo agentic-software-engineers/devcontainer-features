@@ -19,12 +19,12 @@ for cmd in node npm npx; do
   check "$cmd links into nvm's current version" bash -c "[ \"\$(readlink /usr/local/bin/$cmd)\" = /opt/nvm/current/bin/$cmd ]"
 done
 check "the container names nvm's home" bash -c '[ "$NVM_DIR" = /opt/nvm ]'
-check "a process without the profile runs node" bash --noprofile --norc -c 'node --version'
-check "the home holds none of Node" bash -c '[ ! -e "$HOME/.nvm" ]'
-# Global packages live with their Node version, so npm runs without a prefix of its own.
-check "npm sets no prefix" bash -lc '[ -z "${NPM_CONFIG_PREFIX:-}" ] && [ "$(npm prefix -g)" = "$(readlink -f /opt/nvm/current)" ]'
-# The tool's config arrives as a file the environment copies in, so the build records none.
-check "no recorded config" test ! -e /usr/local/etc/node/requested-npmrc
+check "a bare process runs node" bash --noprofile --norc -c 'node --version'
+check "Node lives outside the home" bash -c '[ ! -e "$HOME/.nvm" ]'
+# Global packages live with their Node version, so npm uses that version's prefix.
+check "npm uses the Node version's prefix" bash -lc '[ -z "${NPM_CONFIG_PREFIX:-}" ] && [ "$(npm prefix -g)" = "$(readlink -f /opt/nvm/current)" ]'
+# The tool's config arrives as a file the environment copies in, so the build leaves it to the environment.
+check "the build leaves the config to the environment" test ! -e /usr/local/etc/node/requested-npmrc
 # npm reads its global config from the system's config dir, whichever Node version is current.
 check "npm reads its global config from /etc" bash -lc '[ "$(npm config get globalconfig)" = /etc/npmrc ]'
 

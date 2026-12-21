@@ -19,7 +19,7 @@ check "nested container runs" bash -c 'docker run --rm hello-world || { echo "--
 # The pull above went through the proxy on the dev container's loopback.
 check "the pull went through the proxy on the loopback" bash -c 'grep -q "CONNECT registry-1.docker.io" /tmp/tinyproxy.log || { cat /tmp/tinyproxy.log >&2; exit 1; }'
 
-# A daemon config that lands in the state dir takes effect without a restart of the container.
+# A daemon config that lands in the state dir takes effect while the container keeps running.
 echo '{"debug": true}' > /home/ubuntu/.local/state/dind/daemon.json
 check "a new daemon config takes effect" bash -c 'for _ in $(seq 60); do [ "$(docker info --format "{{.Debug}}" 2>/dev/null)" = true ] && exit 0; sleep 1; done; cat /tmp/dockerd.log >&2; exit 1'
 

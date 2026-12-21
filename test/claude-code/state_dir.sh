@@ -17,7 +17,7 @@ check "the folders above the state dir belong to the dev user" bash -c '[ "$(sta
 check "CLAUDE_CONFIG_DIR exported" bash -lc '[ "$CLAUDE_CONFIG_DIR" = /home/ubuntu/.local/state/claude-code ]'
 
 # The hook prepares the state dir alone, private to the dev user.
-check "the hook writes no settings" test ! -e /home/ubuntu/.local/state/claude-code/settings.json
+check "the hook leaves the settings to the tool" test ! -e /home/ubuntu/.local/state/claude-code/settings.json
 check "state dir private to the dev user" \
   bash -c '[ -z "$(find /home/ubuntu/.local/state/claude-code -maxdepth 0 -perm /g+rwx,o+rwx)" ]'
 

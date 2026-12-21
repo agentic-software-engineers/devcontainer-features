@@ -20,7 +20,7 @@ check "the folders above the state dir belong to the dev user" bash -c '[ "$(sta
 check "CODEX_HOME exported" bash -lc '[ "$CODEX_HOME" = /home/ubuntu/.local/state/codex ]'
 
 # The hook prepares the state dir alone, private to the dev user.
-check "the hook writes no config" test ! -e /home/ubuntu/.local/state/codex/config.toml
+check "the hook leaves the config to the tool" test ! -e /home/ubuntu/.local/state/codex/config.toml
 check "state dir private to the dev user" \
   bash -c '[ -z "$(find /home/ubuntu/.local/state/codex -maxdepth 0 -perm /g+rwx,o+rwx)" ]'
 # The binary keeps running with the state dir moved.

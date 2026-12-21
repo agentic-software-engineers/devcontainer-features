@@ -146,13 +146,13 @@ run
 
 check "release_tag orders tags by their version numbers" has "s=v1.10.0"
 
-# A repo without release tags stops the resolve.
+# A repo holding commits alone stops the resolve.
 sandbox; tags github.com $OWNER/untagged
 feature <<<"$(standard); release_tag github $OWNER/untagged latest"
 
 run
 
-check "a repo without release tags stops the resolve" has "tool: could not resolve the latest version"
+check "a repo holding commits alone stops the resolve" has "tool: could not resolve the latest version"
 
 # A missing repo stops the resolve.
 sandbox; feature <<<"$(standard); release_tag github $OWNER/missing latest"
@@ -187,12 +187,12 @@ run
 
 check "release_tag reads only the tags behind a prefix" has "l=rust-v0.169.0 b=0.169.0 n=0.168.0"
 
-# An exact version needs no remote, with or without a prefix.
+# An exact version resolves offline, bare or prefixed.
 sandbox; feature <<<"$(standard); echo \"e=\$(release_tag github $OWNER/missing 2.0.0) p=\$(release_tag github $OWNER/missing 0.169.0 --prefix rust-) b=\$(release_tag github $OWNER/missing v0.169.0 --prefix rust- --bare)\"; exit 0"
 
 run
 
-check "an exact version needs no remote, with or without a prefix" has "e=v2.0.0 p=rust-v0.169.0 b=0.169.0"
+check "an exact version resolves offline, bare or prefixed" has "e=v2.0.0 p=rust-v0.169.0 b=0.169.0"
 
 # The install root and release tags come from the test settings alone.
 sandbox; mkdir -p "$SANDBOX/elsewhere"; feature <<<"$(standard)
@@ -301,13 +301,13 @@ run
 
 check "an unverified download still installs" installed tool
 
-# A download without a verification declaration stops.
+# A download asks for its verification declaration.
 sandbox; feature <<<"$(standard | sed '/checksums=/d')
 feature_main"
 
 run
 
-check "a download without a verification declaration stops" has "tool: declare one of checksums, checksum, unverified or delegated"
+check "a download asks for its verification declaration" has "tool: declare one of checksums, checksum, unverified or delegated"
 
 # Two verification declarations stop.
 sandbox; feature <<<"$(standard | sed 's#checksums="\$REL/\$tag/checksums.txt"#checksums="\$REL/\$tag/checksums.txt"; unverified="both"#')
@@ -445,23 +445,23 @@ run STATEDIR=/home/ubuntu/.local/state/tool
 
 check "a state dir names the guard the feature needs" has "tool: a state dir needs state-dir.sh in the feature"
 
-# A feature without a version option installs.
+# A feature with a fixed release installs.
 sandbox; feature <<<"$(standard)"
 sed -i '/^VERSION=/d; s#release_tag github $OWNER/tool "\$VERSION"#release_tag github $OWNER/tool 1.2.3#' "$SANDBOX/feature/install.sh"
 echo feature_main >> "$SANDBOX/feature/install.sh"
 
 run
 
-check "a feature without a version option installs" installed tool
+check "a feature with a fixed release installs" installed tool
 
-# A feature without a version option logs its release.
+# A feature with a fixed release logs it.
 sandbox; feature <<<"$(standard)"
 sed -i '/^VERSION=/d; s#release_tag github $OWNER/tool "\$VERSION"#release_tag github $OWNER/tool 1.2.3#' "$SANDBOX/feature/install.sh"
 echo feature_main >> "$SANDBOX/feature/install.sh"
 
 run
 
-check "a feature without a version option logs its release" has "tool: installing v1.2.3"
+check "a feature with a fixed release logs it" has "tool: installing v1.2.3"
 
 # Hooks are installed only for features that ship them.
 sandbox; feature <<<"$(standard)
@@ -626,22 +626,22 @@ run
 
 check "a checksum list of sha512 digests verifies the download" installed tool
 
-# link_bin names an empty tree and links nothing from it.
+# link_bin names an empty tree and leaves the PATH as it is.
 sandbox; feature <<<"$(standard | sed 's#^install_program.*#install_program() { untar; install -d "$FEATURE_ROOT/opt/empty"; link_bin /opt/empty; }#')
 feature_main"
 
 run
 
-check "link_bin names an empty tree and links nothing from it" bash -c "grep -qF 'tool: no commands in /opt/empty' '$SANDBOX/out' && [ -z \"\$(ls -A '$SANDBOX/root/usr/local/bin' 2>/dev/null)\" ]"
+check "link_bin names an empty tree and leaves the PATH as it is" bash -c "grep -qF 'tool: no commands in /opt/empty' '$SANDBOX/out' && [ -z \"\$(ls -A '$SANDBOX/root/usr/local/bin' 2>/dev/null)\" ]"
 
-# write_file without content writes an empty file.
+# write_file with empty content writes an empty file.
 sandbox; feature <<<"$(standard)
 settings() { write_file /usr/local/etc/tool/blank; }
 feature_main"
 
 run
 
-check "write_file without content writes an empty file" bash -c "[ -f '$SANDBOX/root/usr/local/etc/tool/blank' ] && ! [ -s '$SANDBOX/root/usr/local/etc/tool/blank' ]"
+check "write_file with empty content writes an empty file" bash -c "[ -f '$SANDBOX/root/usr/local/etc/tool/blank' ] && ! [ -s '$SANDBOX/root/usr/local/etc/tool/blank' ]"
 
 # --- vendor installers ------------------------------------------------------------------
 
@@ -653,14 +653,14 @@ install_program() { as_user "echo installed by the vendor installer"; }
 EOF
 }
 
-# A delegated download needs no release file.
+# A delegated download hands the fetch to the vendor installer.
 sandbox; feature <<<"$(delegating)
 confirm() { :; }
 feature_main"
 
 run _REMOTE_USER=ubuntu
 
-check "a delegated download needs no release file" has "installed by the vendor installer"
+check "a delegated download hands the fetch to the vendor installer" has "installed by the vendor installer"
 
 # A delegated download states its reason.
 sandbox; feature <<<"$(delegating)
@@ -737,14 +737,14 @@ run
 
 check "unpack replaces a tree from an earlier zip" bash -c "[ -x '$SANDBOX/root/opt/tool/a/tool' ] && grep -q 'tool 1.2.3' '$SANDBOX/out'"
 
-# A checksum list without the asset names what it lacks.
+# A checksum list asks for the asset's line.
 sandbox; feature <<<"$(standard)
 feature_main"
 sed -i 's/tool-v1.2.3-linux-amd64.tar.gz/tool-renamed.tar.gz/' "$SANDBOX/release/v1.2.3/checksums.txt"
 
 run
 
-check "a checksum list without the asset names what it lacks" has "tool: no checksum for tool-v1.2.3-linux-amd64.tar.gz in the list"
+check "a checksum list asks for the asset's line" has "tool: no checksum for tool-v1.2.3-linux-amd64.tar.gz in the list"
 
 # --- version format and delegated unpacks ------------------------------------------------
 
@@ -788,13 +788,13 @@ run VERSION=2.1.0 PLUGIN="1; touch $SANDBOX/pwned"
 
 check "a rejected further version names its option" has "tool: unsupported plugin '1; touch"
 
-# Unpacking after a delegated download names what's missing.
+# Unpacking after a delegated download asks for a download.
 sandbox; feature <<<"$(delegating | sed 's#^install_program.*#install_program() { unpack /opt/tool; }#')
 feature_main"
 
 run
 
-check "unpacking after a delegated download names what's missing" has "tool: nothing was downloaded to unpack"
+check "unpacking after a delegated download asks for a download" has "tool: nothing was downloaded to unpack"
 
 # --- the shared hook --------------------------------------------------------------------
 
@@ -846,12 +846,12 @@ run_hook --build
 
 check "init_state sees the state dir, the profile and the arguments" has "state=$SANDBOX/state color=blue args=--build"
 
-# A hook without a recorded state dir still runs its own part.
+# A hook with an empty state dir record runs its own part.
 sandbox; hook <<<'init_state() { echo "state=[$STATE_DIR]"; }'
 
 run_hook
 
-check "a hook without a recorded state dir still runs its own part" bash -c "grep -qx 'state=\[\]' '$SANDBOX/out' && ! grep -q 'container filesystem' '$SANDBOX/out'"
+check "a hook with an empty state dir record runs its own part" bash -c "grep -qx 'state=\[\]' '$SANDBOX/out' && ! grep -q 'container filesystem' '$SANDBOX/out'"
 
 # --- the state-dir guard ----------------------------------------------------------------
 
@@ -917,14 +917,14 @@ check "a state dir with shell syntax is refused" \
 
 # --- cleanup follow-ups -------------------------------------------------------------------
 
-# unpack replaces an earlier tree, so no old file stays behind.
+# unpack replaces an earlier tree as a whole.
 sandbox; mkdir -p "$SANDBOX/root/opt/tool"; echo old > "$SANDBOX/root/opt/tool/stale"
 feature <<<"$(standard | sed 's#^install_program.*#install_program() { unpack /opt/tool; link_bin /opt/tool; }#')
 feature_main"
 
 run
 
-check "unpack replaces an earlier tree, so no old file stays behind" \
+check "unpack replaces an earlier tree as a whole" \
   bash -c "[ -x '$SANDBOX/root/opt/tool/tool' ] && ! [ -e '$SANDBOX/root/opt/tool/stale' ]"
 
 # A malformed checksum file is named as such.

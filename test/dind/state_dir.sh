@@ -15,7 +15,7 @@ check "the folders above the state dir belong to the dev user" bash -c '[ "$(sta
 
 # The login profile points DOCKER_CONFIG at the state dir.
 check "DOCKER_CONFIG exported" bash -lc '[ "$DOCKER_CONFIG" = /home/ubuntu/.local/state/dind ]'
-# The CLI writes its config to the state dir, as a context shows, which needs no daemon.
+# The CLI writes its config to the state dir, as a context shows, which works offline from the daemon.
 check "the CLI writes its config to the state dir" \
   bash -lc 'docker context create probe --docker host=unix:///run/docker.sock >/dev/null && test -d /home/ubuntu/.local/state/dind/contexts'
 

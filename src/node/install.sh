@@ -35,7 +35,7 @@ resolve_version() {
 install_program() {
   local file
   install -d -o "$_REMOTE_USER" -g "$(id -gn "$_REMOTE_USER")" "$FEATURE_ROOT/opt/nvm"
-  # Fetch nvm's release by its tag, the way its own installer does, since it publishes no checksums
+  # Fetch nvm's release by its tag, the way its own installer does, and trust HTTPS, since it publishes tags alone
   for file in nvm.sh nvm-exec bash_completion; do
     curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/$nvm_tag/$file" -o "$FEATURE_ROOT/opt/nvm/$file"
   done

@@ -24,7 +24,7 @@ init_main() {
   if [ -n "$STATE_DIR" ]; then
     mkdir -p "$STATE_DIR"
     # Warn when the state dir sits on the container filesystem, since a volume keeps it across
-    # rebuilds, and stay quiet at build, which has no volume yet
+    # rebuilds, and stay quiet at build, ahead of any volume
     if [ "${1:-}" != --build ] && [ "$(stat -c %d "$STATE_DIR")" = "$(stat -c %d /)" ]; then
       echo "$FEATURE: $STATE_DIR is on the container filesystem; mount a volume there to keep it across rebuilds" >&2
     fi
