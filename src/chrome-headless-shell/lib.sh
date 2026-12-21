@@ -50,11 +50,13 @@ arch_name() {
 }
 
 # Resolve the requested version to the exact release it names: the latest release, the newest of
-# a release line (major or major.minor), or an exact version as given.
+# a release line (major or major.minor), or an exact version as given. The host's latest release
+# bounds both lookups, so each resolve lands on a published release. A project that publishes its
+# builds elsewhere passes --tags, and its newest plain tag stands for its latest release.
 release_tag() {
-  local host="$1" repo="$2" version="${3#v}" bare="" prefix="" remote tags tag
+  local host="$1" repo="$2" version="${3#v}" bare="" prefix="" from_tags="" pattern remote latest="" tags="" tag=""
   shift 3
-  # Read the switches for the number alone and for the text the project's tags start with
+  # Read the switches for the number alone, the text the project's tags start with, and tags alone
   while [ "$#" -gt 0 ]; do
     # Take each switch by its name
     case "$1" in
@@ -62,11 +64,14 @@ release_tag() {
       --bare) bare=1 ;;
       # Read only the tags behind the given text
       --prefix) prefix="$2"; shift ;;
+      # Resolve from the project's tags
+      --tags) from_tags=1 ;;
       # Stop on any other switch
       *) die "unknown release_tag switch '$1'" ;;
     esac
     shift
   done
+  pattern="^${prefix}v?[0-9]+\.[0-9]+\.[0-9]+$"
   # Name an exact version's tag directly
   if [ "$version" != latest ] && ! [[ "$version" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
     tag="${prefix}v$version"
@@ -74,18 +79,34 @@ release_tag() {
     # Look up the latest release or a line on the remote
     # Name GitHub by its address, as every other host is named
     if [ "$host" = github ]; then host=github.com; fi
-    # Reach the host's repo, or the tests' own copy when they name one
-    if [ -n "${_FEATURE_TEST_GIT:-}" ]; then remote="$_FEATURE_TEST_GIT/$host/$repo"; else remote="https://$host/$repo"; fi
-    command -v git >/dev/null || die "resolving the latest version needs git among the packages"
-    # Keep the plain release tags behind the prefix, leaving pre-releases and peeled entries aside
-    tags="$(GIT_TERMINAL_PROMPT=0 git ls-remote --tags "$remote" 2>/dev/null \
-      | grep -oE "refs/tags/${prefix}v?[0-9]+\.[0-9]+\.[0-9]+$" | sed 's#^refs/tags/##' || true)"
-    # Narrow the tags to the requested line, when one is named
-    if [ "$version" != latest ]; then tags="$(grep -E "^${prefix}v?${version//./\\.}\." <<<"$tags" || true)"; fi
-    tag="$(sort -V <<<"$tags" | tail -n1)"
-    # Name what is missing, the latest release or a release in the line
-    if [ -z "$tag" ] && [ "$version" = latest ]; then die "could not resolve the latest version"; fi
-    [ -n "$tag" ] || die "no release in the $version line"
+    # Ask the host for its latest release, the bound of every lookup
+    if [ -z "$from_tags" ]; then
+      latest="$(latest_release "$host" "$repo")"
+      # Name a latest release that is missing or belongs to tags of another form
+      [ -n "$latest" ] || die "could not resolve the latest version"
+      [[ "$latest" =~ $pattern ]] || die "the latest release '$latest' sits outside the ${prefix}x.y.z tags"
+    fi
+    # Read the tags for a line, and for a project that resolves from its tags
+    if [ "$version" != latest ] || [ -n "$from_tags" ]; then
+      # Reach the host's repo, or the tests' own copy when they name one
+      if [ -n "${_FEATURE_TEST_GIT:-}" ]; then remote="$_FEATURE_TEST_GIT/$host/$repo"; else remote="https://$host/$repo"; fi
+      command -v git >/dev/null || die "resolving a release line needs git among the packages"
+      # Keep the plain release tags behind the prefix, leaving pre-releases and peeled entries aside
+      tags="$(GIT_TERMINAL_PROMPT=0 git ls-remote --tags "$remote" 2>/dev/null \
+        | sed 's#^.*refs/tags/##' | grep -E "$pattern" || true)"
+      # Narrow the tags to the requested line, when one is named
+      if [ "$version" != latest ]; then tags="$(grep -E "^${prefix}v?${version//./\\.}\." <<<"$tags" || true)"; fi
+      # Take the newest tag up to the latest release, or the newest tag when the tags stand alone
+      for tag in $(sort -rV <<<"$tags") ""; do
+        # Stop at the first tag the latest release covers
+        if [ -z "$latest" ] || [ "$(printf '%s\n%s\n' "$tag" "$latest" | sort -V | tail -n1)" = "$latest" ]; then break; fi
+      done
+      # Name what is missing, the latest release or a release in the line
+      if [ -z "$tag" ] && [ "$version" = latest ]; then die "could not resolve the latest version"; fi
+      [ -n "$tag" ] || die "no release in the $version line"
+    else
+      tag="$latest"
+    fi
   fi
   # Print the number alone when asked
   if [ -n "$bare" ]; then
@@ -95,6 +116,26 @@ release_tag() {
     # Print the tag as the release names it
     printf '%s' "$tag"
   fi
+}
+
+# Print the tag of the host's latest release, read from the page its latest-release link leads to.
+# GitHub, GitLab and Gitea each point that link at the newest published stable release.
+latest_release() {
+  local host="$1" repo="$2" link target
+  # Name each host's link to its latest release
+  case "$host" in
+    # Place GitLab's link under the project's dash path
+    gitlab.com) link="https://$host/$repo/-/releases/permalink/latest" ;;
+    # Share one path across GitHub and Gitea
+    *) link="https://$host/$repo/releases/latest" ;;
+  esac
+  # Read the redirect from the tests' own copy when they name one, and from the host otherwise
+  if [ -n "${_FEATURE_TEST_RELEASES:-}" ]; then
+    target="$(cat "$_FEATURE_TEST_RELEASES/${link#https://}" 2>/dev/null || true)"
+  else
+    target="$(curl -fsS -o /dev/null -w '%{redirect_url}' "$link" 2>/dev/null || true)"
+  fi
+  printf '%s' "${target##*/}"
 }
 
 # Install the packages the feature needs at build and at run time.
@@ -337,7 +378,7 @@ feature_main() {
 }
 
 # Keep the shared steps the same for every feature
-readonly -f option log die arch_name release_tag apt_install untar tar_depth unpack link_bin write_file record as_user \
+readonly -f option log die arch_name release_tag latest_release apt_install untar tar_depth unpack link_bin write_file record as_user \
   require_version \
   install_bin claim_state_dir check_digest \
   download_release check_floor write_profile install_hooks optional feature_main
