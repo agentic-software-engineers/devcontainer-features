@@ -5,6 +5,9 @@
 set -uo pipefail
 
 LIB="$(cd "$(dirname "$0")" && pwd)/lib.sh"
+# Take the example values every test draws from
+# shellcheck source=../internal/fixture/fixture.env
+. "$(dirname "$LIB")/../internal/fixture/fixture.env"
 passed=0
 failed=0
 
@@ -19,7 +22,7 @@ tags() {
   git init -q "$dir"
   # Tag each release on a commit of its own
   for tag in "$@"; do
-    git -C "$dir" -c user.name=test -c user.email=test@example.com commit -q --allow-empty -m "$tag"
+    git -C "$dir" -c user.name=test -c user.email="$EMAIL" commit -q --allow-empty -m "$tag"
     git -C "$dir" tag "$tag"
   done
 }
@@ -51,7 +54,7 @@ i = zipfile.ZipInfo("tool-linux64/tool"); i.external_attr = 0o755 << 16
 z.writestr(i, open(sys.argv[2]).read()); z.close()' \
     "$SANDBOX/release/v1.2.3/tool-linux64.zip" "$SANDBOX/pkg/tool-v1.2.3/tool"
   # Tag an older release, the newest one, and a pre-release beyond it
-  tags github.com example/tool v0.9.0 v1.2.3 v1.10.0-rc.1
+  tags github.com "$OWNER"/tool v0.9.0 v1.2.3 v1.10.0-rc.1
   cp "$LIB" "$SANDBOX/feature/lib.sh"
 }
 
@@ -70,7 +73,7 @@ feature() {
 # Run the feature like the CLI does, with the sandbox's tools and paths.
 run() {
   env PATH="$SANDBOX/bin:$PATH" _FEATURE_TEST_ROOT="$SANDBOX/root" _FEATURE_TEST_GIT="$SANDBOX/git" \
-    REL="file://$SANDBOX/release" "$@" bash "$SANDBOX/feature/install.sh" > "$SANDBOX/out" 2>&1
+    REL="file://$SANDBOX/release" OWNER="$OWNER" "$@" bash "$SANDBOX/feature/install.sh" > "$SANDBOX/out" 2>&1
 }
 
 # Record one case: its name, and whether the check holds.
@@ -89,7 +92,7 @@ installed() { [ -x "$SANDBOX/root/usr/local/bin/$1" ]; }
 standard() {
   cat <<'EOF'
 resolve_version() {
-  tag="$(release_tag github example/tool "$VERSION")"
+  tag="$(release_tag github $OWNER/tool "$VERSION")"
   url="$REL/$tag/tool-$tag-linux-$(arch_name x86_64=amd64 aarch64=arm64).tar.gz"
   checksums="$REL/$tag/checksums.txt"
 }
@@ -121,38 +124,38 @@ run FAKE_ARCH=riscv64
 check "arch_name stops on an unknown machine" has "tool: unsupported architecture 'riscv64'"
 
 # release_tag resolves latest, prefixes exact versions and keeps bare ones bare.
-sandbox; feature <<<"$(standard); echo \"l=\$(release_tag github example/tool latest) e=\$(release_tag github example/tool 2.0.0) v=\$(release_tag github example/tool v2.0.0) b=\$(release_tag github example/tool 2.0.0 --bare) w=\$(release_tag github example/tool v2.0.0 --bare)\"; exit 0"
+sandbox; feature <<<"$(standard); echo \"l=\$(release_tag github $OWNER/tool latest) e=\$(release_tag github $OWNER/tool 2.0.0) v=\$(release_tag github $OWNER/tool v2.0.0) b=\$(release_tag github $OWNER/tool 2.0.0 --bare) w=\$(release_tag github $OWNER/tool v2.0.0 --bare)\"; exit 0"
 
 run
 
 check "release_tag resolves latest, prefixes exact versions and keeps bare ones bare" has "l=v1.2.3 e=v2.0.0 v=v2.0.0 b=2.0.0 w=2.0.0"
 
 # release_tag reads a Gitea host's tags.
-sandbox; tags gitea.example example/tool v9.9.9
-feature <<<"$(standard); echo \"g=\$(release_tag gitea.example example/tool latest)\"; exit 0"
+sandbox; tags $GITEA_HOST $OWNER/tool v9.9.9
+feature <<<"$(standard); echo \"g=\$(release_tag $GITEA_HOST $OWNER/tool latest)\"; exit 0"
 
 run
 
 check "release_tag reads a Gitea host's tags" has "g=v9.9.9"
 
-# release_tag orders tags by version, not by text.
-sandbox; tags github.com example/sorted v1.9.0 v1.10.0
-feature <<<"$(standard); echo \"s=\$(release_tag github example/sorted latest)\"; exit 0"
+# release_tag orders tags by their version numbers.
+sandbox; tags github.com $OWNER/sorted v1.9.0 v1.10.0
+feature <<<"$(standard); echo \"s=\$(release_tag github $OWNER/sorted latest)\"; exit 0"
 
 run
 
-check "release_tag orders tags by version, not by text" has "s=v1.10.0"
+check "release_tag orders tags by their version numbers" has "s=v1.10.0"
 
 # A repo without release tags stops the resolve.
-sandbox; tags github.com example/untagged
-feature <<<"$(standard); release_tag github example/untagged latest"
+sandbox; tags github.com $OWNER/untagged
+feature <<<"$(standard); release_tag github $OWNER/untagged latest"
 
 run
 
 check "a repo without release tags stops the resolve" has "tool: could not resolve the latest version"
 
 # A missing repo stops the resolve.
-sandbox; feature <<<"$(standard); release_tag github example/missing latest"
+sandbox; feature <<<"$(standard); release_tag github $OWNER/missing latest"
 
 run
 
@@ -161,31 +164,31 @@ check "a missing repo stops the resolve" has "tool: could not resolve the latest
 # --- release lines and tag prefixes -------------------------------------------------------
 
 # release_tag resolves a major and a minor line to their newest release.
-sandbox; tags github.com example/lines v1.2.0 v1.2.9 v1.9.0 v1.10.0 v1.3.0-rc.1 v2.0.0
-feature <<<"$(standard); echo \"m=\$(release_tag github example/lines 1) n=\$(release_tag github example/lines 1.2) o=\$(release_tag github example/lines 2) b=\$(release_tag github example/lines 1.2 --bare)\"; exit 0"
+sandbox; tags github.com $OWNER/lines v1.2.0 v1.2.9 v1.9.0 v1.10.0 v1.3.0-rc.1 v2.0.0
+feature <<<"$(standard); echo \"m=\$(release_tag github $OWNER/lines 1) n=\$(release_tag github $OWNER/lines 1.2) o=\$(release_tag github $OWNER/lines 2) b=\$(release_tag github $OWNER/lines 1.2 --bare)\"; exit 0"
 
 run
 
 check "release_tag resolves a major and a minor line to their newest release" has "m=v1.10.0 n=v1.2.9 o=v2.0.0 b=1.2.9"
 
 # A line holding pre-releases alone stops the resolve.
-sandbox; tags github.com example/lines v1.2.0 v1.3.0-rc.1
-feature <<<"$(standard); release_tag github example/lines 1.3"
+sandbox; tags github.com $OWNER/lines v1.2.0 v1.3.0-rc.1
+feature <<<"$(standard); release_tag github $OWNER/lines 1.3"
 
 run
 
 check "a line holding pre-releases alone stops the resolve" has "tool: no release in the 1.3 line"
 
 # release_tag reads only the tags behind a prefix.
-sandbox; tags github.com example/prefixed rust-v0.168.0 rust-v0.169.0 v9.0.0 other-v1.0.0
-feature <<<"$(standard); echo \"l=\$(release_tag github example/prefixed latest --prefix rust-) b=\$(release_tag github example/prefixed latest --bare --prefix rust-) n=\$(release_tag github example/prefixed 0.168 --prefix rust- --bare)\"; exit 0"
+sandbox; tags github.com $OWNER/prefixed rust-v0.168.0 rust-v0.169.0 v9.0.0 other-v1.0.0
+feature <<<"$(standard); echo \"l=\$(release_tag github $OWNER/prefixed latest --prefix rust-) b=\$(release_tag github $OWNER/prefixed latest --bare --prefix rust-) n=\$(release_tag github $OWNER/prefixed 0.168 --prefix rust- --bare)\"; exit 0"
 
 run
 
 check "release_tag reads only the tags behind a prefix" has "l=rust-v0.169.0 b=0.169.0 n=0.168.0"
 
 # An exact version needs no remote, with or without a prefix.
-sandbox; feature <<<"$(standard); echo \"e=\$(release_tag github example/missing 2.0.0) p=\$(release_tag github example/missing 0.169.0 --prefix rust-) b=\$(release_tag github example/missing v0.169.0 --prefix rust- --bare)\"; exit 0"
+sandbox; feature <<<"$(standard); echo \"e=\$(release_tag github $OWNER/missing 2.0.0) p=\$(release_tag github $OWNER/missing 0.169.0 --prefix rust-) b=\$(release_tag github $OWNER/missing v0.169.0 --prefix rust- --bare)\"; exit 0"
 
 run
 
@@ -444,7 +447,7 @@ check "a state dir names the guard the feature needs" has "tool: a state dir nee
 
 # A feature without a version option installs.
 sandbox; feature <<<"$(standard)"
-sed -i '/^VERSION=/d; s/release_tag github example\/tool "\$VERSION"/release_tag github example\/tool 1.2.3/' "$SANDBOX/feature/install.sh"
+sed -i '/^VERSION=/d; s#release_tag github $OWNER/tool "\$VERSION"#release_tag github $OWNER/tool 1.2.3#' "$SANDBOX/feature/install.sh"
 echo feature_main >> "$SANDBOX/feature/install.sh"
 
 run
@@ -453,7 +456,7 @@ check "a feature without a version option installs" installed tool
 
 # A feature without a version option logs its release.
 sandbox; feature <<<"$(standard)"
-sed -i '/^VERSION=/d; s/release_tag github example\/tool "\$VERSION"/release_tag github example\/tool 1.2.3/' "$SANDBOX/feature/install.sh"
+sed -i '/^VERSION=/d; s#release_tag github $OWNER/tool "\$VERSION"#release_tag github $OWNER/tool 1.2.3#' "$SANDBOX/feature/install.sh"
 echo feature_main >> "$SANDBOX/feature/install.sh"
 
 run
@@ -578,6 +581,7 @@ zipped() {
   local zip="$1"; shift
   python3 -I -c 'import sys, zipfile
 z = zipfile.ZipFile(sys.argv[1], "w")
+# Write each pair as an executable entry
 for pair in sys.argv[2:]:
     name, content = pair.split("=", 1)
     i = zipfile.ZipInfo(name); i.external_attr = 0o755 << 16
@@ -605,13 +609,13 @@ run
 
 check "unpack keeps a zip's several top folders apart" bash -c "[ -x '$SANDBOX/root/opt/tool/a/tool' ] && [ -f '$SANDBOX/root/opt/tool/b/extra' ]"
 
-# unpack names archive options a zip can't take.
+# unpack keeps archive options to tarballs and names them on a zip.
 sandbox; feature <<<"$(standard | sed 's#url=.*#url="$REL/$tag/tool-linux64.zip"#; s#checksums=.*#unverified="zip fixture"#; s#^install_program.*#install_program() { unpack /opt/tool --exclude=README.md; }#')
 feature_main"
 
 run
 
-check "unpack names archive options a zip can't take" has "tool: archive options apply to tarballs"
+check "unpack keeps archive options to tarballs and names them on a zip" has "tool: archive options apply to tarballs"
 
 # A checksum list of sha512 digests verifies the download.
 sandbox; ( cd "$SANDBOX/release/v1.2.3" && sha512sum tool-v1.2.3-linux-amd64.tar.gz > checksums512.txt )
@@ -706,7 +710,7 @@ check "record keeps a setting for the feature's hooks" bash -c "[ \"\$(cat '$SAN
 # --- review follow-ups -------------------------------------------------------------------
 
 # A bare tag drops the v for latest as well.
-sandbox; feature <<<"$(standard); echo \"lb=\$(release_tag github example/tool latest --bare)\"; exit 0"
+sandbox; feature <<<"$(standard); echo \"lb=\$(release_tag github $OWNER/tool latest --bare)\"; exit 0"
 
 run
 
@@ -1006,12 +1010,12 @@ run
 
 check "a floor named for arm64 leaves amd64 free" installed tool
 
-# A four-part floor compares by version, not by text.
+# A four-part floor compares by its version numbers.
 sandbox; feature <<<"$(standard); tag=10.0.0.0; MIN_VERSION=9.0.0.0; check_floor && echo passed; exit 0"
 
 run
 
-check "a four-part floor compares by version, not by text" has "passed"
+check "a four-part floor compares by its version numbers" has "passed"
 
 echo "$passed passed, $failed failed"
 [ "$failed" -eq 0 ]

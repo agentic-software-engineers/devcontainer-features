@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/agentic-software-engineers/devcontainer-features/internal/fixture"
 )
 
 // The check passes on the repository and counts what it read.
@@ -13,6 +15,7 @@ func TestCheckPassesOnTheRepository(t *testing.T) {
 
 	status := run([]string{"check", filepath.Join("..", "..")}, &stdout, &stderr)
 
+	// Report a result that differs from the expected one
 	if status != 0 || stderr.Len() != 0 || !strings.HasSuffix(stdout.String(), " copies checked\n") {
 		t.Errorf("status %d, stdout %q, stderr %q", status, stdout.String(), stderr.String())
 	}
@@ -24,6 +27,7 @@ func TestRunNamesTheUsage(t *testing.T) {
 
 	status := run([]string{"build"}, &stdout, &stderr)
 
+	// Report a result that differs from the expected one
 	if status != 2 || !strings.HasPrefix(stderr.String(), "usage: features check|sync") {
 		t.Errorf("status %d, stderr %q", status, stderr.String())
 	}
@@ -34,9 +38,10 @@ func TestExtensionsReadsItsArguments(t *testing.T) {
 	logs := t.TempDir()
 	var stdout, stderr bytes.Buffer
 
-	status := run([]string{"extensions", "-on-command", "example.a,example.b", logs, "example.tool"}, &stdout, &stderr)
+	status := run([]string{"extensions", "-on-command", fixture.OtherExtension + "," + fixture.BuiltinExtension, logs, fixture.Extension}, &stdout, &stderr)
 
-	if status != 1 || stdout.String() != "3 extensions checked\n" || stderr.String() != "example.tool: did not activate\n" {
+	// Report a result that differs from the expected one
+	if status != 1 || stdout.String() != "3 extensions checked\n" || stderr.String() != fixture.Extension+": did not activate\n" {
 		t.Errorf("status %d, stdout %q, stderr %q", status, stdout.String(), stderr.String())
 	}
 }

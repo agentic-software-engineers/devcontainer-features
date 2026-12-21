@@ -4,6 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/agentic-software-engineers/devcontainer-features/internal/fixture"
 )
 
 // o3sFeature writes a feature's metadata with the given o3s section.
@@ -17,8 +19,8 @@ func o3sFeature(t *testing.T, root, name, section string) {
 func TestO3sAcceptsTheDocumentedShape(t *testing.T) {
 	root := t.TempDir()
 	o3sFeature(t, root, "good", `{
-	  "build": [ { "name": "example.net", "ports": [443], "description": "Release downloads" } ],
-	  "run": [ { "name": "example.com", "ports": [443], "description": "Downloads" } ],
+	  "build": [ { "name": "`+fixture.OtherHost+`", "ports": [443], "description": "Release downloads" } ],
+	  "run": [ { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads" } ],
 	  "env": [ { "name": "TOOL_HOME", "value": "${stateDir}/home", "description": "Data in the state dir" } ],
 	  "files": [
 	    { "name": "config.toml", "target": "/etc/tool/config.toml", "contentFile": "o3s/config.toml", "description": "Tool config" },
@@ -47,7 +49,7 @@ func TestO3sAsksForASection(t *testing.T) {
 // A key beside the lists is named.
 func TestO3sNamesAKeyBesideTheLists(t *testing.T) {
 	root := t.TempDir()
-	o3sFeature(t, root, "unphased", `{ "hosts": [ { "name": "example.com", "ports": [443], "description": "Downloads" } ] }`)
+	o3sFeature(t, root, "unphased", `{ "hosts": [ { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads" } ] }`)
 
 	problems := O3s(load(t, root))
 
@@ -58,8 +60,8 @@ func TestO3sNamesAKeyBesideTheLists(t *testing.T) {
 func TestO3sNamesEachMissingField(t *testing.T) {
 	root := t.TempDir()
 	o3sFeature(t, root, "bad", `{
-	  "build": [ { "name": "example.net", "description": "Release downloads", "ports": [] } ],
-	  "run": [ { "name": "example.com", "ports": [443] } ],
+	  "build": [ { "name": "`+fixture.OtherHost+`", "description": "Release downloads", "ports": [] } ],
+	  "run": [ { "name": "`+fixture.Host+`", "ports": [443] } ],
 	  "env": { "TOOL_HOME": "x" },
 	  "files": [ { "name": "", "target": "/etc/toolrc", "contentFile": false, "description": "Tool defaults" } ] }`)
 
@@ -94,9 +96,11 @@ func TestO3sKeepsContentFilesInTheFeatureFolder(t *testing.T) {
 	  { "name": "settings.json", "target": "/etc/tool/settings.json", "contentFile": "o3s/settings.json", "description": "Tool settings" } ] }`)
 	writeFile(t, root, "src/config.toml", "telemetry = false\n")
 	writeFile(t, root, "src/outside/settings.json", `{ "telemetry": false }`)
+	// Stop the test when its setup fails
 	if err := os.MkdirAll(filepath.Join(root, "src/bad/o3s"), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	// Stop the test when its setup fails
 	if err := os.Symlink(filepath.Join(root, "src/outside/settings.json"), filepath.Join(root, "src/bad/o3s/settings.json")); err != nil {
 		t.Fatal(err)
 	}

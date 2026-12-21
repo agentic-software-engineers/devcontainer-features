@@ -3,6 +3,8 @@ package check
 import (
 	"path/filepath"
 	"testing"
+
+	"github.com/agentic-software-engineers/devcontainer-features/internal/fixture"
 )
 
 // renovateConfig writes a Renovate configuration with one manager that reads a version from the pin
@@ -16,7 +18,7 @@ func renovateConfig(t *testing.T, root string) {
 	    "managerFilePatterns": [ "/^test/tool/scenarios\\.json$/", "/^test/tool/pinned_version\\.sh$/" ],
 	    "matchStrings": [ "\"version\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"", "TOOL=\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"" ],
 	    "datasourceTemplate": "github-releases",
-	    "depNameTemplate": "example/tool" } ] }`)
+	    "depNameTemplate": "`+fixture.Owner+`/tool" } ] }`)
 }
 
 // Pin files that each hold a line the manager reads pass.
@@ -28,6 +30,7 @@ func TestRenovateAcceptsReachedPins(t *testing.T) {
 
 	problems, err := Renovate(root)
 
+	// Stop the test when its setup fails
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,10 +46,11 @@ func TestRenovateNamesAPinTheManagerMisses(t *testing.T) {
 
 	problems, err := Renovate(root)
 
+	// Stop the test when its setup fails
 	if err != nil {
 		t.Fatal(err)
 	}
-	expect(t, problems, "test/tool/pinned_version.sh: needs a line the matchStrings of example/tool read, so Renovate updates its pin")
+	expect(t, problems, "test/tool/pinned_version.sh: needs a line the matchStrings of "+fixture.Owner+"/tool read, so Renovate updates its pin")
 }
 
 // Each file pattern needs a file to match.
@@ -57,30 +61,33 @@ func TestRenovateNamesAPatternWithoutAFile(t *testing.T) {
 
 	problems, err := Renovate(root)
 
+	// Stop the test when its setup fails
 	if err != nil {
 		t.Fatal(err)
 	}
-	expect(t, problems, ".github/renovate.json: customManagers[0] (example/tool): managerFilePatterns[1] needs a file to match")
+	expect(t, problems, ".github/renovate.json: customManagers[0] ("+fixture.Owner+"/tool): managerFilePatterns[1] needs a file to match")
 }
 
 // A file pattern outside the /regex/ form is named.
 func TestRenovateReadsPatternsAsRegularExpressions(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, root, ".github/renovate.json", `{ "customManagers": [ {
-	  "managerFilePatterns": [ "test/**/scenarios.json" ], "matchStrings": [ "x" ], "depNameTemplate": "example/tool" } ] }`)
+	  "managerFilePatterns": [ "test/**/scenarios.json" ], "matchStrings": [ "x" ], "depNameTemplate": "`+fixture.Owner+`/tool" } ] }`)
 
 	problems, err := Renovate(root)
 
+	// Stop the test when its setup fails
 	if err != nil {
 		t.Fatal(err)
 	}
-	expect(t, problems, ".github/renovate.json: customManagers[0] (example/tool): managerFilePatterns[0] needs the /regex/ form")
+	expect(t, problems, ".github/renovate.json: customManagers[0] ("+fixture.Owner+"/tool): managerFilePatterns[0] needs the /regex/ form")
 }
 
 // Every manager of the repository reaches each file it names.
 func TestRenovateAcceptsTheRepository(t *testing.T) {
 	problems, err := Renovate(filepath.Join("..", ".."))
 
+	// Stop the test when its setup fails
 	if err != nil {
 		t.Fatal(err)
 	}
