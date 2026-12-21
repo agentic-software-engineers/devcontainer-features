@@ -26,27 +26,92 @@
       ]
     },
     "o3s": {
-      "hosts": [
+      "build": [
+        {
+          "name": "archive.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu packages apt installs"
+        },
+        {
+          "name": "github.com",
+          "ports": [
+            443
+          ],
+          "description": "Release tags of Lean and elan, and elan's download"
+        },
+        {
+          "name": "release-assets.githubusercontent.com",
+          "ports": [
+            443
+          ],
+          "description": "elan's download"
+        },
         {
           "name": "release.lean-lang.org",
           "ports": [
             443
           ],
-          "description": "Release index elan resolves toolchains from"
+          "description": "The index of Lean releases elan installs from"
         },
         {
           "name": "releases.lean-lang.org",
           "ports": [
             443
           ],
-          "description": "Toolchains from elan"
+          "description": "Lean toolchains elan installs"
+        },
+        {
+          "name": "security.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu security updates apt installs"
+        }
+      ],
+      "run": [
+        {
+          "name": "cache.mathlib.org",
+          "ports": [
+            443
+          ],
+          "description": "Mathlib's prebuilt builds its cache command downloads"
+        },
+        {
+          "name": "github.com",
+          "ports": [
+            443
+          ],
+          "description": "Packages lake clones and prebuilt builds lake downloads"
+        },
+        {
+          "name": "release-assets.githubusercontent.com",
+          "ports": [
+            443
+          ],
+          "description": "Prebuilt package builds lake downloads"
+        },
+        {
+          "name": "release.lean-lang.org",
+          "ports": [
+            443
+          ],
+          "description": "The index of Lean releases elan installs a project's toolchain from"
+        },
+        {
+          "name": "releases.lean-lang.org",
+          "ports": [
+            443
+          ],
+          "description": "The toolchains a project's lean-toolchain names"
         },
         {
           "name": "reservoir.lean-lang.org",
           "ports": [
             443
           ],
-          "description": "Package index lake resolves dependencies from"
+          "description": "The package index lake resolves dependencies from"
         }
       ],
       "env": [

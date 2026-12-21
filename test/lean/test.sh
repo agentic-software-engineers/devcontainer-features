@@ -1,10 +1,10 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
-# Use a login shell, which reads the feature's profile.
+# lean, lake and elan are on the PATH of a login shell, and lean reports its version.
 for cmd in lean lake elan; do
   check "$cmd on PATH" bash -lc "command -v $cmd"
 done
@@ -20,8 +20,9 @@ check "the home holds none of the toolchain" bash -c '[ ! -e "$HOME/.elan" ]'
 project="$(mktemp -d)"
 check "a new package builds and runs" bash -lc "cd '$project' && lake new hello && cd hello && lake build && .lake/build/bin/hello | grep -qx 'Hello, world!'"
 
-# The feature keeps the build caches at the vendor default when no state dir is set.
+# The feature keeps the build caches at their defaults when no state dir is set.
 check "lake's cache left at its default" bash -lc '[ -z "${LAKE_CACHE_DIR:-}" ]'
+check "mathlib's cache left at its default" bash -lc '[ -z "${MATHLIB_CACHE_DIR:-}" ]'
 
-# Report result
+# Report the results
 reportResults
