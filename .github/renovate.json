@@ -1,41 +1,19 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended",
-    "abandonments:recommended",
-    ":configMigration",
-    "helpers:pinGitHubActionDigestsToSemver"
+    "github>agentic-software-engineers/.github//renovate/default#v0.1.2"
   ],
-  "labels": ["bot:dependencies"],
-  "semanticCommits": "enabled",
-  "semanticCommitScope": "deps",
-  "separateMinorPatch": true,
-  "prConcurrentLimit": 0,
-  "prHourlyLimit": 0,
-  "minimumReleaseAge": "3 days",
-  "minimumReleaseAgeBehaviour": "timestamp-optional",
-  "automerge": true,
-  "platformAutomerge": false,
-  "ignorePaths": ["test/**/!(scenarios.json|pinned_version.sh)"],
-  "osvVulnerabilityAlerts": true,
-  "vulnerabilityAlerts": {
-    "addLabels": ["security"],
-    "automerge": false,
-    "semanticCommitType": "fix"
-  },
+  "ignorePaths": [
+    "test/**/!(scenarios.json|pinned_version.sh)"
+  ],
   "customManagers": [
-    {
-      "description": "Node, pinned in the workflow that lints commit messages.",
-      "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/commitlint\\.yaml$/"],
-      "matchStrings": ["node-version: (?<currentValue>\\S+)"],
-      "depNameTemplate": "node",
-      "datasourceTemplate": "node-version"
-    },
     {
       "customType": "regex",
       "description": "Track the Ubuntu base image of the feature tests, in the test workflow and every scenario.",
-      "managerFilePatterns": ["/^\\.github/workflows/test\\.yaml$/", "/^test/[^/]+/scenarios\\.json$/"],
+      "managerFilePatterns": [
+        "/^\\.github/workflows/test\\.yaml$/",
+        "/^test/[^/]+/scenarios\\.json$/"
+      ],
       "matchStrings": [
         "(?<depName>ubuntu):(?<currentValue>\\d+\\.\\d+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?"
       ],
@@ -43,9 +21,26 @@
     },
     {
       "customType": "regex",
+      "description": "Keep the VS Code server the extension check streams in on the newest release, by its tag and commit.",
+      "managerFilePatterns": [
+        "/^lib/extensions\\.sh$/"
+      ],
+      "matchStrings": [
+        "commit=(?<currentDigest>[a-f0-9]{40}) # (?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "github-tags",
+      "depNameTemplate": "microsoft/vscode"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned age release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/age/scenarios\\.json$/", "/^test/age/pinned_version\\.sh$/"],
-      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
+      "managerFilePatterns": [
+        "/^test/age/scenarios\\.json$/",
+        "/^test/age/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"
+      ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "FiloSottile/age",
       "extractVersionTemplate": "^v(?<version>.+)$"
@@ -53,8 +48,13 @@
     {
       "customType": "regex",
       "description": "Keep the pinned Antigravity CLI release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/antigravity-cli/scenarios\\.json$/", "/^test/antigravity-cli/pinned_version\\.sh$/"],
-      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
+      "managerFilePatterns": [
+        "/^test/antigravity-cli/scenarios\\.json$/",
+        "/^test/antigravity-cli/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"
+      ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "google-antigravity/antigravity-cli"
     },
@@ -70,8 +70,13 @@
     {
       "customType": "regex",
       "description": "Keep the pinned Blender release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/blender/scenarios\\.json$/", "/^test/blender/pinned_version\\.sh$/"],
-      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
+      "managerFilePatterns": [
+        "/^test/blender/scenarios\\.json$/",
+        "/^test/blender/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"
+      ],
       "datasourceTemplate": "github-tags",
       "depNameTemplate": "blender/blender",
       "extractVersionTemplate": "^v(?<version>.+)$"
@@ -79,16 +84,26 @@
     {
       "customType": "regex",
       "description": "Keep the pinned Claude Code release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/claude-code/scenarios\\.json$/", "/^test/claude-code/pinned_version\\.sh$/"],
-      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
+      "managerFilePatterns": [
+        "/^test/claude-code/scenarios\\.json$/",
+        "/^test/claude-code/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"
+      ],
       "datasourceTemplate": "npm",
       "depNameTemplate": "@anthropic-ai/claude-code"
     },
     {
       "customType": "regex",
       "description": "Keep the pinned Codex release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/codex/scenarios\\.json$/", "/^test/codex/pinned_version\\.sh$/"],
-      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
+      "managerFilePatterns": [
+        "/^test/codex/scenarios\\.json$/",
+        "/^test/codex/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"
+      ],
       "datasourceTemplate": "npm",
       "depNameTemplate": "@openai/codex"
     },
@@ -146,8 +161,13 @@
     {
       "customType": "regex",
       "description": "Keep the pinned GitHub CLI release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/gh/scenarios\\.json$/", "/^test/gh/pinned_version\\.sh$/"],
-      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
+      "managerFilePatterns": [
+        "/^test/gh/scenarios\\.json$/",
+        "/^test/gh/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"
+      ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "cli/cli",
       "extractVersionTemplate": "^v(?<version>.+)$"
@@ -155,8 +175,13 @@
     {
       "customType": "regex",
       "description": "Keep the pinned GitLab CLI release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/glab/scenarios\\.json$/", "/^test/glab/pinned_version\\.sh$/"],
-      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
+      "managerFilePatterns": [
+        "/^test/glab/scenarios\\.json$/",
+        "/^test/glab/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"
+      ],
       "datasourceTemplate": "gitlab-releases",
       "depNameTemplate": "gitlab-org/cli",
       "extractVersionTemplate": "^v(?<version>.+)$"
@@ -164,16 +189,26 @@
     {
       "customType": "regex",
       "description": "Keep the pinned Go release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/go/scenarios\\.json$/", "/^test/go/pinned_version\\.sh$/"],
-      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
+      "managerFilePatterns": [
+        "/^test/go/scenarios\\.json$/",
+        "/^test/go/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"
+      ],
       "datasourceTemplate": "golang-version",
       "depNameTemplate": "go"
     },
     {
       "customType": "regex",
       "description": "Keep the pinned Chrome for Testing release in its test on the newest stable release.",
-      "managerFilePatterns": ["/^test/chrome-headless-shell/scenarios\\.json$/", "/^test/chrome-headless-shell/pinned_version\\.sh$/"],
-      "matchStrings": ["(?<currentValue>\\d+\\.\\d+\\.\\d+\\.\\d+)"],
+      "managerFilePatterns": [
+        "/^test/chrome-headless-shell/scenarios\\.json$/",
+        "/^test/chrome-headless-shell/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?<currentValue>\\d+\\.\\d+\\.\\d+\\.\\d+)"
+      ],
       "datasourceTemplate": "custom.chrome-for-testing",
       "depNameTemplate": "chrome-headless-shell",
       "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$"
@@ -181,7 +216,10 @@
     {
       "customType": "regex",
       "description": "Keep the pinned Node.js release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/node/scenarios\\.json$/", "/^test/node/pinned_version\\.sh$/"],
+      "managerFilePatterns": [
+        "/^test/node/scenarios\\.json$/",
+        "/^test/node/pinned_version\\.sh$/"
+      ],
       "matchStrings": [
         "\"version\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
         "NODE=\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""
@@ -192,7 +230,10 @@
     {
       "customType": "regex",
       "description": "Keep the pinned nvm release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/node/scenarios\\.json$/", "/^test/node/pinned_version\\.sh$/"],
+      "managerFilePatterns": [
+        "/^test/node/scenarios\\.json$/",
+        "/^test/node/pinned_version\\.sh$/"
+      ],
       "matchStrings": [
         "\"nvmVersion\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
         "NVM=\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""
@@ -234,8 +275,13 @@
     {
       "customType": "regex",
       "description": "Keep the pinned OpenCode release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/opencode/scenarios\\.json$/", "/^test/opencode/pinned_version\\.sh$/"],
-      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
+      "managerFilePatterns": [
+        "/^test/opencode/scenarios\\.json$/",
+        "/^test/opencode/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"
+      ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "anomalyco/opencode",
       "extractVersionTemplate": "^v(?<version>.+)$"
@@ -243,7 +289,10 @@
     {
       "customType": "regex",
       "description": "Keep the pinned Rust release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/rust/scenarios\\.json$/", "/^test/rust/pinned_version\\.sh$/"],
+      "managerFilePatterns": [
+        "/^test/rust/scenarios\\.json$/",
+        "/^test/rust/pinned_version\\.sh$/"
+      ],
       "matchStrings": [
         "\"version\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
         "RUST=\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""
@@ -254,7 +303,10 @@
     {
       "customType": "regex",
       "description": "Keep the pinned rustup release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/rust/scenarios\\.json$/", "/^test/rust/pinned_version\\.sh$/"],
+      "managerFilePatterns": [
+        "/^test/rust/scenarios\\.json$/",
+        "/^test/rust/pinned_version\\.sh$/"
+      ],
       "matchStrings": [
         "\"rustupVersion\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
         "RUSTUP=\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""
@@ -265,8 +317,13 @@
     {
       "customType": "regex",
       "description": "Keep the pinned sops release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/sops/scenarios\\.json$/", "/^test/sops/pinned_version\\.sh$/"],
-      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
+      "managerFilePatterns": [
+        "/^test/sops/scenarios\\.json$/",
+        "/^test/sops/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"
+      ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "getsops/sops",
       "extractVersionTemplate": "^v(?<version>.+)$"
@@ -274,8 +331,13 @@
     {
       "customType": "regex",
       "description": "Keep the pinned tea release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/tea/scenarios\\.json$/", "/^test/tea/pinned_version\\.sh$/"],
-      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
+      "managerFilePatterns": [
+        "/^test/tea/scenarios\\.json$/",
+        "/^test/tea/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"
+      ],
       "datasourceTemplate": "gitea-releases",
       "depNameTemplate": "gitea/tea",
       "registryUrlTemplate": "https://gitea.com",
@@ -284,7 +346,10 @@
     {
       "customType": "regex",
       "description": "Keep the pinned Python release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/python/scenarios\\.json$/", "/^test/python/pinned_version\\.sh$/"],
+      "managerFilePatterns": [
+        "/^test/python/scenarios\\.json$/",
+        "/^test/python/pinned_version\\.sh$/"
+      ],
       "matchStrings": [
         "\"version\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
         "PYTHON=\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""
@@ -295,7 +360,10 @@
     {
       "customType": "regex",
       "description": "Keep the pinned uv release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/python/scenarios\\.json$/", "/^test/python/pinned_version\\.sh$/"],
+      "managerFilePatterns": [
+        "/^test/python/scenarios\\.json$/",
+        "/^test/python/pinned_version\\.sh$/"
+      ],
       "matchStrings": [
         "\"uvVersion\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
         "UV=\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""
@@ -309,46 +377,9 @@
       "description": "The newest stable Chrome for Testing release, from the file the feature resolves its channels from.",
       "defaultRegistryUrlTemplate": "https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json",
       "format": "json",
-      "transformTemplates": ["{\"releases\": [{\"version\": channels.Stable.version}]}"]
+      "transformTemplates": [
+        "{\"releases\": [{\"version\": channels.Stable.version}]}"
+      ]
     }
-  },
-  "packageRules": [
-    {
-      "description": "Pin every image to its digest, while actions take theirs from the pinGitHubActionDigests preset.",
-      "matchDatasources": ["docker"],
-      "pinDigests": true
-    },
-    {
-      "description": "Except the pipeline, which no user ever runs.",
-      "matchFileNames": [".github/**"],
-      "semanticCommitType": "ci"
-    },
-    {
-      "description": "Bundle the digest refreshes that ship, which carry no version to review.",
-      "matchUpdateTypes": ["pin", "pinDigest", "digest"],
-      "groupName": "digests"
-    },
-    {
-      "description": "The same for the pipeline, kept apart so each group carries one commit type.",
-      "matchFileNames": [".github/**"],
-      "matchUpdateTypes": ["pin", "pinDigest", "digest"],
-      "groupName": "workflow digests"
-    },
-    {
-      "description": "A digest names a build, not a release, so it has no date an age check could measure.",
-      "matchUpdateTypes": ["digest"],
-      "minimumReleaseAge": "0 days"
-    },
-    {
-      "description": "Label major updates and leave them open, so they get a deliberate review.",
-      "matchUpdateTypes": ["major"],
-      "addLabels": ["breaking"],
-      "automerge": false
-    },
-    {
-      "description": "Renovate updates itself through the renovate-version line, which the github-actions manager reads as an image but which takes no digest.",
-      "matchPackageNames": ["ghcr.io/renovatebot/renovate"],
-      "pinDigests": false
-    }
-  ]
+  }
 }

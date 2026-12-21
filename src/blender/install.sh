@@ -2,19 +2,19 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# Options (uppercased by the CLI): VERSION.
+# Read the options, which the CLI uppercases: VERSION
 FEATURE=blender
 VERSION="$(option VERSION latest)"
 
-# Accept only options in the feature's format, before anything is installed.
+# Accept only options in the feature's format, before anything is installed
 require_version '^(latest|v?[0-9]+(\.[0-9]+){0,2})$'
 # Name the build's platform first, so a machine the vendor builds nothing for stops before any
-# package installs.
+# package installs
 PLATFORM="$(arch_name x86_64=linux-x64)"
-# Name the oldest release verified to run on the base image the feature is tested on.
+# Name the oldest release verified to run on the base image the feature is tested on
 MIN_VERSION=5.3.0
 # Resolve releases from the project's git tags, unpack the build, and install the libraries it
-# loads at run time, with a software renderer for the engines that draw through OpenGL.
+# loads at run time, with a software renderer for the engines that draw through OpenGL
 PACKAGES+=(
   git
   libegl1

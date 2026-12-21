@@ -1,11 +1,11 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
-# The patch floats, so assert the line only.
+# The newest release of the requested line is installed, whichever patch that is.
 check "resolved the 1.26 line" bash -lc "go version | grep -qE ' go1\.26\.[0-9]+ '"
 
-# Report result
+# Report the results
 reportResults

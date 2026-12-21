@@ -2,15 +2,15 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# Options (uppercased by the CLI): VERSION, STATEDIR.
+# Read the options, which the CLI uppercases: VERSION, STATEDIR
 FEATURE=sops
 VERSION="$(option VERSION latest)"
 
-# Accept only options in the feature's format, before anything is installed.
+# Accept only options in the feature's format, before anything is installed
 require_version '^(latest|v?[0-9]+(\.[0-9]+){0,2})$'
-# Name the oldest release with the files this feature installs.
+# Name the oldest release with the files this feature installs
 MIN_VERSION=3.8.0
-# Resolve the latest release from the project's git tags.
+# Resolve the latest release from the project's git tags
 PACKAGES+=(git)
 
 # Resolve the request to a release, its binary and its checksum list.
@@ -28,6 +28,7 @@ install_program() {
 
 # Point the tool at the key in the state dir, when one is set.
 profile() {
+  # Name the key file when a state dir holds it
   if [ -n "$STATE_DIR" ]; then echo "export SOPS_AGE_KEY_FILE=\"$STATE_DIR/keys.txt\""; fi
 }
 

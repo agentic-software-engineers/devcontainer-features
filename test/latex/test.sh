@@ -1,9 +1,10 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
+# latex and pdflatex are on the PATH, and latex reports its version.
 check "latex on PATH" bash -c "command -v latex"
 check "latex version" latex --version
 check "pdflatex on PATH" bash -c "command -v pdflatex"
@@ -13,10 +14,10 @@ check "latex links into the TeX Live tree" bash -c "readlink -f \"\$(command -v 
 check "generated data in /var/opt" bash -c "kpsewhich -var-value TEXMFSYSVAR | grep -q '^/var/opt/texlive/'"
 # The user's own caches sit in their home, where they can write them.
 check "user caches in the home" bash -c 'kpsewhich -var-value TEXMFVAR | grep -q "^$HOME/"'
-# Compile a document, which reads the formats from the generated data.
+# pdflatex compiles a document, reading the formats from the generated data.
 doc="$(mktemp -d)"
 printf '\\documentclass{article}\\begin{document}Hello\\end{document}\n' > "$doc/hello.tex"
 check "pdflatex compiles a document" bash -c "cd '$doc' && pdflatex -interaction=nonstopmode hello.tex >/dev/null && test -s hello.pdf"
 
-# Report result
+# Report the results
 reportResults

@@ -1,10 +1,11 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
-# Use a login shell, which reads the feature's profile.
+# python, python3, uv and uvx are on the PATH of a login shell, and python3 reports
+# its version.
 for cmd in python python3 uv uvx; do
   check "$cmd on PATH" bash -lc "command -v $cmd"
 done
@@ -25,5 +26,5 @@ check "uv finds the installed Python" bash -lc 'uv python find >/dev/null'
 # The feature keeps uv's own defaults.
 check "python downloads left at uv's default" bash -lc '[ -z "${UV_PYTHON_DOWNLOADS:-}" ]'
 
-# Report result
+# Report the results
 reportResults

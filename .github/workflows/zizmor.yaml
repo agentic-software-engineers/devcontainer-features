@@ -1,9 +1,16 @@
 name: Audit workflows
 on:
   pull_request:
+  # audit again in the merge queue, which needs every required check
+  merge_group:
   push:
     branches:
       - main
+
+# stop a pull request's run once a newer push supersedes it
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 
 permissions: {}
 

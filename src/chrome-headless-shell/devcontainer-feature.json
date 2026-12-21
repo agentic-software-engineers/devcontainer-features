@@ -1,6 +1,6 @@
 {
   "id": "chrome-headless-shell",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "name": "Chrome Headless Shell",
   "description": "A headless Chrome build for browser automation and rendering.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/chrome-headless-shell",
@@ -19,7 +19,41 @@
     }
   },
   "customizations": {
-    "o3s": {}
+    "ase": {
+      "icon": "googlechrome"
+    },
+    "o3s": {
+      "build": [
+        {
+          "name": "archive.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu packages apt installs"
+        },
+        {
+          "name": "googlechromelabs.github.io",
+          "ports": [
+            443
+          ],
+          "description": "The version each channel points to"
+        },
+        {
+          "name": "security.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu security updates apt installs"
+        },
+        {
+          "name": "storage.googleapis.com",
+          "ports": [
+            443
+          ],
+          "description": "Browser builds"
+        }
+      ]
+    }
   },
   "legacyIds": [
     "headless-chrome"

@@ -1,6 +1,6 @@
 {
   "id": "sops",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "name": "Sops",
   "description": "A tool for encrypting, editing and injecting secrets in config files.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/sops",
@@ -18,6 +18,36 @@
   },
   "customizations": {
     "o3s": {
+      "build": [
+        {
+          "name": "archive.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu packages apt installs"
+        },
+        {
+          "name": "github.com",
+          "ports": [
+            443
+          ],
+          "description": "Release tags and downloads"
+        },
+        {
+          "name": "release-assets.githubusercontent.com",
+          "ports": [
+            443
+          ],
+          "description": "Release downloads GitHub redirects to"
+        },
+        {
+          "name": "security.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu security updates apt installs"
+        }
+      ],
       "env": [
         {
           "name": "SOPS_AGE_KEY_FILE",

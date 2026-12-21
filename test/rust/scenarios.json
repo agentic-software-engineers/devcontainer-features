@@ -12,7 +12,7 @@
     "features": {
       "rust": {
         "version": "1.100.1",
-        "rustupVersion": "1.29.3"
+        "rustupVersion": "1.29.4"
       }
     }
   },
