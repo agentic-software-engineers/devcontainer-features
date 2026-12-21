@@ -179,6 +179,20 @@
     },
     {
       "customType": "regex",
+      "description": "Keep the pinned Incus release in its test on the newest release.",
+      "managerFilePatterns": [
+        "/^test/incus/scenarios\\.json$/",
+        "/^test/incus/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "lxc/incus",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned Go release in its test on the newest release.",
       "managerFilePatterns": [
         "/^test/go/scenarios\\.json$/",
