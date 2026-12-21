@@ -36,6 +36,7 @@
     "src/incus": { "component": "incus" },
     "src/kind": { "component": "kind" },
     "src/latex": { "component": "latex" },
+    "src/mistral-vibe": { "component": "mistral-vibe" },
     "src/node": { "component": "node" },
     "src/opencode": { "component": "opencode" },
     "src/python": { "component": "python" },
