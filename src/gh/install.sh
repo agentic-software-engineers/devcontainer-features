@@ -10,7 +10,7 @@ VERSION="$(option VERSION latest)"
 require_version '^(latest|v?[0-9]+(\.[0-9]+){0,2})$'
 # Name the oldest release with the files this feature installs
 MIN_VERSION="$(arch_name x86_64= aarch64=0.5.6)"
-# Resolve the latest release from the project's git tags
+# Resolve release lines from the project's git tags
 PACKAGES+=(git)
 
 # Resolve the request to a release, its archive and its checksum list.
