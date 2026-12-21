@@ -61,8 +61,14 @@
     {
       "customType": "regex",
       "description": "Keep the pinned Bend release in its test on the newest release.",
-      "managerFilePatterns": ["/^test/bend/scenarios\\.json$/", "/^test/bend/pinned_version\\.sh$/"],
-      "matchStrings": ["(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"],
+      "managerFilePatterns": [
+        "/^test/bend/scenarios\\.json$/",
+        "/^test/bend/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "\"version\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
+        "BEND=\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""
+      ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "bendlang/bend",
       "extractVersionTemplate": "^v(?<version>.+)$"

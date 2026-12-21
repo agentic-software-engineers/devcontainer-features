@@ -1,10 +1,13 @@
 #!/bin/bash
 set -e
 
-# Import the test library
+# Load the test library
 source dev-container-features-test-lib
 
-check "pinned to 2.0.40" bash -lc "BEND_NO_TELEMETRY=1 bend version | grep -qwF '2.0.40'"
+BEND="2.0.41"
 
-# Report result
+# The feature installs the pinned Bend release.
+check "bend pinned to $BEND" bash -lc "BEND_NO_TELEMETRY=1 bend version | grep -qwF '$BEND'"
+
+# Report the results
 reportResults

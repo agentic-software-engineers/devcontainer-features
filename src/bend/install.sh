@@ -2,20 +2,20 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# Options (uppercased by the CLI): VERSION, STATEDIR.
+# Read the options, which the CLI uppercases: VERSION, STATEDIR
 FEATURE=bend
 VERSION="$(option VERSION latest)"
 
-# Accept only options in the feature's format, before anything is installed.
+# Accept only options in the feature's format, before anything is installed
 require_version '^(latest|v?[0-9]+(\.[0-9]+){0,2})$'
-# Resolve the latest release from the project's git tags.
+# Resolve releases from the project's git tags
 PACKAGES+=(git)
 
 # Resolve the request to a release and its archive.
 resolve_version() {
   tag="$(release_tag github bendlang/bend "$VERSION" --bare)"
   url="https://github.com/bendlang/bend/releases/download/v$tag/bend-$tag-linux-$(arch_name x86_64=x64 aarch64=arm64).tar.gz"
-  unverified="the GitHub release carries no checksums, and the vendor's installer covers only the latest release"
+  unverified="the release publishes no checksums, and the vendor's installer checks the newest release alone"
 }
 
 # Unpack the release into a tree of its own, owned by root, where the binary finds the library
@@ -29,6 +29,7 @@ install_program() {
 # Link the tool's home at build too, as the dev user, so the image carries the redirect from
 # the start and one script decides what may be replaced.
 post_install() {
+  # Link the home where a state dir is set
   if [ -n "$STATE_DIR" ]; then
     as_user "$FEATURE_ROOT/usr/local/libexec/bend/init.sh --build"
   fi
