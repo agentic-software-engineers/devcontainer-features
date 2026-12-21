@@ -30,7 +30,7 @@ latest() {
   # Place GitLab's link under the project's dash path
   if [ "$1" = gitlab.com ]; then link="$1/$2/-/releases/permalink/latest"; fi
   mkdir -p "$SANDBOX/releases/$(dirname "$link")"
-  printf 'https://%s/%s/releases/tag/%s' "$1" "$2" "$3" > "$SANDBOX/releases/$link"
+  printf '302 https://%s/%s/releases/tag/%s' "$1" "$2" "$3" > "$SANDBOX/releases/$link"
 }
 
 # Build a sandbox with a fake release, fake system tools and an empty install root.
@@ -154,13 +154,38 @@ run
 
 check "release_tag orders tags by version, not by text" has "s=v1.10.0"
 
-# release_tag holds latest and each line at the latest release, past any newer tag.
-sandbox; tags github.com example/ahead v1.2.3 v1.2.4 v1.3.0; latest github.com example/ahead v1.2.3
-feature <<<"$(standard); echo \"l=\$(release_tag github example/ahead latest) n=\$(release_tag github example/ahead 1.2) m=\$(release_tag github example/ahead 1)\"; exit 0"
+# release_tag reads a line from its tags while the latest release sits on an older line.
+sandbox; tags github.com example/backport v1.9.0 v1.9.1 v2.0.0 v2.1.0; latest github.com example/backport v1.9.1
+feature <<<"$(standard); echo \"l=\$(release_tag github example/backport latest) m=\$(release_tag github example/backport 2) n=\$(release_tag github example/backport 1.9)\"; exit 0"
 
 run
 
-check "release_tag holds latest and each line at the latest release, past any newer tag" has "l=v1.2.3 n=v1.2.3 m=v1.2.3"
+check "release_tag reads a line from its tags while the latest release sits on an older line" has "l=v1.9.1 m=v2.1.0 n=v1.9.1"
+
+# A line installs the newest release whose download answers, past a tag that waits for its release.
+sandbox; tags github.com example/tool v1.2.4; feature <<<"$(standard)
+feature_main"
+
+run VERSION=1.2
+
+check "a line installs the newest release whose download answers, past a tag that waits for its release" bash -c "grep -qF 'tool: installing v1.2.3 (1.2)' '$SANDBOX/out' && [ -x '$SANDBOX/root/usr/local/bin/tool' ]"
+
+# A line whose newest releases all lack their download stops with the line's name.
+sandbox; tags github.com example/tool v1.2.4 v1.2.5 v1.2.6; rm -r "$SANDBOX/release/v1.2.3"
+feature <<<"$(standard)
+feature_main"
+
+run VERSION=1.2
+
+check "a line whose newest releases all lack their download stops with the line's name" has "tool: none of the newest 3 releases for '1.2' offers its download"
+
+# A latest release whose download is missing stops with its tag.
+sandbox; rm -r "$SANDBOX/release/v1.2.3"; feature <<<"$(standard)
+feature_main"
+
+run
+
+check "a latest release whose download is missing stops with its tag" has "tool: the release v1.2.3 for 'latest' offers no download yet"
 
 # A latest release in another tag form stops the resolve.
 sandbox; latest github.com example/other other-v1.0.0
@@ -183,7 +208,25 @@ sandbox; feature <<<"$(standard); release_tag github example/missing latest"
 
 run
 
-check "a missing repo stops the resolve" has "tool: could not resolve the latest version"
+check "a missing repo stops the resolve" has "tool: example/missing publishes no release on github.com"
+
+# A project whose latest link leads to its release list publishes no release.
+sandbox; mkdir -p "$SANDBOX/releases/github.com/example/bare/releases"
+echo "302 https://github.com/example/bare/releases" > "$SANDBOX/releases/github.com/example/bare/releases/latest"
+feature <<<"$(standard); release_tag github example/bare latest"
+
+run
+
+check "a project whose latest link leads to its release list publishes no release" has "tool: example/bare publishes no release on github.com"
+
+# An unreachable host stops the resolve with its name.
+sandbox; mkdir -p "$SANDBOX/releases/gitlab.com/example/far/-/releases/permalink"
+echo "000" > "$SANDBOX/releases/gitlab.com/example/far/-/releases/permalink/latest"
+feature <<<"$(standard); release_tag gitlab.com example/far latest"
+
+run
+
+check "an unreachable host stops the resolve with its name" has "tool: could not reach the latest release of example/far on gitlab.com"
 
 # --- release lines and tag prefixes -------------------------------------------------------
 
