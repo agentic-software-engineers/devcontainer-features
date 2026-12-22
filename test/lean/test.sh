@@ -13,8 +13,8 @@ check "lean version" bash -lc "lean --version"
 # The toolchain lives in its own tree, its commands linked onto the PATH.
 check "lake links into the lean tree" bash -c 'case "$(readlink -f "$(command -v lake)")" in /opt/lean/*) ;; *) exit 1;; esac'
 check "the container names the toolchains' home" bash -c '[ "$ELAN_HOME" = /opt/lean ]'
-check "a process without the profile runs lake" bash --noprofile --norc -c 'lake --version'
-check "the home holds none of the toolchain" bash -c '[ ! -e "$HOME/.elan" ]'
+check "a process that skips the profile runs lake" bash --noprofile --norc -c 'lake --version'
+check "the toolchain stays out of the home" bash -c '[ ! -e "$HOME/.elan" ]'
 
 # The toolchain sits where elan keeps the release it names, so elan runs it straight from there.
 check "elan holds the toolchain as installed" bash -lc 'elan toolchain list | grep -q "^leanprover/lean4:v"'
