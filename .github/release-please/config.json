@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/v17.13.0/schemas/config.json",
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/v17.13.1/schemas/config.json",
   "release-type": "simple",
   "include-v-in-tag": false,
   "include-v-in-release-name": false,
@@ -25,6 +25,7 @@
   "packages": {
     "src/age": { "component": "age" },
     "src/antigravity-cli": { "component": "antigravity-cli" },
+    "src/bend": { "component": "bend" },
     "src/blender": { "component": "blender" },
     "src/chrome-headless-shell": { "component": "chrome-headless-shell" },
     "src/claude-code": { "component": "claude-code" },
@@ -33,8 +34,10 @@
     "src/gh": { "component": "gh" },
     "src/glab": { "component": "glab" },
     "src/go": { "component": "go" },
+    "src/incus": { "component": "incus" },
     "src/kind": { "component": "kind" },
     "src/latex": { "component": "latex" },
+    "src/mistral-vibe": { "component": "mistral-vibe" },
     "src/node": { "component": "node" },
     "src/opencode": { "component": "opencode" },
     "src/python": { "component": "python" },

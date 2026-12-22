@@ -18,6 +18,8 @@ VERSION="${VERSION:-}"
 PACKAGES=(ca-certificates curl)
 # Name the scripts a feature ships beside its hook, which the library installs with it
 HOOKS=()
+# Try this many of a request's newest releases for one whose download answers
+PROBED_RELEASES=3
 
 # Read an option the user set, or its default.
 option() {
@@ -50,11 +52,14 @@ arch_name() {
 }
 
 # Resolve the requested version to the exact release it names: the latest release, the newest of
-# a release line (major or major.minor), or an exact version as given.
+# a release line (major or major.minor), or an exact version as given. latest follows the host's
+# latest-release link. A line reads the project's tags, newest first, past the versions in
+# SKIPPED_TAGS, whose downloads the install found missing. A project that publishes its builds
+# elsewhere passes --tags, and its newest plain tag stands for its latest release.
 release_tag() {
-  local host="$1" repo="$2" version="${3#v}" bare="" prefix="" remote tags tag
+  local host="$1" repo="$2" version="${3#v}" bare="" prefix="" from_tags="" pattern remote tags tag="" number
   shift 3
-  # Read the switches for the number alone and for the text the project's tags start with
+  # Read the switches for the number alone, the text the project's tags start with, and tags alone
   while [ "$#" -gt 0 ]; do
     # Take each switch by its name
     case "$1" in
@@ -62,27 +67,39 @@ release_tag() {
       --bare) bare=1 ;;
       # Read only the tags behind the given text
       --prefix) prefix="$2"; shift ;;
+      # Resolve from the project's tags
+      --tags) from_tags=1 ;;
       # Stop on any other switch
       *) die "unknown release_tag switch '$1'" ;;
     esac
     shift
   done
+  pattern="^${prefix}v?[0-9]+\.[0-9]+\.[0-9]+$"
+  # Name GitHub by its address, as every other host is named
+  if [ "$host" = github ]; then host=github.com; fi
   # Name an exact version's tag directly
   if [ "$version" != latest ] && ! [[ "$version" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
     tag="${prefix}v$version"
+  elif [ "$version" = latest ] && [ -z "$from_tags" ]; then
+    # Follow the host's link to its latest release
+    tag="$(latest_release "$host" "$repo")" || exit 1
+    [[ "$tag" =~ $pattern ]] || die "the latest release '$tag' sits outside the ${prefix}x.y.z tags"
   else
-    # Look up the latest release or a line on the remote
-    # Name GitHub by its address, as every other host is named
-    if [ "$host" = github ]; then host=github.com; fi
+    # Read a line, or the latest of a project that resolves from its tags
     # Reach the host's repo, or the tests' own copy when they name one
     if [ -n "${_FEATURE_TEST_GIT:-}" ]; then remote="$_FEATURE_TEST_GIT/$host/$repo"; else remote="https://$host/$repo"; fi
-    command -v git >/dev/null || die "resolving the latest version needs git among the packages"
+    command -v git >/dev/null || die "resolving from the project's tags needs git among the packages"
     # Keep the plain release tags behind the prefix, leaving pre-releases and peeled entries aside
     tags="$(GIT_TERMINAL_PROMPT=0 git ls-remote --tags "$remote" 2>/dev/null \
-      | grep -oE "refs/tags/${prefix}v?[0-9]+\.[0-9]+\.[0-9]+$" | sed 's#^refs/tags/##' || true)"
+      | sed 's#^.*refs/tags/##' | grep -E "$pattern" || true)"
     # Narrow the tags to the requested line, when one is named
     if [ "$version" != latest ]; then tags="$(grep -E "^${prefix}v?${version//./\\.}\." <<<"$tags" || true)"; fi
-    tag="$(sort -V <<<"$tags" | tail -n1)"
+    # Take the newest tag past the skipped versions
+    for tag in $(sort -rV <<<"$tags") ""; do
+      number="${tag#"$prefix"}"
+      # Stop at the first tag whose version the install has yet to skip
+      if [[ " ${SKIPPED_TAGS:-} " != *" ${number#v} "* ]]; then break; fi
+    done
     # Name what is missing, the latest release or a release in the line
     if [ -z "$tag" ] && [ "$version" = latest ]; then die "could not resolve the latest version"; fi
     [ -n "$tag" ] || die "no release in the $version line"
@@ -95,6 +112,39 @@ release_tag() {
     # Print the tag as the release names it
     printf '%s' "$tag"
   fi
+}
+
+# Print the tag of the host's latest release, read from the page its latest-release link leads to.
+# GitHub, GitLab and Gitea each point that link at the newest published stable release, and lead a
+# project with no release to its release list or a missing page.
+latest_release() {
+  local host="$1" repo="$2" link answer code target
+  # Name each host's link to its latest release
+  case "$host" in
+    # Place GitLab's link under the project's dash path
+    gitlab.com) link="https://$host/$repo/-/releases/permalink/latest" ;;
+    # Share one path across GitHub and Gitea
+    *) link="https://$host/$repo/releases/latest" ;;
+  esac
+  # Read the status and redirect from the tests' own copy when they name one, and from the host otherwise
+  if [ -n "${_FEATURE_TEST_RELEASES:-}" ]; then
+    answer="$(cat "$_FEATURE_TEST_RELEASES/${link#https://}" 2>/dev/null || echo 404)"
+  else
+    answer="$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' "$link" 2>/dev/null || true)"
+  fi
+  read -r code target <<<"$answer"
+  # Take the tag from a release page, and name a project with no release apart from an unreachable host
+  case "$target" in
+    # Print the tag at the end of a release page's address
+    */releases/tag/*|*/-/releases/*) printf '%s' "${target##*/}" ;;
+    # Name the project when its host answers with the release list or a missing page
+    *)
+      case "$code" in
+        3*|404) die "$repo publishes no release on $host" ;;
+        *) die "could not reach the latest release of $repo on $host" ;;
+      esac
+      ;;
+  esac
 }
 
 # Install the packages the feature needs at build and at run time.
@@ -307,7 +357,7 @@ optional() {
 
 # Run the feature through the shared sequence.
 feature_main() {
-  local part
+  local part missing
   # Stop when the feature leaves out a part it must define
   for part in resolve_version install_program; do
     declare -F "$part" >/dev/null || die "missing $part"
@@ -317,6 +367,20 @@ feature_main() {
   tag="" url="" asset="" checksums="" checksum="" unverified="" delegated=""
   resolve_version
   check_floor
+  # Step past releases whose download is missing, for a request the tags resolve
+  while [ -n "$url" ] && ! [[ "${VERSION#v}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] \
+    && ! curl -fsSIL -o /dev/null "$url" 2>/dev/null; do
+    SKIPPED_TAGS="${SKIPPED_TAGS:-} ${tag#v}"
+    # Stop after the newest few releases, or when the resolve names the same release again
+    if [ "$(wc -w <<<"$SKIPPED_TAGS")" -ge "$PROBED_RELEASES" ]; then
+      die "none of the newest $PROBED_RELEASES releases for '$VERSION' offers its download, last $url"
+    fi
+    missing="$tag"
+    tag="" url="" checksums="" checksum="" unverified="" delegated=""
+    resolve_version
+    [ "$tag" != "$missing" ] || die "the release $tag for '$VERSION' offers no download yet: $url"
+    check_floor
+  done
   # Name the requested version beside the release when the two differ
   if [ -n "$VERSION" ] && [ "$VERSION" != "$tag" ]; then
     log "installing $tag ($VERSION)"
@@ -337,7 +401,7 @@ feature_main() {
 }
 
 # Keep the shared steps the same for every feature
-readonly -f option log die arch_name release_tag apt_install untar tar_depth unpack link_bin write_file record as_user \
+readonly -f option log die arch_name release_tag latest_release apt_install untar tar_depth unpack link_bin write_file record as_user \
   require_version \
   install_bin claim_state_dir check_digest \
   download_release check_floor write_profile install_hooks optional feature_main

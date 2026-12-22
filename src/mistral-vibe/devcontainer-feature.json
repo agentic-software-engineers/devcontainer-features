@@ -1,0 +1,131 @@
+{
+  "id": "mistral-vibe",
+  "version": "1.0.0",
+  "name": "Mistral Vibe",
+  "description": "Mistral's official command-line tool for agentic coding with Mistral's models.",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/mistral-vibe",
+  "options": {
+    "version": {
+      "type": "string",
+      "default": "latest",
+      "description": "Channel (latest), a release line (major or major.minor), or an exact version (major.minor.patch)."
+    },
+    "stateDir": {
+      "type": "string",
+      "default": "",
+      "description": "If set, puts this feature's data at this path, which must be inside the remote user's home. Mount a volume there to persist it across rebuilds."
+    }
+  },
+  "customizations": {
+    "ase": {
+      "icon": "mistralai"
+    },
+    "o3s": {
+      "build": [
+        {
+          "name": "archive.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu packages apt installs"
+        },
+        {
+          "name": "files.pythonhosted.org",
+          "ports": [
+            443
+          ],
+          "description": "Package downloads"
+        },
+        {
+          "name": "github.com",
+          "ports": [
+            443
+          ],
+          "description": "Release tags and downloads of uv"
+        },
+        {
+          "name": "pypi.org",
+          "ports": [
+            443
+          ],
+          "description": "Package index"
+        },
+        {
+          "name": "release-assets.githubusercontent.com",
+          "ports": [
+            443
+          ],
+          "description": "Release downloads GitHub redirects to"
+        },
+        {
+          "name": "releases.astral.sh",
+          "ports": [
+            443
+          ],
+          "description": "Python versions uv installs"
+        },
+        {
+          "name": "security.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu security updates apt installs"
+        }
+      ],
+      "run": [
+        {
+          "name": "api.mistral.ai",
+          "ports": [
+            443
+          ],
+          "secret": "MISTRAL_API_KEY",
+          "description": "Model inference"
+        },
+        {
+          "name": "auth.mistral.ai",
+          "ports": [
+            443
+          ],
+          "description": "Sign-in"
+        },
+        {
+          "name": "chat.mistral.ai",
+          "ports": [
+            443
+          ],
+          "description": "Sign-in and the organization's managed config"
+        },
+        {
+          "name": "console.mistral.ai",
+          "ports": [
+            443
+          ],
+          "description": "Sign-in with an API key"
+        }
+      ],
+      "env": [
+        {
+          "name": "VIBE_ENABLE_TELEMETRY",
+          "value": "false",
+          "description": "With false, telemetry and crash reports stay off"
+        },
+        {
+          "name": "VIBE_ENABLE_UPDATE_CHECKS",
+          "value": "false",
+          "description": "With false, the tool looks for no newer release"
+        },
+        {
+          "name": "VIBE_EXPERIMENTS",
+          "value": "{\"enable\": false}",
+          "description": "With enable false, the tool fetches no experiments"
+        },
+        {
+          "name": "VIBE_HOME",
+          "value": "${stateDir}",
+          "description": "Vibe's config and sessions in the state dir"
+        }
+      ]
+    }
+  },
+  "postCreateCommand": "/usr/local/libexec/mistral-vibe/init.sh"
+}

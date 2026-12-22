@@ -13,8 +13,9 @@ require_version '^(latest|v?[0-9]+(\.[0-9]+){0,2})$'
 PLATFORM="$(arch_name x86_64=linux-x64)"
 # Name the oldest release verified to run on the base image the feature is tested on
 MIN_VERSION=5.3.0
-# Resolve releases from the project's git tags, unpack the build, and install the libraries it
-# loads at run time, with a software renderer for the engines that draw through OpenGL
+# Resolve releases from the project's git tags, as its builds publish on its own download site,
+# unpack the build, and install the libraries it loads at run time, with a software renderer for
+# the engines that draw through OpenGL
 PACKAGES+=(
   git
   libegl1
@@ -35,7 +36,7 @@ PACKAGES+=(
 # Resolve the request to a release, its build and the vendor's list of checksums.
 resolve_version() {
   local base
-  tag="$(release_tag github blender/blender "$VERSION" --bare)"
+  tag="$(release_tag github blender/blender "$VERSION" --bare --tags)"
   base="https://download.blender.org/release/Blender${tag%.*}"
   url="$base/blender-$tag-$PLATFORM.tar.xz"
   checksums="$base/blender-$tag.sha256"
