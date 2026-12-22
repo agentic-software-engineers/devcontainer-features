@@ -13,7 +13,7 @@ for tool in devcontainer docker go jq curl; do
 done
 
 # The VS Code release whose server the editor streams in
-commit=b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97 # 1.151.0
+commit=5333c1dd678257d8b3d71cbd683e0923ad2d3d0d # 1.151.1
 # The base image the feature tests run on, which the test workflow names
 image="${IMAGE:?set IMAGE to the base image the test workflow names}"
 user=ubuntu
