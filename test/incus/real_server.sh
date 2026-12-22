@@ -4,6 +4,11 @@ set -e
 # Load the test library
 source dev-container-features-test-lib
 
+# Point a run without the token to the workflow step that writes it
+if [ ! -s real_server/token ]; then
+  echo "real_server needs the token the 'Serve Incus' step in .github/workflows/test.yaml writes" >&2
+  exit 1
+fi
 TOKEN="$(cat real_server/token)"
 
 # The client trusts the server through the token and enrolls its own certificate with it.

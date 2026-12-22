@@ -128,7 +128,9 @@ jobs:
           # Trust the package key that carries the published fingerprint.
           sudo mkdir -p /etc/apt/keyrings
           curl -fsSL https://pkgs.zabbly.com/key.asc -o "$RUNNER_TEMP/zabbly.asc"
-          gpg --show-keys --with-colons "$RUNNER_TEMP/zabbly.asc" | grep -qx "fpr:::::::::${ZABBLY_FINGERPRINT}:"
+          keys="$(gpg --show-keys --with-colons "$RUNNER_TEMP/zabbly.asc")"
+          [ "$(grep -c '^pub:' <<<"$keys")" = 1 ]
+          grep -qx "fpr:::::::::${ZABBLY_FINGERPRINT}:" <<<"$keys"
           sudo install -m 0644 "$RUNNER_TEMP/zabbly.asc" /etc/apt/keyrings/zabbly.asc
 
           # Install the server from the stable repository.
