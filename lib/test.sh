@@ -170,6 +170,14 @@ run VERSION=1.2
 
 check "a line installs the newest release whose download answers, past a tag that waits for its release" bash -c "grep -qF 'tool: installing v1.2.3 (1.2)' '$SANDBOX/out' && [ -x '$SANDBOX/root/usr/local/bin/tool' ]"
 
+# A host that turns the probe away stops the install with its address.
+sandbox; tags github.com example/tool v1.2.4; feature <<<"$(standard)
+feature_main"
+
+run VERSION=1.2 REL="unreachable://example.com"
+
+check "a host that turns the probe away stops the install with its address" bash -c "grep -qF 'tool: could not reach unreachable://example.com/v1.2.4/' '$SANDBOX/out' && ! grep -qF 'installing' '$SANDBOX/out'"
+
 # A line whose newest releases all lack their download stops with the line's name.
 sandbox; tags github.com example/tool v1.2.4 v1.2.5 v1.2.6; rm -r "$SANDBOX/release/v1.2.3"
 feature <<<"$(standard)

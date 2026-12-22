@@ -132,7 +132,7 @@ latest_release() {
   if [ -n "${_FEATURE_TEST_RELEASES:-}" ]; then
     answer="$(cat "$_FEATURE_TEST_RELEASES/${link#https://}" 2>/dev/null || echo 404)"
   else
-    answer="$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' "$link" 2>/dev/null || true)"
+    answer="$(curl -sS --retry 3 -o /dev/null -w '%{http_code} %{redirect_url}' "$link" 2>/dev/null || true)"
   fi
   read -r code target <<<"$answer"
   # Take the tag from a release page, and name a project with no release apart from an unreachable host
@@ -387,6 +387,19 @@ check_floor() {
     || die "$version is older than $MIN_VERSION, the oldest release this feature installs"
 }
 
+# Print whether the download answers as present or missing, retrying the host's passing hiccups, and
+# stop on any other answer, so a host that turns the probe away names itself.
+download_state() {
+  local code rc=0
+  code="$(curl -sSIL --retry 3 -o /dev/null -w '%{http_code}' "$url" 2>/dev/null)" || rc=$?
+  # Read the answer: a file or page there, a page gone, or a host that answers otherwise
+  case "$rc:$code" in
+    0:2??|0:000) echo present ;;
+    0:404|0:410|37:*) echo missing ;;
+    *) die "could not reach $url (curl $rc, HTTP $code)" ;;
+  esac
+}
+
 # Run a part the feature may define, when it does.
 optional() {
   # Run the part only when the feature defines it
@@ -395,7 +408,7 @@ optional() {
 
 # Run the feature through the shared sequence.
 feature_main() {
-  local part missing
+  local part missing state
   # Stop when the feature leaves out a part it must define
   for part in resolve_version install_program; do
     declare -F "$part" >/dev/null || die "missing $part"
@@ -406,8 +419,10 @@ feature_main() {
   resolve_version
   check_floor
   # Step past releases whose download is missing, for a request the tags resolve
-  while [ -n "$url" ] && ! [[ "${VERSION#v}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] \
-    && ! curl -fsSIL -o /dev/null "$url" 2>/dev/null; do
+  while [ -n "$url" ] && ! [[ "${VERSION#v}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; do
+    state="$(download_state)" || exit 1
+    # Keep the release whose download answers
+    [ "$state" = missing ] || break
     SKIPPED_TAGS="${SKIPPED_TAGS:-} ${tag#v}"
     # Stop after the newest few releases, or when the resolve names the same release again
     if [ "$(wc -w <<<"$SKIPPED_TAGS")" -ge "$PROBED_RELEASES" ]; then
@@ -439,7 +454,7 @@ feature_main() {
 }
 
 # Keep the shared steps the same for every feature
-readonly -f option log die arch_name release_tag latest_release committed_digest github_digest apt_install untar tar_depth unpack link_bin write_file record as_user \
+readonly -f option log die arch_name release_tag latest_release download_state committed_digest github_digest apt_install untar tar_depth unpack link_bin write_file record as_user \
   require_version \
   install_bin claim_state_dir check_digest \
   download_release check_floor write_profile install_hooks optional feature_main
