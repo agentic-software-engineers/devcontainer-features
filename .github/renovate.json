@@ -33,6 +33,32 @@
     },
     {
       "customType": "regex",
+      "description": "Move each committed release digest to the newest release, beside the feature's pinned default.",
+      "managerFilePatterns": [
+        "/^src/[^/]+/digests\\.txt$/"
+      ],
+      "matchStrings": [
+        "(?<currentDigest>[a-f0-9]{64})  https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)/releases/download/(?<currentValue>[^/\\s]+)/\\S+"
+      ],
+      "datasourceTemplate": "github-release-attachments"
+    },
+    {
+      "customType": "regex",
+      "description": "Keep the pinned default age release on the newest release.",
+      "managerFilePatterns": [
+        "/^src/age/devcontainer-feature\\.json$/",
+        "/^src/age/install\\.sh$/"
+      ],
+      "matchStrings": [
+        "\"default\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
+        "option VERSION (?<currentValue>\\d+\\.\\d+\\.\\d+)\\)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "FiloSottile/age",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned age release in its test on the newest release.",
       "managerFilePatterns": [
         "/^test/age/scenarios\\.json$/",
@@ -47,6 +73,20 @@
     },
     {
       "customType": "regex",
+      "description": "Keep the pinned default Antigravity CLI release on the newest release.",
+      "managerFilePatterns": [
+        "/^src/antigravity-cli/devcontainer-feature\\.json$/",
+        "/^src/antigravity-cli/install\\.sh$/"
+      ],
+      "matchStrings": [
+        "\"default\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
+        "option VERSION (?<currentValue>\\d+\\.\\d+\\.\\d+)\\)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "google-antigravity/antigravity-cli"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned Antigravity CLI release in its test on the newest release.",
       "managerFilePatterns": [
         "/^test/antigravity-cli/scenarios\\.json$/",
@@ -57,6 +97,21 @@
       ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "google-antigravity/antigravity-cli"
+    },
+    {
+      "customType": "regex",
+      "description": "Keep the pinned default Bend release on the newest release.",
+      "managerFilePatterns": [
+        "/^src/bend/devcontainer-feature\\.json$/",
+        "/^src/bend/install\\.sh$/"
+      ],
+      "matchStrings": [
+        "\"default\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
+        "option VERSION (?<currentValue>\\d+\\.\\d+\\.\\d+)\\)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "bendlang/bend",
+      "extractVersionTemplate": "^v(?<version>.+)$"
     },
     {
       "customType": "regex",
