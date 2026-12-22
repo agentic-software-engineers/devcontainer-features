@@ -66,7 +66,7 @@ func ReadDigests(f feature.Feature) ([]Digest, []string, error) {
 }
 
 // Digests names each feature whose committed digests disagree with its install script and its
-// pinned default: a digests file for each feature that declares GitHub digests and for no other,
+// pinned default: a digests file exactly for the features that declare GitHub digests,
 // every line on the declared repository and the default version, and the script's fallback version
 // equal to the default.
 func Digests(features []feature.Feature) ([]string, error) {
@@ -74,7 +74,7 @@ func Digests(features []feature.Feature) ([]string, error) {
 	// Compare each feature's digests with its script and metadata
 	for _, f := range features {
 		script, err := os.ReadFile(filepath.Join(f.Dir, "install.sh"))
-		// Take a feature without an install script as one without digests
+		// Read a missing install script as an empty one
 		if err != nil {
 			script = nil
 		}
@@ -148,7 +148,7 @@ func RemoteDigests(features []feature.Feature, base, token string, write bool) (
 	// Compare the digests of each feature that commits them
 	for _, f := range features {
 		digests, lineProblems, err := ReadDigests(f)
-		// Take a feature without a digests file as one with nothing to compare
+		// Move on past a feature that keeps its digests elsewhere
 		if os.IsNotExist(err) {
 			continue
 		}
@@ -185,7 +185,7 @@ func RemoteDigests(features []feature.Feature, base, token string, write bool) (
 					remote = strings.TrimPrefix(a.Digest, "sha256:")
 				}
 			}
-			// Name an asset GitHub records no sha256 for
+			// Name an asset whose sha256 GitHub leaves unrecorded
 			if remote == "" {
 				problems = append(problems, fmt.Sprintf("src/%s/%s: GitHub records no sha256 for %s", f.Name, DigestsFile, d.URL))
 				continue

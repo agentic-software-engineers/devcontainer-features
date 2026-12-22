@@ -7,24 +7,27 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/agentic-software-engineers/devcontainer-features/internal/fixture"
 )
 
 const (
 	// sumA and sumB are two well-formed sha256 digests.
 	sumA = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 	sumB = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-	// asset is a release download of the example repository at v1.2.3.
-	asset = "https://github.com/example/tool/releases/download/v1.2.3/tool-linux-amd64.tar.gz"
 )
 
+// asset is a release download of the fixture repository at v1.2.3.
+var asset = "https://github.com/" + fixture.Owner + "/tool/releases/download/v1.2.3/tool-linux-amd64.tar.gz"
+
 // digestsFeature writes a feature that pins the given default, falls back to the given version in
-// its install script, declares GitHub digests of example/tool, and commits the given digests.
+// its install script, declares GitHub digests of the fixture owner's tool, and commits the given digests.
 func digestsFeature(t *testing.T, root, pinned, fallback, digests string) {
 	t.Helper()
 	writeFile(t, root, "src/tool/devcontainer-feature.json",
 		`{"id": "tool", "options": {"version": {"type": "string", "default": "`+pinned+`"}}}`)
 	writeFile(t, root, "src/tool/install.sh",
-		"VERSION=\"$(option VERSION "+fallback+")\"\nresolve_version() {\n  digests=\"github example/tool\"\n}\n")
+		"VERSION=\"$(option VERSION "+fallback+")\"\nresolve_version() {\n  digests=\"github "+fixture.Owner+"/tool\"\n}\n")
 	// Commit the digests file when the case has one
 	if digests != "" {
 		writeFile(t, root, "src/tool/digests.txt", digests)
@@ -77,7 +80,7 @@ func TestDigestsHoldsEachLineToThePinnedRelease(t *testing.T) {
 // An asset name that carries another version than its release is named.
 func TestDigestsHoldsTheAssetToItsRelease(t *testing.T) {
 	root := t.TempDir()
-	stale := "https://github.com/example/tool/releases/download/v1.2.3/tool-1.2.2-linux-amd64.tar.gz"
+	stale := "https://github.com/" + fixture.Owner + "/tool/releases/download/v1.2.3/tool-1.2.2-linux-amd64.tar.gz"
 	digestsFeature(t, root, "1.2.3", "1.2.3", sumA+"  "+stale+"\n")
 
 	problems, err := Digests(load(t, root))
@@ -88,7 +91,7 @@ func TestDigestsHoldsTheAssetToItsRelease(t *testing.T) {
 	expect(t, problems, "src/tool/digests.txt: "+stale+" needs the asset of its release v1.2.3")
 }
 
-// A digests file beside a script that declares no GitHub digests asks for the declaration.
+// A digests file beside a script that verifies another way asks for the declaration.
 func TestDigestsAsksForTheDeclaration(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, root, "src/tool/devcontainer-feature.json", `{"id": "tool"}`)
@@ -103,12 +106,12 @@ func TestDigestsAsksForTheDeclaration(t *testing.T) {
 	expect(t, problems, `src/tool/digests.txt: needs digests="github <owner>/<repo>" in install.sh`)
 }
 
-// releaseAPI serves the example release with the given digest for its asset.
+// releaseAPI serves the fixture release with the given digest for its asset.
 func releaseAPI(t *testing.T, digest string) *httptest.Server {
 	t.Helper()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Answer the example release alone
-		if r.URL.Path != "/repos/example/tool/releases/tags/v1.2.3" {
+		// Answer the fixture release alone
+		if r.URL.Path != "/repos/"+fixture.Owner+"/tool/releases/tags/v1.2.3" {
 			http.NotFound(w, r)
 			return
 		}
@@ -160,7 +163,7 @@ func TestRemoteDigestsNamesAndWritesADifferentDigest(t *testing.T) {
 	}
 }
 
-// An asset GitHub records no digest for is named.
+// An asset whose digest GitHub leaves unrecorded is named.
 func TestRemoteDigestsNamesAnAssetWithoutADigest(t *testing.T) {
 	root := t.TempDir()
 	digestsFeature(t, root, "1.2.3", "1.2.3", sumA+"  "+asset+"\n")

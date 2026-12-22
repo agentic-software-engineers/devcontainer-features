@@ -128,7 +128,7 @@ func runDigests(args []string, stdout, stderr io.Writer) int {
 		root = flags.Arg(0)
 	}
 	base := os.Getenv("GITHUB_API_URL")
-	// Reach GitHub's own API when the environment names none
+	// Reach GitHub's own API by default
 	if base == "" {
 		base = "https://api.github.com"
 	}
