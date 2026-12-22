@@ -89,6 +89,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	digestProblems, err := check.Digests(features)
+	// Name the error and stop with status 1
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
