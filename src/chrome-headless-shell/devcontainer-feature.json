@@ -1,6 +1,6 @@
 {
   "id": "chrome-headless-shell",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "name": "Chrome Headless Shell",
   "description": "A headless Chrome build for browser automation and rendering.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/chrome-headless-shell",

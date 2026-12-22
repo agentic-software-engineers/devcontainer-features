@@ -1,6 +1,6 @@
 {
   "id": "python",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "name": "Python",
   "description": "The Python programming language through uv, with python, uv and uvx for running code and managing packages.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/python",
