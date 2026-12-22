@@ -235,6 +235,21 @@
     },
     {
       "customType": "regex",
+      "description": "Keep the pinned Lean release in its test on the newest release.",
+      "managerFilePatterns": [
+        "/^test/lean/scenarios\\.json$/",
+        "/^test/lean/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "\"version\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
+        "LEAN=\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "leanprover/lean4",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned Mistral Vibe release in its test on the newest release the package index publishes.",
       "managerFilePatterns": [
         "/^test/mistral-vibe/scenarios\\.json$/",
