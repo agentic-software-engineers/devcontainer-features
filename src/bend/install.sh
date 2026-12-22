@@ -35,7 +35,7 @@ post_install() {
   fi
 }
 
-# Confirm the tool runs for the dev user, without its daily look for a newer release.
+# Confirm the tool runs for the dev user, with its daily look for a newer release switched off.
 confirm() {
   as_user "BEND_NO_TELEMETRY=1 bend version"
 }

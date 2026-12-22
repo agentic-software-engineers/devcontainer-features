@@ -31,7 +31,7 @@ init_state() {
       echo "bend: $link already links to $target, leaving it in place" >&2
     fi
   elif [ ! -e "$link" ]; then
-    # Link a home the tool has not created yet
+    # Link a home the tool creates later
     ln -sfn "$STATE_DIR" "$link"
   elif [ -d "$link" ] && [ -z "$(ls -A "$link")" ]; then
     # Replace an empty home with the link

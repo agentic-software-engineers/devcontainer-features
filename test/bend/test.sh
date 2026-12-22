@@ -16,7 +16,7 @@ check "bend installed in its own tree" bash -c 'case "$(readlink -f /usr/local/b
 check "the library beside the binary" test -f /opt/bend/bend2/base.bend
 check "the guide prints" bash -lc "bend guide | grep -q ."
 
-# A program using Base alone checks and runs without the network.
+# A program using Base alone checks and runs offline.
 project="$(mktemp -d)"
 printf 'import Base\n\ndef main() -> IO(Unit):\n  do IO<Unit>:\n    IO.print("Hello, world!")\n' > "$project/hello.bend"
 check "a program checks and runs" bash -lc "cd '$project' && bend hello.bend | grep -qx 'Hello, world!'"
@@ -24,7 +24,7 @@ check "a program checks and runs" bash -lc "cd '$project' && bend hello.bend | g
 # The tree belongs to root, so the tool stays at the release the build installed.
 check "the tree belongs to root" bash -c '[ "$(stat -c %U /opt/bend)" = root ]'
 
-# The tool's home keeps the vendor default when no state dir is set.
+# The tool's home keeps the vendor default while the state dir stays unset.
 check "home left at the vendor default" bash -c '[ ! -L "$HOME/.bend" ]'
 
 # Report the results

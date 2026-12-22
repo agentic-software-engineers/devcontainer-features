@@ -17,10 +17,10 @@ check "home is a link to the state dir" \
 # Run the hook here, as a create does
 /usr/local/libexec/antigravity-cli/init.sh
 
-# The hook links the tool's home at the state dir and writes no settings of its own.
+# The hook links the tool's home at the state dir and leaves the settings to the tool.
 check "home linked at the state dir" \
   bash -c '[ -L "$HOME/.gemini" ] && [ "$(readlink -f "$HOME/.gemini")" = /home/ubuntu/.local/state/antigravity-cli ]'
-check "the hook writes no settings" test ! -e /home/ubuntu/.local/state/antigravity-cli/antigravity-cli/settings.json
+check "the hook leaves the settings to the tool" test ! -e /home/ubuntu/.local/state/antigravity-cli/antigravity-cli/settings.json
 check "state dir private to the dev user" \
   bash -c '[ -z "$(find /home/ubuntu/.local/state/antigravity-cli -maxdepth 0 -perm /g+rwx,o+rwx)" ]'
 check "writes to the home land in the state dir" \

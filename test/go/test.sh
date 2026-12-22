@@ -15,7 +15,7 @@ for cmd in go gofmt; do
 done
 check "go finds its own root" bash -lc '[ "$(go env GOROOT)" = /opt/go ]'
 
-# A program using the standard library alone builds and runs without the network.
+# A program using the standard library alone builds and runs offline.
 project="$(mktemp -d)"
 printf 'package main\n\nimport "fmt"\n\nfunc main() { fmt.Println("hello from go") }\n' > "$project/main.go"
 check "a program builds and runs" bash -lc "cd '$project' && go run main.go | grep -qx 'hello from go'"
