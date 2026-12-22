@@ -74,6 +74,29 @@ func TestDigestsHoldsEachLineToThePinnedRelease(t *testing.T) {
 		"src/tool/digests.txt: "+older+" needs the pinned release 1.2.3")
 }
 
+// A further download's digest holds to the release its install script pins.
+func TestDigestsHoldsAFurtherDownloadToItsPin(t *testing.T) {
+	root := t.TempDir()
+	helper := "https://github.com/example/helper/releases/download/v0.4.0/helper-linux-amd64.tar.gz"
+	digestsFeature(t, root, "1.2.3", "1.2.3", sumA+"  "+asset+"\n"+sumB+"  "+helper+"\n")
+
+	problems, err := Digests(load(t, root))
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, problems, `src/tool/digests.txt: `+helper+` needs its release "v0.4.0" pinned in install.sh`)
+
+	writeFile(t, root, "src/tool/install.sh",
+		"VERSION=\"$(option VERSION 1.2.3)\"\nHELPER_VERSION=\"v0.4.0\"\nresolve_version() {\n  digests=\"github example/tool\"\n}\n")
+	problems, err = Digests(load(t, root))
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, problems)
+}
+
 // An asset name that carries another version than its release is named.
 func TestDigestsHoldsTheAssetToItsRelease(t *testing.T) {
 	root := t.TempDir()

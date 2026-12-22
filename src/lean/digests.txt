@@ -1,0 +1,4 @@
+bcbd317af7c5b6a14c55cbaa601045f4bd2513ec36ae38cc0764bd894e270695  https://github.com/leanprover/elan/releases/download/v4.5.0/elan-aarch64-unknown-linux-gnu.tar.gz
+797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1  https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux.tar.zst
+58a922df91f3ffb084639f0cacc2cf370716c520a41d26c2a4da7e22fc31078f  https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux_aarch64.tar.zst

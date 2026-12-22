@@ -315,6 +315,68 @@
     },
     {
       "customType": "regex",
+      "description": "Move Lean's committed linux digest to the newest release, naming the asset by the version without its v.",
+      "managerFilePatterns": [
+        "/^src/lean/digests\\.txt$/"
+      ],
+      "matchStrings": [
+        "(?<currentDigest>[a-f0-9]{64})  https://github\\.com/(?<depName>leanprover/lean4)/releases/download/(?<currentValue>v[^/\\s]+)/lean-[^/\\s]+-linux\\.tar\\.zst"
+      ],
+      "datasourceTemplate": "github-release-attachments",
+      "autoReplaceStringTemplate": "{{newDigest}}  https://github.com/{{depName}}/releases/download/{{newValue}}/lean-{{{replace '^v' '' newValue}}}-linux.tar.zst"
+    },
+    {
+      "customType": "regex",
+      "description": "Move Lean's committed linux_aarch64 digest to the newest release, naming the asset by the version without its v.",
+      "managerFilePatterns": [
+        "/^src/lean/digests\\.txt$/"
+      ],
+      "matchStrings": [
+        "(?<currentDigest>[a-f0-9]{64})  https://github\\.com/(?<depName>leanprover/lean4)/releases/download/(?<currentValue>v[^/\\s]+)/lean-[^/\\s]+-linux_aarch64\\.tar\\.zst"
+      ],
+      "datasourceTemplate": "github-release-attachments",
+      "autoReplaceStringTemplate": "{{newDigest}}  https://github.com/{{depName}}/releases/download/{{newValue}}/lean-{{{replace '^v' '' newValue}}}-linux_aarch64.tar.zst"
+    },
+    {
+      "customType": "regex",
+      "description": "Move elan's committed digests to the newest release.",
+      "managerFilePatterns": [
+        "/^src/lean/digests\\.txt$/"
+      ],
+      "matchStrings": [
+        "(?<currentDigest>[a-f0-9]{64})  https://github\\.com/(?<depName>leanprover/elan)/releases/download/(?<currentValue>[^/\\s]+)/\\S+"
+      ],
+      "datasourceTemplate": "github-release-attachments"
+    },
+    {
+      "customType": "regex",
+      "description": "Keep the pinned default Lean release on the newest release.",
+      "managerFilePatterns": [
+        "/^src/lean/devcontainer-feature\\.json$/",
+        "/^src/lean/install\\.sh$/"
+      ],
+      "matchStrings": [
+        "\"default\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
+        "option VERSION (?<currentValue>\\d+\\.\\d+\\.\\d+)\\)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "leanprover/lean4",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Keep the pinned elan release that installs Lean on the newest release.",
+      "managerFilePatterns": [
+        "/^src/lean/install\\.sh$/"
+      ],
+      "matchStrings": [
+        "ELAN_VERSION=\"(?<currentValue>v\\d+\\.\\d+\\.\\d+)\""
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "leanprover/elan"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned Lean release in its test on the newest release.",
       "managerFilePatterns": [
         "/^test/lean/scenarios\\.json$/",
@@ -531,6 +593,20 @@
         "bendlang/bend"
       ],
       "groupName": "bend release"
+    },
+    {
+      "description": "Move elan's pinned release and its digests in one pull request.",
+      "matchDepNames": [
+        "leanprover/elan"
+      ],
+      "groupName": "elan release"
+    },
+    {
+      "description": "Move lean's pinned default, its digests and its test pins in one pull request.",
+      "matchDepNames": [
+        "leanprover/lean4"
+      ],
+      "groupName": "lean release"
     }
   ]
 }

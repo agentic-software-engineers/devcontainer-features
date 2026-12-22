@@ -276,16 +276,16 @@ check_digest() {
   ( cd "$tmp" && printf '%s  %s\n' "$1" "$asset" | "$sum" -c - ) || die "checksum mismatch for $asset"
 }
 
-# Print the digest the feature committed for the download, the one its pinned release carries.
+# Print the digest the feature committed for a download, the one its pinned release carries.
 committed_digest() {
-  awk -v u="$url" '$2 == u { print $1; exit }' "$FEATURE_DIR/$DIGESTS_FILE" 2>/dev/null || true
+  awk -v u="$1" '$2 == u { print $1; exit }' "$FEATURE_DIR/$DIGESTS_FILE" 2>/dev/null || true
 }
 
-# Print the sha256 GitHub records for the download, read once from the release in its API, with the
-# build's token when it passes one. digests names the host and the repo: "github owner/repo".
+# Print the sha256 GitHub records for a download, read once from the release in its API, with the
+# build's token when it passes one. The source names the host and the repo: "github owner/repo".
 github_digest() {
-  local host repo release json digest
-  read -r host repo <<<"$digests"
+  local source="$1" url="$2" host repo release json digest
+  read -r host repo <<<"$source"
   [ "$host" = github ] && [ -n "$repo" ] || die "digests names its source as 'github owner/repo'"
   # Take the release tag from the download's address
   [[ "$url" =~ /releases/download/([^/]+)/[^/]+$ ]] || die "a GitHub digest needs a release download, as in $url"
@@ -300,6 +300,30 @@ github_digest() {
   [ -n "$digest" ] || die "the release $release predates GitHub's asset digests: $url"
   [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || die "GitHub's digest '$digest' sits outside sha256"
   printf '%s' "${digest#sha256:}"
+}
+
+# Print the digest a download checks against: the committed one, or the one GitHub records for it.
+release_digest() {
+  local source="$1" url="$2" digest
+  digest="$(committed_digest "$url")"
+  # Take the committed digest of the pinned release, and GitHub's for any other
+  if [ -n "$digest" ]; then
+    log "checking ${url##*/} against the committed digest" >&2
+  else
+    digest="$(github_digest "$source" "$url")" || exit 1
+    log "checking ${url##*/} against GitHub's digest of the asset" >&2
+  fi
+  printf '%s' "$digest"
+}
+
+# Download a further release file to the path and check it the way digests checks the release,
+# against the committed digest or the one GitHub records. The source names it: "github owner/repo".
+download_verified() {
+  local source="$1" url="$2" path="$3" digest
+  curl -fsSL "$url" -o "$path"
+  digest="$(release_digest "$source" "$url")" || exit 1
+  ( cd "$(dirname "$path")" && printf '%s  %s\n' "$digest" "$(basename "$path")" | sha256sum -c - >/dev/null ) \
+    || die "checksum mismatch for ${url##*/}"
 }
 
 # Download the release and verify it the one way the feature declared.
@@ -332,13 +356,7 @@ download_release() {
     check_digest "$(awk '{ print $1; exit }' "$tmp/$asset.sum")"
   elif [ -n "$digests" ]; then
     # Check the download against the committed digest, or against the one GitHub records
-    digest="$(committed_digest)"
-    if [ -n "$digest" ]; then
-      log "checking against the committed digest"
-    else
-      digest="$(github_digest)" || exit 1
-      log "checking against GitHub's digest of the asset"
-    fi
+    digest="$(release_digest "$digests" "$url")" || exit 1
     check_digest "$digest"
   else
     # Rely on HTTPS alone, as the feature declared
@@ -439,7 +457,7 @@ feature_main() {
 }
 
 # Keep the shared steps the same for every feature
-readonly -f option log die arch_name release_tag latest_release committed_digest github_digest apt_install untar tar_depth unpack link_bin write_file record as_user \
+readonly -f option log die arch_name release_tag latest_release committed_digest github_digest release_digest download_verified apt_install untar tar_depth unpack link_bin write_file record as_user \
   require_version \
   install_bin claim_state_dir check_digest \
   download_release check_floor write_profile install_hooks optional feature_main
