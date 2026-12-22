@@ -4,7 +4,7 @@ set -euo pipefail
 
 # Read the options, which the CLI uppercases: VERSION, STATEDIR
 FEATURE=antigravity-cli
-VERSION="$(option VERSION latest)"
+VERSION="$(option VERSION 1.6.1)"
 
 # Accept only options in the feature's format, before anything is installed
 require_version '^(latest|v?[0-9]+(\.[0-9]+){0,2})$'
@@ -15,7 +15,7 @@ PACKAGES+=(git)
 resolve_version() {
   tag="$(release_tag github google-antigravity/antigravity-cli "$VERSION" --bare)"
   url="https://github.com/google-antigravity/antigravity-cli/releases/download/$tag/agy_cli_linux_$(arch_name x86_64=x64 aarch64=arm64).tar.gz"
-  unverified="the GitHub release carries no checksums, and the vendor's manifest covers only the latest release"
+  digests="github google-antigravity/antigravity-cli"
 }
 
 # Install the binary on the PATH under the tool's command name, owned by root.

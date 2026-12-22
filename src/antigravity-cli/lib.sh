@@ -20,6 +20,8 @@ PACKAGES=(ca-certificates curl)
 HOOKS=()
 # Try this many of a request's newest releases for one whose download answers
 PROBED_RELEASES=3
+# Name the file of digests a feature commits for its pinned release, one "sha256  url" per line
+DIGESTS_FILE=digests.txt
 
 # Read an option the user set, or its default.
 option() {
@@ -274,15 +276,41 @@ check_digest() {
   ( cd "$tmp" && printf '%s  %s\n' "$1" "$asset" | "$sum" -c - ) || die "checksum mismatch for $asset"
 }
 
+# Print the digest the feature committed for the download, the one its pinned release carries.
+committed_digest() {
+  awk -v u="$url" '$2 == u { print $1; exit }' "$FEATURE_DIR/$DIGESTS_FILE" 2>/dev/null || true
+}
+
+# Print the sha256 GitHub records for the download, read once from the release in its API, with the
+# build's token when it passes one. digests names the host and the repo: "github owner/repo".
+github_digest() {
+  local host repo release json digest
+  read -r host repo <<<"$digests"
+  [ "$host" = github ] && [ -n "$repo" ] || die "digests names its source as 'github owner/repo'"
+  # Take the release tag from the download's address
+  [[ "$url" =~ /releases/download/([^/]+)/[^/]+$ ]] || die "a GitHub digest needs a release download, as in $url"
+  release="${BASH_REMATCH[1]}"
+  # Bring in the JSON reader for the API's answer
+  command -v jq >/dev/null || apt_install jq >&2
+  json="$(curl -fsSL -H 'Accept: application/vnd.github+json' \
+    ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} \
+    "${_FEATURE_TEST_API:-https://api.github.com}/repos/$repo/releases/tags/$release" 2>/dev/null)" \
+    || die "GitHub's API answered no release $release of $repo, a GITHUB_TOKEN raises its limit"
+  digest="$(jq -r --arg u "$url" '.assets[] | select(.browser_download_url == $u) | .digest // empty' <<<"$json")"
+  [ -n "$digest" ] || die "the release $release predates GitHub's asset digests: $url"
+  [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || die "GitHub's digest '$digest' sits outside sha256"
+  printf '%s' "${digest#sha256:}"
+}
+
 # Download the release and verify it the one way the feature declared.
 download_release() {
   local declared=0 kind digest
   # Count the ways of verifying the feature declared
-  for kind in "$checksums" "$checksum" "$unverified" "$delegated"; do
+  for kind in "$checksums" "$checksum" "$digests" "$unverified" "$delegated"; do
     # Count each way the feature fills in
     if [ -n "$kind" ]; then declared=$((declared + 1)); fi
   done
-  [ "$declared" -eq 1 ] || die "declare one of checksums, checksum, unverified or delegated"
+  [ "$declared" -eq 1 ] || die "declare one of checksums, checksum, digests, unverified or delegated"
   # Leave the download to the vendor's installer, which fetches and checks the program itself
   if [ -n "$delegated" ]; then
     log "delegating the download: $delegated"
@@ -302,6 +330,16 @@ download_release() {
     curl -fsSL "$checksum" -o "$tmp/$asset.sum"
     # Take the digest the file leads with, whether or not it names the asset too
     check_digest "$(awk '{ print $1; exit }' "$tmp/$asset.sum")"
+  elif [ -n "$digests" ]; then
+    # Check the download against the committed digest, or against the one GitHub records
+    digest="$(committed_digest)"
+    if [ -n "$digest" ]; then
+      log "checking against the committed digest"
+    else
+      digest="$(github_digest)" || exit 1
+      log "checking against GitHub's digest of the asset"
+    fi
+    check_digest "$digest"
   else
     # Rely on HTTPS alone, as the feature declared
     log "trusting the download over HTTPS: $unverified"
@@ -364,7 +402,7 @@ feature_main() {
   done
   claim_state_dir
   apt_install "${PACKAGES[@]}"
-  tag="" url="" asset="" checksums="" checksum="" unverified="" delegated=""
+  tag="" url="" asset="" checksums="" checksum="" digests="" unverified="" delegated=""
   resolve_version
   check_floor
   # Step past releases whose download is missing, for a request the tags resolve
@@ -376,7 +414,7 @@ feature_main() {
       die "none of the newest $PROBED_RELEASES releases for '$VERSION' offers its download, last $url"
     fi
     missing="$tag"
-    tag="" url="" checksums="" checksum="" unverified="" delegated=""
+    tag="" url="" checksums="" checksum="" digests="" unverified="" delegated=""
     resolve_version
     [ "$tag" != "$missing" ] || die "the release $tag for '$VERSION' offers no download yet: $url"
     check_floor
@@ -401,7 +439,7 @@ feature_main() {
 }
 
 # Keep the shared steps the same for every feature
-readonly -f option log die arch_name release_tag latest_release apt_install untar tar_depth unpack link_bin write_file record as_user \
+readonly -f option log die arch_name release_tag latest_release committed_digest github_digest apt_install untar tar_depth unpack link_bin write_file record as_user \
   require_version \
   install_bin claim_state_dir check_digest \
   download_release check_floor write_profile install_hooks optional feature_main

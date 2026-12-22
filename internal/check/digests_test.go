@@ -1,0 +1,171 @@
+package check
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+const (
+	// sumA and sumB are two well-formed sha256 digests.
+	sumA = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	sumB = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+	// asset is a release download of the example repository at v1.2.3.
+	asset = "https://github.com/example/tool/releases/download/v1.2.3/tool-linux-amd64.tar.gz"
+)
+
+// digestsFeature writes a feature that pins the given default, falls back to the given version in
+// its install script, declares GitHub digests of example/tool, and commits the given digests.
+func digestsFeature(t *testing.T, root, pinned, fallback, digests string) {
+	t.Helper()
+	writeFile(t, root, "src/tool/devcontainer-feature.json",
+		`{"id": "tool", "options": {"version": {"type": "string", "default": "`+pinned+`"}}}`)
+	writeFile(t, root, "src/tool/install.sh",
+		"VERSION=\"$(option VERSION "+fallback+")\"\nresolve_version() {\n  digests=\"github example/tool\"\n}\n")
+	// Commit the digests file when the case has one
+	if digests != "" {
+		writeFile(t, root, "src/tool/digests.txt", digests)
+	}
+}
+
+// A feature whose digests, script and default agree passes.
+func TestDigestsAcceptsAPinnedRelease(t *testing.T) {
+	root := t.TempDir()
+	digestsFeature(t, root, "1.2.3", "1.2.3", sumA+"  "+asset+"\n")
+
+	problems, err := Digests(load(t, root))
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, problems)
+}
+
+// A feature that declares GitHub digests asks for the file of its pinned release.
+func TestDigestsAsksForTheFile(t *testing.T) {
+	root := t.TempDir()
+	digestsFeature(t, root, "1.2.3", "1.2.3", "")
+
+	problems, err := Digests(load(t, root))
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, problems, "src/tool: needs digests.txt with the digests of its pinned release")
+}
+
+// A digest of another release, a line outside the form and a fallback of another version are named.
+func TestDigestsHoldsEachLineToThePinnedRelease(t *testing.T) {
+	root := t.TempDir()
+	older := strings.Replace(asset, "v1.2.3", "v1.2.2", 1)
+	digestsFeature(t, root, "1.2.3", "1.2.2", sumA+"  "+older+"\nnot a digest\n")
+
+	problems, err := Digests(load(t, root))
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, problems,
+		"src/tool/install.sh: needs option VERSION 1.2.3, the default its metadata pins",
+		`src/tool/digests.txt:2: needs "<sha256>  https://github.com/<owner>/<repo>/releases/download/<tag>/<asset>"`,
+		"src/tool/digests.txt: "+older+" needs the pinned release 1.2.3")
+}
+
+// A digests file beside a script that declares no GitHub digests asks for the declaration.
+func TestDigestsAsksForTheDeclaration(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, root, "src/tool/devcontainer-feature.json", `{"id": "tool"}`)
+	writeFile(t, root, "src/tool/install.sh", "unverified=\"HTTPS\"\n")
+	writeFile(t, root, "src/tool/digests.txt", sumA+"  "+asset+"\n")
+
+	problems, err := Digests(load(t, root))
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, problems, `src/tool/digests.txt: needs digests="github <owner>/<repo>" in install.sh`)
+}
+
+// releaseAPI serves the example release with the given digest for its asset.
+func releaseAPI(t *testing.T, digest string) *httptest.Server {
+	t.Helper()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Answer the example release alone
+		if r.URL.Path != "/repos/example/tool/releases/tags/v1.2.3" {
+			http.NotFound(w, r)
+			return
+		}
+		_, _ = w.Write([]byte(`{"assets": [{"browser_download_url": "` + asset + `", "digest": ` + digest + `}]}`))
+	}))
+	t.Cleanup(server.Close)
+	return server
+}
+
+// A committed digest that matches GitHub's passes.
+func TestRemoteDigestsAcceptsGitHubsDigest(t *testing.T) {
+	root := t.TempDir()
+	digestsFeature(t, root, "1.2.3", "1.2.3", sumA+"  "+asset+"\n")
+	server := releaseAPI(t, `"sha256:`+sumA+`"`)
+
+	problems, err := RemoteDigests(load(t, root), server.URL, "", false)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, problems)
+}
+
+// A committed digest that differs from GitHub's is named, and written over with write set.
+func TestRemoteDigestsNamesAndWritesADifferentDigest(t *testing.T) {
+	root := t.TempDir()
+	digestsFeature(t, root, "1.2.3", "1.2.3", sumA+"  "+asset+"\n")
+	server := releaseAPI(t, `"sha256:`+sumB+`"`)
+
+	problems, err := RemoteDigests(load(t, root), server.URL, "", false)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, problems, "src/tool/digests.txt: "+asset+" has the sha256 "+sumB+" on GitHub, run `go run ./cmd/features digests -write`")
+
+	problems, err = RemoteDigests(load(t, root), server.URL, "", true)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, problems)
+	data, err := os.ReadFile(filepath.Join(root, "src/tool/digests.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := string(data); got != sumB+"  "+asset+"\n" {
+		t.Errorf("digests.txt = %q", got)
+	}
+}
+
+// An asset GitHub records no digest for is named.
+func TestRemoteDigestsNamesAnAssetWithoutADigest(t *testing.T) {
+	root := t.TempDir()
+	digestsFeature(t, root, "1.2.3", "1.2.3", sumA+"  "+asset+"\n")
+	server := releaseAPI(t, "null")
+
+	problems, err := RemoteDigests(load(t, root), server.URL, "", false)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, problems, "src/tool/digests.txt: GitHub records no sha256 for "+asset)
+}
+
+// The repository's digests agree with its scripts and pinned defaults.
+func TestDigestsAcceptsTheRepository(t *testing.T) {
+	problems, err := Digests(load(t, filepath.Join("..", "..")))
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, problems)
+}

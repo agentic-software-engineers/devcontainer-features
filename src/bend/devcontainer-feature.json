@@ -7,8 +7,8 @@
   "options": {
     "version": {
       "type": "string",
-      "default": "latest",
-      "description": "Channel (latest), a release line (major or major.minor), or an exact version (major.minor.patch)."
+      "default": "2.0.41",
+      "description": "An exact version (major.minor.patch), pinned to 2.0.41 by default and checked against its committed digest, or the channel (latest) or a release line (major or major.minor), checked against GitHub's digest."
     },
     "stateDir": {
       "type": "string",
@@ -19,6 +19,13 @@
   "customizations": {
     "o3s": {
       "build": [
+        {
+          "name": "api.github.com",
+          "ports": [
+            443
+          ],
+          "description": "Release digests for a version other than the pinned one"
+        },
         {
           "name": "archive.ubuntu.com",
           "ports": [
