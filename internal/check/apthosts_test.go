@@ -4,6 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/agentic-software-engineers/devcontainer-features/internal/fixture"
 )
 
 // aptHosts writes the library's apt hosts and one feature that sources the library, with the given
@@ -11,7 +13,7 @@ import (
 func aptHosts(t *testing.T, root, build string) {
 	t.Helper()
 	writeFile(t, root, "lib/apt-hosts.json", `[
-	  { "name": "archive.example.com", "ports": [80], "description": "Packages apt installs" } ]`)
+	  { "name": "`+fixture.AptHost+`", "ports": [80], "description": "Packages apt installs" } ]`)
 	writeFile(t, root, "src/tool/install.sh", ". \"$(dirname \"$0\")/lib.sh\"\n")
 	writeFile(t, root, "src/tool/devcontainer-feature.json",
 		`{ "id": "tool", "customizations": { "o3s": { "build": `+build+`, "run": [] } } }`)
@@ -22,15 +24,17 @@ func aptHosts(t *testing.T, root, build string) {
 func TestSyncAptHostsMergesTheBuildList(t *testing.T) {
 	root := t.TempDir()
 	aptHosts(t, root, `[
-	  { "name": "zeta.example.com", "ports": [443], "description": "Release downloads" },
-	  { "name": "archive.example.com", "ports": [8080], "description": "An earlier apt host" } ]`)
+	  { "name": "`+fixture.LastHost+`", "ports": [443], "description": "Release downloads" },
+	  { "name": "`+fixture.AptHost+`", "ports": [8080], "description": "An earlier apt host" } ]`)
 	hosts, err := ReadAptHosts(root)
+	// Stop the test when its setup fails
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	err = SyncAptHosts(load(t, root), hosts)
 
+	// Stop the test when its setup fails
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,14 +45,14 @@ func TestSyncAptHostsMergesTheBuildList(t *testing.T) {
     "o3s": {
       "build": [
         {
-          "name": "archive.example.com",
+          "name": "` + fixture.AptHost + `",
           "ports": [
             80
           ],
           "description": "Packages apt installs"
         },
         {
-          "name": "zeta.example.com",
+          "name": "` + fixture.LastHost + `",
           "ports": [
             443
           ],
@@ -60,6 +64,7 @@ func TestSyncAptHostsMergesTheBuildList(t *testing.T) {
   }
 }
 `
+	// Report a result that differs from the expected one
 	if string(data) != want {
 		t.Errorf("metadata = %s\nwant %s", data, want)
 	}
@@ -70,6 +75,7 @@ func TestAptHostsNamesABuildListTheSyncCompletes(t *testing.T) {
 	root := t.TempDir()
 	aptHosts(t, root, `[]`)
 	hosts, err := ReadAptHosts(root)
+	// Stop the test when its setup fails
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,6 +85,7 @@ func TestAptHostsNamesABuildListTheSyncCompletes(t *testing.T) {
 	after, _ := AptHosts(load(t, root), hosts)
 
 	expect(t, before, "src/tool/devcontainer-feature.json: run `go run ./cmd/features sync` to add the apt hosts to its build list")
+	// Stop the test when its setup fails
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,12 +98,14 @@ func TestAptHostsLeavesOtherFeatures(t *testing.T) {
 	aptHosts(t, root, `[]`)
 	writeFile(t, root, "src/tool/install.sh", "echo plain\n")
 	hosts, err := ReadAptHosts(root)
+	// Stop the test when its setup fails
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	problems, err := AptHosts(load(t, root), hosts)
 
+	// Stop the test when its setup fails
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -107,12 +116,14 @@ func TestAptHostsLeavesOtherFeatures(t *testing.T) {
 func TestAptHostsAcceptsTheRepository(t *testing.T) {
 	root := filepath.Join("..", "..")
 	hosts, err := ReadAptHosts(root)
+	// Stop the test when its setup fails
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	problems, err := AptHosts(load(t, root), hosts)
 
+	// Stop the test when its setup fails
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,9 +134,9 @@ func TestAptHostsAcceptsTheRepository(t *testing.T) {
 func TestReadAptHostsNamesEachMissingField(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, root, "lib/apt-hosts.json", `[
-	  { "name": "archive.example.com", "ports": [80], "description": "Packages apt installs" },
-	  { "name": "security.example.com", "ports": [] },
-	  "mirror.example.com" ]`)
+	  { "name": "`+fixture.AptHost+`", "ports": [80], "description": "Packages apt installs" },
+	  { "name": "`+fixture.SecurityHost+`", "ports": [] },
+	  "`+fixture.MirrorHost+`" ]`)
 
 	_, err := ReadAptHosts(root)
 
@@ -134,6 +145,7 @@ func TestReadAptHostsNamesEachMissingField(t *testing.T) {
 		"lib/apt-hosts.json: [2] needs a name\n" +
 		"lib/apt-hosts.json: [2] needs a ports\n" +
 		"lib/apt-hosts.json: [2] needs a description"
+	// Report a result that differs from the expected one
 	if err == nil || err.Error() != want {
 		t.Errorf("ReadAptHosts error = %v\nwant %s", err, want)
 	}

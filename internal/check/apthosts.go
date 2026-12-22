@@ -19,10 +19,12 @@ const AptHostsFile = "lib/apt-hosts.json"
 // ReadAptHosts reads the apt hosts the library declares.
 func ReadAptHosts(root string) ([]any, error) {
 	data, err := os.ReadFile(filepath.Join(root, AptHostsFile))
+	// Hand back an apt hosts file that fails to read
 	if err != nil {
 		return nil, err
 	}
 	value, err := feature.DecodeValue(data)
+	// Hand the error back with what it concerns
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", AptHostsFile, err)
 	}
@@ -86,6 +88,7 @@ func AptHosts(features []feature.Feature, hosts []any) ([]string, error) {
 			continue
 		}
 		synced, err := withAptHosts(f, hosts)
+		// Hand back metadata that fails to take the apt hosts
 		if err != nil {
 			return nil, err
 		}
@@ -106,9 +109,11 @@ func SyncAptHosts(features []feature.Feature, hosts []any) error {
 			continue
 		}
 		synced, err := withAptHosts(f, hosts)
+		// Hand back metadata that fails to take the apt hosts
 		if err != nil {
 			return err
 		}
+		// Hand back metadata that fails to write
 		if err := os.WriteFile(filepath.Join(f.Dir, feature.MetadataFile), synced, 0o644); err != nil {
 			return err
 		}
@@ -120,6 +125,7 @@ func SyncAptHosts(features []feature.Feature, hosts []any) error {
 // loaded feature as it is.
 func withAptHosts(f feature.Feature, hosts []any) ([]byte, error) {
 	metadata, err := feature.Decode(f.Raw)
+	// Hand the error back with what it concerns
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", f.Path, err)
 	}

@@ -12,7 +12,7 @@ check "blender version" bash -lc "blender --version"
 check "blender installed in its own tree" test -x /opt/blender/blender
 check "blender linked onto the PATH" bash -c "[ \"\$(readlink -f /usr/local/bin/blender)\" = /opt/blender/blender ]"
 
-# A script runs in the background, without a display.
+# A script runs headless in the background.
 check "blender runs a script headless" bash -lc "blender --background --factory-startup --python-expr 'import bpy; print(\"scene:\", bpy.context.scene.name)' 2>&1 | grep -qF 'scene: Scene'"
 
 # A scene exports to glTF, the format a browser loads.

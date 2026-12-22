@@ -28,7 +28,7 @@ check "update checks left at the vendor default" bash -lc '[ -z "${VIBE_ENABLE_U
 # Telemetry keeps the vendor default, which the environment hardens through its variables.
 check "telemetry left at the vendor default" bash -lc '[ -z "${VIBE_ENABLE_TELEMETRY:-}" ]'
 
-# The tool's home keeps the vendor default when no state dir is set.
+# The tool's home keeps the vendor default while the state dir stays unset.
 check "home left at the vendor default" bash -lc '[ -z "${VIBE_HOME:-}" ]'
 
 # Report the results

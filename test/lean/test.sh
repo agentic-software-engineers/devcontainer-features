@@ -13,18 +13,18 @@ check "lean version" bash -lc "lean --version"
 # The toolchain lives in its own tree, its commands linked onto the PATH.
 check "lake links into the lean tree" bash -c 'case "$(readlink -f "$(command -v lake)")" in /opt/lean/*) ;; *) exit 1;; esac'
 check "the container names the toolchains' home" bash -c '[ "$ELAN_HOME" = /opt/lean ]'
-check "a process without the profile runs lake" bash --noprofile --norc -c 'lake --version'
-check "the home holds none of the toolchain" bash -c '[ ! -e "$HOME/.elan" ]'
+check "a process that skips the profile runs lake" bash --noprofile --norc -c 'lake --version'
+check "the toolchain stays out of the home" bash -c '[ ! -e "$HOME/.elan" ]'
 
-# The toolchain sits where elan keeps the release it names, so elan runs it without a download.
+# The toolchain sits where elan keeps the release it names, so elan runs it straight from there.
 check "elan holds the toolchain as installed" bash -lc 'elan toolchain list | grep -q "^leanprover/lean4:v"'
 check "the toolchain sits in elan's own place" bash -c 'ls -d /opt/lean/toolchains/leanprover--lean4---v* >/dev/null'
 
-# A package using the core library alone builds and runs without the network.
+# A package using the core library alone builds and runs offline.
 project="$(mktemp -d)"
 check "a new package builds and runs" bash -lc "cd '$project' && lake new hello && cd hello && lake build && .lake/build/bin/hello | grep -qx 'Hello, world!'"
 
-# The feature keeps the build caches at their defaults when no state dir is set.
+# The feature keeps the build caches at their defaults while the state dir stays unset.
 check "lake's cache left at its default" bash -lc '[ -z "${LAKE_CACHE_DIR:-}" ]'
 check "mathlib's cache left at its default" bash -lc '[ -z "${MATHLIB_CACHE_DIR:-}" ]'
 

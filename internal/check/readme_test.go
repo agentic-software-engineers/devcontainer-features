@@ -4,6 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/agentic-software-engineers/devcontainer-features/internal/fixture"
 )
 
 // described writes a feature's metadata with its description and icon field, and its README row
@@ -44,7 +46,7 @@ func TestReadmeNamesADifferentDescription(t *testing.T) {
 func TestReadmeAcceptsTheNamedMark(t *testing.T) {
 	root := t.TempDir()
 	described(t, root, "tool", "A tool for examples.", "A tool for examples.",
-		`<img src="https://cdn.simpleicons.org/example/_/white" alt="" width="40">`, "example")
+		`<img src="https://cdn.simpleicons.org/`+fixture.Icon+`/_/white" alt="" width="40">`, fixture.Icon)
 
 	problems := Readme(root, load(t, root))
 
@@ -55,7 +57,7 @@ func TestReadmeAcceptsTheNamedMark(t *testing.T) {
 func TestReadmeNamesAnotherImage(t *testing.T) {
 	root := t.TempDir()
 	described(t, root, "tool", "A tool for examples.", "A tool for examples.",
-		`<img src="https://example.com/tool.svg" alt="" width="40">`, "")
+		`<img src="https://`+fixture.Host+`/tool.svg" alt="" width="40">`, "")
 
 	problems := Readme(root, load(t, root))
 
@@ -66,7 +68,7 @@ func TestReadmeNamesAnotherImage(t *testing.T) {
 func TestReadmeNamesAnotherMark(t *testing.T) {
 	root := t.TempDir()
 	described(t, root, "tool", "A tool for examples.", "A tool for examples.",
-		`<img src="https://cdn.simpleicons.org/example" alt="" width="40">`, "other")
+		`<img src="https://cdn.simpleicons.org/`+fixture.Icon+`" alt="" width="40">`, "other")
 
 	problems := Readme(root, load(t, root))
 
@@ -77,6 +79,7 @@ func TestReadmeNamesAnotherMark(t *testing.T) {
 func TestReadmeAsksForARow(t *testing.T) {
 	root := t.TempDir()
 	described(t, root, "tool", "A tool.", "A tool.", "", "")
+	// Stop the test when its setup fails
 	if err := os.WriteFile(filepath.Join(root, "README.md"), nil, 0o644); err != nil {
 		t.Fatal(err)
 	}

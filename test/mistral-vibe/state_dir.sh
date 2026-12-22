@@ -19,8 +19,8 @@ check "the folders above the state dir belong to the dev user" bash -c '[ "$(sta
 # The tool's home points at the state dir.
 check "VIBE_HOME exported" bash -lc '[ "$VIBE_HOME" = /home/ubuntu/.local/state/mistral-vibe ]'
 
-# The hook prepares the state dir alone and writes no config into it.
-check "the hook writes no config" test ! -e /home/ubuntu/.local/state/mistral-vibe/config.toml
+# The hook prepares the state dir alone and leaves its config to the tool.
+check "the hook leaves the config to the tool" test ! -e /home/ubuntu/.local/state/mistral-vibe/config.toml
 
 # The hook keeps the state dir private to the dev user.
 check "state dir private to the dev user" \

@@ -33,6 +33,7 @@ func TestCopiesPairsEachSharedScript(t *testing.T) {
 		{"lib/hook.sh", "src/tool/hook.sh"},
 		{"lib/state-dir.sh", "src/tool/state-dir.sh"},
 	}
+	// Report a result that differs from the expected one
 	if !slices.Equal(copies, want) {
 		t.Errorf("copies = %v\nwant %v", copies, want)
 	}
@@ -51,6 +52,7 @@ func TestCopiesNamesAnUnsourcedCopy(t *testing.T) {
 
 	copies, problems := Copies(load(t, root))
 
+	// Report a result that differs from the expected one
 	if len(copies) != 0 {
 		t.Errorf("copies = %v, want none", copies)
 	}
@@ -71,10 +73,12 @@ func TestDriftNamesACopyTheSyncMatches(t *testing.T) {
 	after := Drift(root, copies)
 
 	expect(t, before, "src/tool/lib.sh: run `go run ./cmd/features sync` to match lib/lib.sh")
+	// Stop the test when its setup fails
 	if err != nil {
 		t.Fatal(err)
 	}
 	expect(t, after)
+	// Report a result that differs from the expected one
 	if data, _ := os.ReadFile(filepath.Join(root, "src/tool/lib.sh")); string(data) != "# library\n" {
 		t.Errorf("copy = %q, want the library", data)
 	}

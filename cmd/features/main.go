@@ -41,16 +41,19 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	root := "."
+	// Take the root the command names, or the working directory
 	if len(args) == 2 {
 		root = args[1]
 	}
 
 	features, err := feature.Load(root)
+	// Name the error and stop with status 1
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
 	hosts, err := check.ReadAptHosts(root)
+	// Name the error and stop with status 1
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
@@ -59,10 +62,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 
 	// Write the generated parts in sync mode
 	if args[0] == "sync" {
+		// Name the error and stop with status 1
 		if err := check.SyncCopies(root, copies); err != nil {
 			fmt.Fprintln(stderr, err)
 			return 1
 		}
+		// Name the error and stop with status 1
 		if err := check.SyncAptHosts(features, hosts); err != nil {
 			fmt.Fprintln(stderr, err)
 			return 1
@@ -72,11 +77,13 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 
 	aptProblems, err := check.AptHosts(features, hosts)
+	// Name the error and stop with status 1
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
 	renovateProblems, err := check.Renovate(root)
+	// Name the error and stop with status 1
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1

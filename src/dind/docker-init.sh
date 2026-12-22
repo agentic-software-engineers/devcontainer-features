@@ -32,8 +32,8 @@ nri_engine() {
   [ -n "$major" ] && { [ "$major" -gt 29 ] || { [ "$major" -eq 29 ] && [ "$minor" -ge 2 ]; }; }
 }
 
-# Report whether a user namespace confines the container's root, so root inside is no root on the
-# host.
+# Report whether a user namespace confines the container's root, so root inside maps to a plain
+# user on the host.
 confined() {
   [ "$(awk '$1 == 0 { print $2 }' /proc/self/uid_map)" != 0 ]
 }
@@ -44,7 +44,7 @@ if [ "$MODE" = auto ]; then
   # Pick rootful for a privileged root that a user namespace confines
   if privileged && confined; then MODE=rootful; else MODE=rootless; fi
 fi
-# Keep a rootful daemon down in a container without the privileges, and say why
+# Keep a rootful daemon down in a container short of the privileges, and say why
 if [ "$MODE" = rootful ] && ! privileged; then
   echo "dind: rootful mode needs a privileged container runtime, the daemon stays down" | tee "$LOG" >&2
   # Hand off to the container command, where there is one
@@ -133,7 +133,7 @@ else
   # Keep the store and the settings at the system's own paths
   mkdir -p "$DATA_ROOT"
   CONFIG=/etc/docker/daemon.json
-  # Take the state dir's settings while the system config dir holds none.
+  # Take the state dir's settings while the system config dir is empty.
   if [ ! -f "$CONFIG" ] && [ -n "$STATE_DIR" ]; then CONFIG="$STATE_DIR/daemon.json"; fi
 fi
 
@@ -154,7 +154,7 @@ start_dockerd() {
       if nri_engine; then
         flags+=(--nri-opts=enable=true)
       else
-        # Start without the plugins and name the release that runs them
+        # Start with the plugins off and name the release that runs them
         echo "dind: NRI plugins run on Engine 29.2 and later, the daemon starts without them" >&2
       fi
     fi
