@@ -115,45 +115,11 @@ jobs:
         run: |
           npm ci --prefix .github/tools --ignore-scripts --no-audit --no-fund
           echo "$GITHUB_WORKSPACE/.github/tools/node_modules/.bin" >> "$GITHUB_PATH"
-      # Serve a real Incus server on the runner, which the client in the test container connects
-      # to over mTLS with a trust token.
+      # Serve a real Incus server on the runner for the client in the test container.
       - name: "Serve Incus on ${{ matrix.runner }}"
         # Start the server for the Incus feature, the one client that drives it.
         if: ${{ matrix.feature == 'incus' }}
-        env:
-          ZABBLY_FINGERPRINT: 4EFC590696CB15B87C73A3AD82CC8797C838DCFD
-        run: |
-          set -euo pipefail
-
-          # Trust the package key that carries the published fingerprint.
-          sudo mkdir -p /etc/apt/keyrings
-          curl -fsSL https://pkgs.zabbly.com/key.asc -o "$RUNNER_TEMP/zabbly.asc"
-          keys="$(gpg --show-keys --with-colons "$RUNNER_TEMP/zabbly.asc")"
-          [ "$(grep -c '^pub:' <<<"$keys")" = 1 ]
-          grep -qx "fpr:::::::::${ZABBLY_FINGERPRINT}:" <<<"$keys"
-          sudo install -m 0644 "$RUNNER_TEMP/zabbly.asc" /etc/apt/keyrings/zabbly.asc
-
-          # Install the server from the stable repository.
-          sudo tee /etc/apt/sources.list.d/zabbly-incus-stable.sources > /dev/null <<EOF
-          Enabled: yes
-          Types: deb
-          URIs: https://pkgs.zabbly.com/incus/stable
-          Suites: $(. /etc/os-release && echo "${VERSION_CODENAME}")
-          Components: main
-          Architectures: $(dpkg --print-architecture)
-          Signed-By: /etc/apt/keyrings/zabbly.asc
-          EOF
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends incus
-
-          # Listen on every IPv4 address, so the token names the Docker bridge the container reaches.
-          sudo incus admin init --auto --network-address=0.0.0.0 --network-port=8443
-
-          # Hand the test container a single-use trust token through the scenario folder.
-          mkdir -p test/incus/real_server
-          sudo incus config trust add --quiet ci-client > test/incus/real_server/token
-          echo "Token addresses:"
-          base64 -d test/incus/real_server/token | jq -r '.addresses[]'
+        run: bash test/incus/real_server/setup.sh
       - name: "Test ${{ matrix.feature }} on ${{ matrix.runner }}"
         env:
           FEATURE: ${{ matrix.feature }}
