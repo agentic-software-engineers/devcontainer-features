@@ -1065,7 +1065,7 @@ echo "$sum  file://$SANDBOX/gh/$OWNER/tool/releases/download/v1.2.3/tool-v1.2.3-
 
 run GH="$SANDBOX/gh"
 
-check "a pinned release installs against the digest the feature commits" bash -c "grep -qF 'tool: checking against the committed digest' '$SANDBOX/out' && [ -x '$SANDBOX/root/usr/local/bin/tool' ]"
+check "a pinned release installs against the digest the feature commits" bash -c "grep -qF 'tool: checking tool-v1.2.3-linux-amd64.tar.gz against the committed digest' '$SANDBOX/out' && [ -x '$SANDBOX/root/usr/local/bin/tool' ]"
 
 # A committed digest that differs from the download stops the install.
 sandbox; github_release null; feature <<<"$(digests_body)"
@@ -1081,7 +1081,7 @@ github_release "\"sha256:$sum\""; feature <<<"$(digests_body)"
 
 run GH="$SANDBOX/gh"
 
-check "another release installs against the digest GitHub records for its asset" bash -c "grep -qF \"tool: checking against GitHub's digest of the asset\" '$SANDBOX/out' && [ -x '$SANDBOX/root/usr/local/bin/tool' ]"
+check "another release installs against the digest GitHub records for its asset" bash -c "grep -qF \"tool: checking tool-v1.2.3-linux-amd64.tar.gz against GitHub's digest of the asset\" '$SANDBOX/out' && [ -x '$SANDBOX/root/usr/local/bin/tool' ]"
 
 # A release from before GitHub's asset digests stops with its tag, in one message.
 sandbox; github_release null; feature <<<"$(digests_body)"
@@ -1096,6 +1096,26 @@ sandbox; github_release null; rm "$SANDBOX/api/repos/$OWNER/tool/releases/tags/v
 run GH="$SANDBOX/gh"
 
 check "a release the API leaves unanswered stops and names the token" has "tool: GitHub's API answered no release v1.2.3 of $OWNER/tool, a GITHUB_TOKEN raises its limit"
+
+# A further download checks against its committed digest, and stops on one that differs.
+sandbox; github_release null; feature <<<"resolve_version() { tag=v1.2.3; url=\"\$REL/\$tag/tool-\$tag-linux-amd64.tar.gz\"; unverified=test; }
+install_program() {
+  download_verified 'github $OWNER/tool' \"file://\$GH/$OWNER/tool/releases/download/v1.2.3/tool-v1.2.3-linux-amd64.tar.gz\" \"\$tmp/extra.tar.gz\"
+  echo extra-ok
+}
+feature_main"
+sum="$(sha256sum "$SANDBOX/release/v1.2.3/tool-v1.2.3-linux-amd64.tar.gz" | cut -d' ' -f1)"
+echo "$sum  file://$SANDBOX/gh/$OWNER/tool/releases/download/v1.2.3/tool-v1.2.3-linux-amd64.tar.gz" > "$SANDBOX/feature/digests.txt"
+
+run GH="$SANDBOX/gh"
+
+check "a further download checks against its committed digest" has "extra-ok"
+
+sed -i "s/^$sum/$(printf '0%.0s' {1..64})/" "$SANDBOX/feature/digests.txt"
+
+run GH="$SANDBOX/gh"
+
+check "a further download stops on a digest that differs" bash -c "grep -qF 'tool: checksum mismatch for tool-v1.2.3-linux-amd64.tar.gz' '$SANDBOX/out' && ! grep -qF extra-ok '$SANDBOX/out'"
 
 # --- the oldest release a feature installs ------------------------------------------------
 
