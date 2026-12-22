@@ -66,9 +66,9 @@ func ReadDigests(f feature.Feature) ([]Digest, []string, error) {
 }
 
 // Digests names each feature whose committed digests disagree with its install script and its
-// pinned default: a digests file exactly for the features that declare GitHub digests,
-// every line on the declared repository and the default version, and the script's fallback version
-// equal to the default.
+// pinned default: a digests file for each feature that declares GitHub digests and for no other,
+// every line of the declared repository on the default version, every line of a further download on
+// a release its install script names, and the script's fallback version equal to the default.
 func Digests(features []feature.Feature) ([]string, error) {
 	var problems []string
 	// Compare each feature's digests with its script and metadata
@@ -111,14 +111,16 @@ func Digests(features []feature.Feature) ([]string, error) {
 		if len(digests) == 0 && len(lineProblems) == 0 {
 			problems = append(problems, fmt.Sprintf("src/%s/%s: needs the digests of the pinned release %s", f.Name, DigestsFile, pinned))
 		}
-		// Hold every digest to the declared repository and the pinned release
+		// Hold every digest to the pinned release of its repository
 		for _, d := range digests {
-			// Name a digest of another repository
+			// Hold a further download to a release the install script names
 			if d.Repo != repo {
-				problems = append(problems, fmt.Sprintf("src/%s/%s: %s needs the repository %s", f.Name, DigestsFile, d.URL, repo))
-			}
-			// Name a digest of another release than the pinned default
-			if strings.TrimPrefix(d.Tag, "v") != pinned {
+				// Name a further release the install script leaves out
+				if !strings.Contains(string(script), `"`+d.Tag+`"`) {
+					problems = append(problems, fmt.Sprintf("src/%s/%s: %s needs its release %q pinned in install.sh", f.Name, DigestsFile, d.URL, d.Tag))
+				}
+			} else if strings.TrimPrefix(d.Tag, "v") != pinned {
+				// Name a digest of another release than the pinned default
 				problems = append(problems, fmt.Sprintf("src/%s/%s: %s needs the pinned release %s", f.Name, DigestsFile, d.URL, pinned))
 			}
 			// Hold each version an asset name carries to its release's version
