@@ -83,7 +83,7 @@ feature() {
 # Run the feature like the CLI does, with the sandbox's tools and paths.
 run() {
   env PATH="$SANDBOX/bin:$PATH" _FEATURE_TEST_ROOT="$SANDBOX/root" _FEATURE_TEST_GIT="$SANDBOX/git" \
-    _FEATURE_TEST_RELEASES="$SANDBOX/releases" \
+    _FEATURE_TEST_RELEASES="$SANDBOX/releases" _FEATURE_TEST_API="file://$SANDBOX/api" \
     REL="file://$SANDBOX/release" OWNER="$OWNER" "$@" bash "$SANDBOX/feature/install.sh" > "$SANDBOX/out" 2>&1
 }
 
@@ -387,7 +387,7 @@ feature_main"
 
 run
 
-check "a download asks for its verification declaration" has "tool: declare one of checksums, checksum, unverified or delegated"
+check "a download asks for its verification declaration" has "tool: declare one of checksums, checksum, digests, unverified or delegated"
 
 # Two verification declarations stop.
 sandbox; feature <<<"$(standard | sed 's#checksums="\$REL/\$tag/checksums.txt"#checksums="\$REL/\$tag/checksums.txt"; unverified="both"#')
@@ -395,7 +395,7 @@ feature_main"
 
 run
 
-check "two verification declarations stop" has "tool: declare one of checksums, checksum, unverified or delegated"
+check "two verification declarations stop" has "tool: declare one of checksums, checksum, digests, unverified or delegated"
 
 # A missing required function stops and names it.
 sandbox; feature <<<"$(standard | sed '/^install_program/d')
@@ -766,7 +766,7 @@ feature_main"
 
 run
 
-check "a delegated download with a second declaration stops" has "tool: declare one of checksums, checksum, unverified or delegated"
+check "a delegated download with a second declaration stops" has "tool: declare one of checksums, checksum, digests, unverified or delegated"
 
 # A version that names itself is logged once.
 sandbox; feature <<<"$(delegating)
@@ -1033,6 +1033,69 @@ cp "$(dirname "$LIB")/hook.sh" "$SANDBOX/feature/hook.sh"
 bash "$SANDBOX/feature/init.sh" > "$SANDBOX/out" 2>&1
 
 check "the shared hook offers the state dir's preparation alone" bash -c "grep -qx none '$SANDBOX/out'"
+
+# --- release digests ---------------------------------------------------------------------
+
+# Lay out the release as GitHub serves it, and the API's record of its assets with the given digest.
+github_release() {
+  local dir="$SANDBOX/gh/$OWNER/tool/releases/download/v1.2.3"
+  mkdir -p "$dir" "$SANDBOX/api/repos/$OWNER/tool/releases/tags"
+  cp "$SANDBOX/release/v1.2.3/tool-v1.2.3-linux-amd64.tar.gz" "$dir/"
+  printf '{"assets": [{"name": "tool-v1.2.3-linux-amd64.tar.gz", "digest": %s, "browser_download_url": "%s"}]}\n' \
+    "$1" "file://$dir/tool-v1.2.3-linux-amd64.tar.gz" > "$SANDBOX/api/repos/$OWNER/tool/releases/tags/v1.2.3"
+}
+
+# The digests body: the standard resolve, with the download at its GitHub release address.
+digests_body() {
+  cat <<'EOF2'
+resolve_version() {
+  tag="$(release_tag github $OWNER/tool "$VERSION")"
+  url="file://$GH/$OWNER/tool/releases/download/$tag/tool-$tag-linux-$(arch_name x86_64=amd64 aarch64=arm64).tar.gz"
+  digests="github $OWNER/tool"
+}
+install_program() { untar; install_bin "$tmp/tool"; }
+feature_main
+EOF2
+}
+
+# A pinned release installs against the digest the feature commits.
+sandbox; github_release null; feature <<<"$(digests_body)"
+sum="$(sha256sum "$SANDBOX/release/v1.2.3/tool-v1.2.3-linux-amd64.tar.gz" | cut -d' ' -f1)"
+echo "$sum  file://$SANDBOX/gh/$OWNER/tool/releases/download/v1.2.3/tool-v1.2.3-linux-amd64.tar.gz" > "$SANDBOX/feature/digests.txt"
+
+run GH="$SANDBOX/gh"
+
+check "a pinned release installs against the digest the feature commits" bash -c "grep -qF 'tool: checking against the committed digest' '$SANDBOX/out' && [ -x '$SANDBOX/root/usr/local/bin/tool' ]"
+
+# A committed digest that differs from the download stops the install.
+sandbox; github_release null; feature <<<"$(digests_body)"
+echo "$(printf '0%.0s' {1..64})  file://$SANDBOX/gh/$OWNER/tool/releases/download/v1.2.3/tool-v1.2.3-linux-amd64.tar.gz" > "$SANDBOX/feature/digests.txt"
+
+run GH="$SANDBOX/gh"
+
+check "a committed digest that differs from the download stops the install" bash -c "grep -qF 'tool: checksum mismatch for tool-v1.2.3-linux-amd64.tar.gz' '$SANDBOX/out' && ! [ -e '$SANDBOX/root/usr/local/bin/tool' ]"
+
+# Another release installs against the digest GitHub records for its asset.
+sandbox; sum="$(sha256sum "$SANDBOX/release/v1.2.3/tool-v1.2.3-linux-amd64.tar.gz" | cut -d' ' -f1)"
+github_release "\"sha256:$sum\""; feature <<<"$(digests_body)"
+
+run GH="$SANDBOX/gh"
+
+check "another release installs against the digest GitHub records for its asset" bash -c "grep -qF \"tool: checking against GitHub's digest of the asset\" '$SANDBOX/out' && [ -x '$SANDBOX/root/usr/local/bin/tool' ]"
+
+# A release from before GitHub's asset digests stops with its tag, in one message.
+sandbox; github_release null; feature <<<"$(digests_body)"
+
+run GH="$SANDBOX/gh"
+
+check "a release from before GitHub's asset digests stops with its tag, in one message" bash -c "[ \"\$(grep -c '^tool: the release' '$SANDBOX/out')\" = 1 ] && grep -qF \"tool: the release v1.2.3 predates GitHub's asset digests\" '$SANDBOX/out'"
+
+# A release the API leaves unanswered stops and names the token.
+sandbox; github_release null; rm "$SANDBOX/api/repos/$OWNER/tool/releases/tags/v1.2.3"; feature <<<"$(digests_body)"
+
+run GH="$SANDBOX/gh"
+
+check "a release the API leaves unanswered stops and names the token" has "tool: GitHub's API answered no release v1.2.3 of $OWNER/tool, a GITHUB_TOKEN raises its limit"
 
 # --- the oldest release a feature installs ------------------------------------------------
 

@@ -40,3 +40,7 @@ jobs:
         run: go vet ./... && go test ./...
       - name: "Check every feature's copies, apt hosts, o3s metadata and README row, and each Renovate pin"
         run: go run ./cmd/features check
+      - name: "Compare each committed release digest with the one GitHub records"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: go run ./cmd/features digests

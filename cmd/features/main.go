@@ -2,6 +2,9 @@
 //
 //	go run ./cmd/features check [root]   name every problem, and exit 1 when there is one
 //	go run ./cmd/features sync [root]    write the shared script copies and the apt hosts
+//	go run ./cmd/features digests [-write] [root]
+//	                                     compare the committed release digests with GitHub's, with
+//	                                     $GITHUB_TOKEN when set, and write GitHub's with -write
 //	go run ./cmd/features extensions [-accepted file] [-on-command id,...] <logs> <id>...
 //	                                     check a VS Code server's logs for the named extensions
 package main
@@ -28,9 +31,13 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) > 0 && args[0] == "extensions" {
 		return runExtensions(args[1:], stdout, stderr)
 	}
+	// Hand the digest comparison its own arguments
+	if len(args) > 0 && args[0] == "digests" {
+		return runDigests(args[1:], stdout, stderr)
+	}
 	// Take the command and an optional root
 	if len(args) < 1 || len(args) > 2 || args[0] != "check" && args[0] != "sync" {
-		fmt.Fprintln(stderr, "usage: features check|sync [root] | extensions [-accepted file] [-on-command id,...] <logs> <id>...")
+		fmt.Fprintln(stderr, "usage: features check|sync [root] | digests [-write] [root] | extensions [-accepted file] [-on-command id,...] <logs> <id>...")
 		return 2
 	}
 	root := "."
@@ -81,7 +88,14 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
+	digestProblems, err := check.Digests(features)
+	// Name the error and stop with status 1
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
 	problems = append(problems, check.Drift(root, copies)...)
+	problems = append(problems, digestProblems...)
 	problems = append(problems, aptProblems...)
 	problems = append(problems, check.O3s(features)...)
 	problems = append(problems, check.Readme(root, features)...)
@@ -95,6 +109,51 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if len(problems) > 0 {
 		return 1
 	}
+	return 0
+}
+
+// runDigests compares the committed release digests with the ones GitHub records, at the API that
+// $GITHUB_API_URL names or GitHub's own, and writes GitHub's over the committed ones with -write.
+func runDigests(args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("digests", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	write := flags.Bool("write", false, "write GitHub's digests over the committed ones")
+	// Report flag errors as a usage error, after the flag set names them
+	if err := flags.Parse(args); err != nil || flags.NArg() > 1 {
+		fmt.Fprintln(stderr, "usage: features digests [-write] [root]")
+		return 2
+	}
+	root := "."
+	// Take the root when one is given
+	if flags.NArg() == 1 {
+		root = flags.Arg(0)
+	}
+	base := os.Getenv("GITHUB_API_URL")
+	// Reach GitHub's own API by default
+	if base == "" {
+		base = "https://api.github.com"
+	}
+	features, err := feature.Load(root)
+	// Name the error and stop with status 1
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	problems, err := check.RemoteDigests(features, base, os.Getenv("GITHUB_TOKEN"), *write)
+	// Name the error and stop with status 1
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	// Name each problem
+	for _, problem := range problems {
+		fmt.Fprintln(stderr, problem)
+	}
+	// Exit 1 when a digest differs or is missing
+	if len(problems) > 0 {
+		return 1
+	}
+	fmt.Fprintln(stdout, "release digests match GitHub's")
 	return 0
 }
 

@@ -33,6 +33,57 @@
     },
     {
       "customType": "regex",
+      "description": "Move each committed release digest to the newest release, for the features whose asset names carry the tag as written.",
+      "managerFilePatterns": [
+        "/^src/age/digests\\.txt$/",
+        "/^src/antigravity-cli/digests\\.txt$/"
+      ],
+      "matchStrings": [
+        "(?<currentDigest>[a-f0-9]{64})  https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)/releases/download/(?<currentValue>[^/\\s]+)/\\S+"
+      ],
+      "datasourceTemplate": "github-release-attachments"
+    },
+    {
+      "customType": "regex",
+      "description": "Move Bend's committed arm64 digest to the newest release, naming the asset by the version without its v.",
+      "managerFilePatterns": [
+        "/^src/bend/digests\\.txt$/"
+      ],
+      "matchStrings": [
+        "(?<currentDigest>[a-f0-9]{64})  https://github\\.com/(?<depName>bendlang/bend)/releases/download/(?<currentValue>v[^/\\s]+)/bend-[^/\\s]+-linux-arm64\\.tar\\.gz"
+      ],
+      "datasourceTemplate": "github-release-attachments",
+      "autoReplaceStringTemplate": "{{newDigest}}  https://github.com/{{depName}}/releases/download/{{newValue}}/bend-{{{replace '^v' '' newValue}}}-linux-arm64.tar.gz"
+    },
+    {
+      "customType": "regex",
+      "description": "Move Bend's committed x64 digest to the newest release, naming the asset by the version without its v.",
+      "managerFilePatterns": [
+        "/^src/bend/digests\\.txt$/"
+      ],
+      "matchStrings": [
+        "(?<currentDigest>[a-f0-9]{64})  https://github\\.com/(?<depName>bendlang/bend)/releases/download/(?<currentValue>v[^/\\s]+)/bend-[^/\\s]+-linux-x64\\.tar\\.gz"
+      ],
+      "datasourceTemplate": "github-release-attachments",
+      "autoReplaceStringTemplate": "{{newDigest}}  https://github.com/{{depName}}/releases/download/{{newValue}}/bend-{{{replace '^v' '' newValue}}}-linux-x64.tar.gz"
+    },
+    {
+      "customType": "regex",
+      "description": "Keep the pinned default age release on the newest release.",
+      "managerFilePatterns": [
+        "/^src/age/devcontainer-feature\\.json$/",
+        "/^src/age/install\\.sh$/"
+      ],
+      "matchStrings": [
+        "\"default\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
+        "option VERSION (?<currentValue>\\d+\\.\\d+\\.\\d+)\\)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "FiloSottile/age",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned age release in its test on the newest release.",
       "managerFilePatterns": [
         "/^test/age/scenarios\\.json$/",
@@ -47,6 +98,20 @@
     },
     {
       "customType": "regex",
+      "description": "Keep the pinned default Antigravity CLI release on the newest release.",
+      "managerFilePatterns": [
+        "/^src/antigravity-cli/devcontainer-feature\\.json$/",
+        "/^src/antigravity-cli/install\\.sh$/"
+      ],
+      "matchStrings": [
+        "\"default\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
+        "option VERSION (?<currentValue>\\d+\\.\\d+\\.\\d+)\\)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "google-antigravity/antigravity-cli"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned Antigravity CLI release in its test on the newest release.",
       "managerFilePatterns": [
         "/^test/antigravity-cli/scenarios\\.json$/",
@@ -57,6 +122,21 @@
       ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "google-antigravity/antigravity-cli"
+    },
+    {
+      "customType": "regex",
+      "description": "Keep the pinned default Bend release on the newest release.",
+      "managerFilePatterns": [
+        "/^src/bend/devcontainer-feature\\.json$/",
+        "/^src/bend/install\\.sh$/"
+      ],
+      "matchStrings": [
+        "\"default\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
+        "option VERSION (?<currentValue>\\d+\\.\\d+\\.\\d+)\\)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "bendlang/bend",
+      "extractVersionTemplate": "^v(?<version>.+)$"
     },
     {
       "customType": "regex",
@@ -429,5 +509,28 @@
         "{\"releases\": [{\"version\": channels.Stable.version}]}"
       ]
     }
-  }
+  },
+  "packageRules": [
+    {
+      "description": "Move age's pinned default, its digests and its test pins in one pull request.",
+      "matchDepNames": [
+        "FiloSottile/age"
+      ],
+      "groupName": "age release"
+    },
+    {
+      "description": "Move antigravity-cli's pinned default, its digests and its test pins in one pull request.",
+      "matchDepNames": [
+        "google-antigravity/antigravity-cli"
+      ],
+      "groupName": "antigravity-cli release"
+    },
+    {
+      "description": "Move bend's pinned default, its digests and its test pins in one pull request.",
+      "matchDepNames": [
+        "bendlang/bend"
+      ],
+      "groupName": "bend release"
+    }
+  ]
 }

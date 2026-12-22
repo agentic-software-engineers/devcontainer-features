@@ -1,0 +1,2 @@
+1e4b6a30b60b5f0186d69230a3d1ffacf7fb01d00e40573880a0c44e6074ee00  https://github.com/bendlang/bend/releases/download/v2.0.41/bend-2.0.41-linux-arm64.tar.gz
+dd76436bd4f9fca944ca3a9afe5c4bfeb1d0049ec82186f174da470ffb73e25b  https://github.com/bendlang/bend/releases/download/v2.0.41/bend-2.0.41-linux-x64.tar.gz

@@ -4,7 +4,7 @@ set -euo pipefail
 
 # Read the options, which the CLI uppercases: VERSION
 FEATURE=age
-VERSION="$(option VERSION latest)"
+VERSION="$(option VERSION 1.4.0)"
 
 # Accept only options in the feature's format, before anything is installed
 require_version '^(latest|v?[0-9]+(\.[0-9]+){0,2})$'
@@ -15,7 +15,7 @@ PACKAGES+=(git)
 resolve_version() {
   tag="$(release_tag github FiloSottile/age "$VERSION")"
   url="https://github.com/FiloSottile/age/releases/download/$tag/age-$tag-linux-$(arch_name x86_64=amd64 aarch64=arm64).tar.gz"
-  unverified="the release publishes transparency proofs alone"
+  digests="github FiloSottile/age"
 }
 
 # Install both tools on the PATH.

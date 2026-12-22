@@ -4,7 +4,7 @@ set -euo pipefail
 
 # Read the options, which the CLI uppercases: VERSION, STATEDIR
 FEATURE=bend
-VERSION="$(option VERSION latest)"
+VERSION="$(option VERSION 2.0.41)"
 
 # Accept only options in the feature's format, before anything is installed
 require_version '^(latest|v?[0-9]+(\.[0-9]+){0,2})$'
@@ -15,7 +15,7 @@ PACKAGES+=(git)
 resolve_version() {
   tag="$(release_tag github bendlang/bend "$VERSION" --bare)"
   url="https://github.com/bendlang/bend/releases/download/v$tag/bend-$tag-linux-$(arch_name x86_64=x64 aarch64=arm64).tar.gz"
-  unverified="the release publishes no checksums, and the vendor's installer checks the newest release alone"
+  digests="github bendlang/bend"
 }
 
 # Unpack the release into a tree of its own, owned by root, where the binary finds the library
