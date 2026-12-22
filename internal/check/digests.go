@@ -22,6 +22,8 @@ var (
 	digestsSource = regexp.MustCompile(`(?m)^\s*digests="github ([^/\s"]+/[^/\s"]+)"`)
 	// versionFallback matches the install script's fallback for the version option.
 	versionFallback = regexp.MustCompile(`option VERSION ([^)\s]+)\)`)
+	// assetVersion matches a version number inside an asset name.
+	assetVersion = regexp.MustCompile(`\d+\.\d+\.\d+`)
 	// digestLine matches one committed digest: the sha256, two spaces, and the release download.
 	digestLine = regexp.MustCompile(`^([a-f0-9]{64})  https://github\.com/([^/\s]+/[^/\s]+)/releases/download/([^/\s]+)/(\S+)$`)
 )
@@ -34,6 +36,8 @@ type Digest struct {
 	Repo string
 	// Tag is the release tag.
 	Tag string
+	// Asset is the download's file name.
+	Asset string
 	// URL is the release download.
 	URL string
 }
@@ -56,7 +60,7 @@ func ReadDigests(f feature.Feature) ([]Digest, []string, error) {
 			problems = append(problems, fmt.Sprintf("src/%s/%s:%d: needs \"<sha256>  https://github.com/<owner>/<repo>/releases/download/<tag>/<asset>\"", f.Name, DigestsFile, line))
 			continue
 		}
-		digests = append(digests, Digest{Sum: m[1], Repo: m[2], Tag: m[3], URL: strings.SplitN(scanner.Text(), "  ", 2)[1]})
+		digests = append(digests, Digest{Sum: m[1], Repo: m[2], Tag: m[3], Asset: m[4], URL: strings.SplitN(scanner.Text(), "  ", 2)[1]})
 	}
 	return digests, problems, scanner.Err()
 }
@@ -116,6 +120,13 @@ func Digests(features []feature.Feature) ([]string, error) {
 			// Name a digest of another release than the pinned default
 			if strings.TrimPrefix(d.Tag, "v") != pinned {
 				problems = append(problems, fmt.Sprintf("src/%s/%s: %s needs the pinned release %s", f.Name, DigestsFile, d.URL, pinned))
+			}
+			// Hold each version an asset name carries to its release's version
+			for _, v := range assetVersion.FindAllString(d.Asset, -1) {
+				// Name an asset that carries another version than its release
+				if v != strings.TrimPrefix(d.Tag, "v") {
+					problems = append(problems, fmt.Sprintf("src/%s/%s: %s needs the asset of its release %s", f.Name, DigestsFile, d.URL, d.Tag))
+				}
 			}
 		}
 	}

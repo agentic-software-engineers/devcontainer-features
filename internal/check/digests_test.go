@@ -74,6 +74,20 @@ func TestDigestsHoldsEachLineToThePinnedRelease(t *testing.T) {
 		"src/tool/digests.txt: "+older+" needs the pinned release 1.2.3")
 }
 
+// An asset name that carries another version than its release is named.
+func TestDigestsHoldsTheAssetToItsRelease(t *testing.T) {
+	root := t.TempDir()
+	stale := "https://github.com/example/tool/releases/download/v1.2.3/tool-1.2.2-linux-amd64.tar.gz"
+	digestsFeature(t, root, "1.2.3", "1.2.3", sumA+"  "+stale+"\n")
+
+	problems, err := Digests(load(t, root))
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, problems, "src/tool/digests.txt: "+stale+" needs the asset of its release v1.2.3")
+}
+
 // A digests file beside a script that declares no GitHub digests asks for the declaration.
 func TestDigestsAsksForTheDeclaration(t *testing.T) {
 	root := t.TempDir()
