@@ -24,6 +24,7 @@
 |---|---|---|---|
 |  | **Age** | A simple, modern and secure file-encryption tool. | `ghcr.io/agentic-software-engineers/devcontainer-features/age` |
 | <img src="https://cdn.simpleicons.org/googlegemini" alt="" width="40"> | **Antigravity CLI** | Google's official command-line tool for agentic coding with Gemini. | `ghcr.io/agentic-software-engineers/devcontainer-features/antigravity-cli` |
+|  | **Bend** | The Bend programming language, with bend for checking, running and building programs. | `ghcr.io/agentic-software-engineers/devcontainer-features/bend` |
 | <img src="https://cdn.simpleicons.org/blender" alt="" width="40"> | **Blender** | The Blender 3D suite, run headless for scripted modelling, rendering and export, on amd64. | `ghcr.io/agentic-software-engineers/devcontainer-features/blender` |
 | <img src="https://cdn.simpleicons.org/googlechrome" alt="" width="40"> | **Chrome Headless Shell** | A headless Chrome build for browser automation and rendering. | `ghcr.io/agentic-software-engineers/devcontainer-features/chrome-headless-shell` |
 | <img src="https://cdn.simpleicons.org/claude" alt="" width="40"> | **Claude Code** | Anthropic's official command-line tool for agentic coding with Claude. | `ghcr.io/agentic-software-engineers/devcontainer-features/claude-code` |
@@ -33,9 +34,11 @@
 | <img src="https://cdn.simpleicons.org/github/_/white" alt="" width="40"> | **GitHub CLI (gh)** | GitHub's official command-line tool for issues, pull requests and releases. | `ghcr.io/agentic-software-engineers/devcontainer-features/gh` |
 | <img src="https://cdn.simpleicons.org/gitlab" alt="" width="40"> | **GitLab CLI (glab)** | GitLab's official command-line tool for issues, merge requests and releases. | `ghcr.io/agentic-software-engineers/devcontainer-features/glab` |
 | <img src="https://cdn.simpleicons.org/go" alt="" width="40"> | **Go** | The Go programming language toolchain, with go and gofmt for building and formatting code. | `ghcr.io/agentic-software-engineers/devcontainer-features/go` |
+|  | **Incus** | The Incus command-line client for managing containers and virtual machines on an Incus server. | `ghcr.io/agentic-software-engineers/devcontainer-features/incus` |
 | <img src="https://cdn.simpleicons.org/kubernetes" alt="" width="40"> | **Kubernetes (KinD)** | A tool for running local Kubernetes clusters in Docker containers, with kubectl for driving them. | `ghcr.io/agentic-software-engineers/devcontainer-features/kind` |
 | <img src="https://cdn.simpleicons.org/latex" alt="" width="40"> | **LaTeX** | The TeX Live distribution for typesetting LaTeX documents and bibliographies. | `ghcr.io/agentic-software-engineers/devcontainer-features/latex` |
 |  | **Lean** | The Lean theorem prover and programming language through elan, with lean and lake for building and running packages. | `ghcr.io/agentic-software-engineers/devcontainer-features/lean` |
+| <img src="https://cdn.simpleicons.org/mistralai" alt="" width="40"> | **Mistral Vibe** | Mistral's official command-line tool for agentic coding with Mistral's models. | `ghcr.io/agentic-software-engineers/devcontainer-features/mistral-vibe` |
 | <img src="https://cdn.simpleicons.org/nodedotjs" alt="" width="40"> | **Node** | The Node.js JavaScript runtime through nvm, with node, npm and npx for running code and installing packages. | `ghcr.io/agentic-software-engineers/devcontainer-features/node` |
 | <img src="https://cdn.simpleicons.org/opencode/_/white" alt="" width="40"> | **OpenCode** | An open-source command-line tool for agentic coding with any model provider. | `ghcr.io/agentic-software-engineers/devcontainer-features/opencode` |
 | <img src="https://cdn.simpleicons.org/python" alt="" width="40"> | **Python** | The Python programming language through uv, with python, uv and uvx for running code and managing packages. | `ghcr.io/agentic-software-engineers/devcontainer-features/python` |

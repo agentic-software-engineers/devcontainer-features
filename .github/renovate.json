@@ -60,6 +60,21 @@
     },
     {
       "customType": "regex",
+      "description": "Keep the pinned Bend release in its test on the newest release.",
+      "managerFilePatterns": [
+        "/^test/bend/scenarios\\.json$/",
+        "/^test/bend/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "\"version\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
+        "BEND=\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "bendlang/bend",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned Blender release in its test on the newest release.",
       "managerFilePatterns": [
         "/^test/blender/scenarios\\.json$/",
@@ -179,6 +194,20 @@
     },
     {
       "customType": "regex",
+      "description": "Keep the pinned Incus release in its test on the newest release.",
+      "managerFilePatterns": [
+        "/^test/incus/scenarios\\.json$/",
+        "/^test/incus/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "lxc/incus",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned Go release in its test on the newest release.",
       "managerFilePatterns": [
         "/^test/go/scenarios\\.json$/",
@@ -218,6 +247,19 @@
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "leanprover/lean4",
       "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Keep the pinned Mistral Vibe release in its test on the newest release the package index publishes.",
+      "managerFilePatterns": [
+        "/^test/mistral-vibe/scenarios\\.json$/",
+        "/^test/mistral-vibe/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"
+      ],
+      "datasourceTemplate": "pypi",
+      "depNameTemplate": "mistral-vibe"
     },
     {
       "customType": "regex",
