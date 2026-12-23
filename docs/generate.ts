@@ -1,6 +1,7 @@
 // Writes one docs page per feature from src/<id>/devcontainer-feature.json into
 // docs/content/features, plus an index listing every feature. The docs site runs it before copying
-// docs/content.
+// docs/content. Each page carries the newest commit of the files it is written from as its last change.
+import { execFileSync } from "node:child_process"
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 
 type Option = { default?: string | boolean; description?: string; proposals?: string[]; enum?: string[] }
@@ -35,9 +36,29 @@ const hosts = (entries: Entry[]) =>
     entries.map((h) => [code(h.name), (h.ports ?? []).join(", "), h.secret ? code(h.secret) : "", text(h.description)]),
   )
 
+// the file a feature's page is written from
+const metadata = (id: string) => `src/${id}/devcontainer-feature.json`
+
+const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim()
+
+// Date pages from the full history, so each page takes the commit that last changed its own inputs
+if (git("rev-parse", "--is-shallow-repository") === "true") {
+  throw new Error("docs/generate.ts needs the full git history to date each page, as from git clone without --depth")
+}
+
+// the commit time of the newest commit that touched any of the files, in ISO 8601
+const lastModified = (files: string[]) => {
+  const date = git("log", "-1", "--format=%cI", "--", ...files)
+  // Take the date of a committed input, and stop on files git has yet to record
+  if (date === "") {
+    throw new Error(`docs/generate.ts needs a commit of ${files.join(", ")} to date its page`)
+  }
+  return date
+}
+
 // list the features by the name readers see, the order the README uses too
 const features: Feature[] = readdirSync("src")
-  .map((id) => JSON.parse(readFileSync(`src/${id}/devcontainer-feature.json`, "utf8")))
+  .map((id) => JSON.parse(readFileSync(metadata(id), "utf8")))
   .sort((a: Feature, b: Feature) => a.name.localeCompare(b.name))
 
 rmSync(out, { recursive: true, force: true })
@@ -53,6 +74,7 @@ for (const f of features) {
     "---",
     `title: ${JSON.stringify(f.name)}`,
     `description: ${JSON.stringify(f.description)}`,
+    `lastModified: ${JSON.stringify(lastModified([metadata(f.id)]))}`,
     // the tool's simple-icons mark, which the docs site shows beside the page in its sidebar
     ...(f.customizations?.ase?.icon ? [`icon: ${JSON.stringify(`simple-icons:${f.customizations.ase.icon}`)}`] : []),
     "---",
@@ -129,6 +151,7 @@ writeFileSync(
     "---",
     "title: Features",
     "description: Agents, languages and tools you can rely on.",
+    `lastModified: ${JSON.stringify(lastModified(features.map((f) => metadata(f.id))))}`,
     "---",
     "",
     table(
