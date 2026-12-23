@@ -9,12 +9,14 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/agentic-software-engineers/devcontainer-features/internal/feature"
 )
 
-// DigestsFile is the file of digests a feature commits for its pinned release, as the library names it.
+// DigestsFile is the file of digests a feature commits for its pinned release and the releases its
+// tests request, as the library names it.
 const DigestsFile = "digests.txt"
 
 var (
@@ -22,6 +24,8 @@ var (
 	digestsSource = regexp.MustCompile(`(?m)^\s*digests="github ([^/\s"]+/[^/\s"]+)"`)
 	// versionFallback matches the install script's fallback for the version option.
 	versionFallback = regexp.MustCompile(`option VERSION ([^)\s]+)\)`)
+	// releaseLine matches a requested release line, a major or major.minor version, as the library reads it.
+	releaseLine = regexp.MustCompile(`^\d+(\.\d+)?$`)
 	// assetVersion matches a version number inside an asset name.
 	assetVersion = regexp.MustCompile(`\d+\.\d+\.\d+`)
 	// digestLine matches one committed digest: the sha256, two spaces, and the release download.
@@ -65,10 +69,11 @@ func ReadDigests(f feature.Feature) ([]Digest, []string, error) {
 	return digests, problems, scanner.Err()
 }
 
-// Digests names each feature whose committed digests disagree with its install script and its
-// pinned default: a digests file for each feature that declares GitHub digests and for no other,
-// every line of the declared repository on the default version, every line of a further download on
-// a release its install script names, and the script's fallback version equal to the default.
+// Digests names each feature whose committed digests disagree with its install script, its pinned
+// default and its tests: a digests file for each feature that declares GitHub digests and for no
+// other, every line of the declared repository on the default version or on a release a test
+// requests, a digest for every release a test requests, every line of a further download on a
+// release its install script names, and the script's fallback version equal to the default.
 func Digests(features []feature.Feature) ([]string, error) {
 	var problems []string
 	// Compare each feature's digests with its script and metadata
@@ -111,7 +116,12 @@ func Digests(features []feature.Feature) ([]string, error) {
 		if len(digests) == 0 && len(lineProblems) == 0 {
 			problems = append(problems, fmt.Sprintf("src/%s/%s: needs the digests of the pinned release %s", f.Name, DigestsFile, pinned))
 		}
-		// Hold every digest to the pinned release of its repository
+		requests, err := testRequests(f)
+		// Hand back test scenarios that fail to read
+		if err != nil {
+			return nil, err
+		}
+		// Hold every digest to a release its repository pins or its tests request
 		for _, d := range digests {
 			// Hold a further download to a release the install script names
 			if d.Repo != repo {
@@ -119,9 +129,9 @@ func Digests(features []feature.Feature) ([]string, error) {
 				if !strings.Contains(string(script), `"`+d.Tag+`"`) {
 					problems = append(problems, fmt.Sprintf("src/%s/%s: %s needs its release %q pinned in install.sh", f.Name, DigestsFile, d.URL, d.Tag))
 				}
-			} else if strings.TrimPrefix(d.Tag, "v") != pinned {
-				// Name a digest of another release than the pinned default
-				problems = append(problems, fmt.Sprintf("src/%s/%s: %s needs the pinned release %s", f.Name, DigestsFile, d.URL, pinned))
+			} else if v := strings.TrimPrefix(d.Tag, "v"); v != pinned && !anyResolvesTo(requests, v) {
+				// Name a digest of another release than the pinned default and the ones the tests request
+				problems = append(problems, fmt.Sprintf("src/%s/%s: %s needs the pinned release %s or a release its tests request", f.Name, DigestsFile, d.URL, pinned))
 			}
 			// Hold each version an asset name carries to its release's version
 			for _, v := range assetVersion.FindAllString(d.Asset, -1) {
@@ -131,8 +141,93 @@ func Digests(features []feature.Feature) ([]string, error) {
 				}
 			}
 		}
+		// Ask for the digests of each release a test requests
+		for _, request := range requests {
+			// Name a request that no digest of the declared repository serves
+			if !hasDigestFor(digests, repo, request) {
+				problems = append(problems, fmt.Sprintf("src/%s/%s: needs the digests of %s, which test/%s/scenarios.json requests", f.Name, DigestsFile, describeRequest(request), f.Name))
+			}
+		}
 	}
 	return problems, nil
+}
+
+// testRequests reads the versions the feature's test scenarios request, without a leading v, in
+// order and once each. The latest release, which moves on its own, stays out.
+func testRequests(f feature.Feature) ([]string, error) {
+	data, err := os.ReadFile(filepath.Join(f.Dir, "..", "..", "test", f.Name, "scenarios.json"))
+	// Read a feature without test scenarios as one that requests nothing
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	// Hand back test scenarios that fail to read
+	if err != nil {
+		return nil, err
+	}
+	var scenarios map[string]struct {
+		Features map[string]map[string]any `json:"features"`
+	}
+	// Hand the error back with what it concerns
+	if err := json.Unmarshal(data, &scenarios); err != nil {
+		return nil, fmt.Errorf("test/%s/scenarios.json: %w", f.Name, err)
+	}
+	seen := map[string]bool{}
+	var requests []string
+	// Collect the version each scenario requests of the feature
+	for _, s := range scenarios {
+		version, _ := s.Features[f.Name]["version"].(string)
+		version = strings.TrimPrefix(version, "v")
+		// Keep each pinned version or release line once
+		if version != "" && version != "latest" && !seen[version] {
+			seen[version] = true
+			requests = append(requests, version)
+		}
+	}
+	sort.Strings(requests)
+	return requests, nil
+}
+
+// resolvesTo reports whether a test's request resolves to the version: a release line to each
+// release in it, and an exact version to itself.
+func resolvesTo(request, version string) bool {
+	// Read a line as every release whose version continues it
+	if releaseLine.MatchString(request) {
+		return strings.HasPrefix(version, request+".")
+	}
+	return version == request
+}
+
+// anyResolvesTo reports whether one of the tests' requests resolves to the version.
+func anyResolvesTo(requests []string, version string) bool {
+	// Try each request
+	for _, request := range requests {
+		// Take the first request that resolves to the version
+		if resolvesTo(request, version) {
+			return true
+		}
+	}
+	return false
+}
+
+// hasDigestFor reports whether a digest of the repository is on a release a test's request resolves to.
+func hasDigestFor(digests []Digest, repo, request string) bool {
+	// Try each digest of the declared repository
+	for _, d := range digests {
+		// Take the first digest on a release the request resolves to
+		if d.Repo == repo && resolvesTo(request, strings.TrimPrefix(d.Tag, "v")) {
+			return true
+		}
+	}
+	return false
+}
+
+// describeRequest names a test's request as a release line or an exact version.
+func describeRequest(request string) string {
+	// Name a line by the releases in it
+	if releaseLine.MatchString(request) {
+		return "a release in the " + request + " line"
+	}
+	return request
 }
 
 // releaseAsset is the part of an asset in GitHub's release API that the check reads.
