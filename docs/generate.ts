@@ -39,8 +39,22 @@ const hosts = (entries: Entry[]) =>
 // the file a feature's page is written from
 const metadata = (id: string) => `src/${id}/devcontainer-feature.json`
 
+const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim()
+
+// Date pages from the full history, so each page takes the commit that last changed its own inputs
+if (git("rev-parse", "--is-shallow-repository") === "true") {
+  throw new Error("docs/generate.ts needs the full git history to date each page, as from git clone without --depth")
+}
+
 // the commit time of the newest commit that touched any of the files, in ISO 8601
-const lastModified = (files: string[]) => execFileSync("git", ["log", "-1", "--format=%cI", "--", ...files], { encoding: "utf8" }).trim()
+const lastModified = (files: string[]) => {
+  const date = git("log", "-1", "--format=%cI", "--", ...files)
+  // Take the date of a committed input, and stop on files git has yet to record
+  if (date === "") {
+    throw new Error(`docs/generate.ts needs a commit of ${files.join(", ")} to date its page`)
+  }
+  return date
+}
 
 // list the features by the name readers see, the order the README uses too
 const features: Feature[] = readdirSync("src")
