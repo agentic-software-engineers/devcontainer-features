@@ -16,9 +16,10 @@
   "src/glab": "1.3.0",
   "src/kind": "1.3.0",
   "src/blender": "1.2.0",
-  "src/antigravity-cli": "1.2.0",
+  "src/antigravity-cli": "1.2.1",
   "src/bend": "1.0.0",
   "src/incus": "1.0.0",
   "src/lean": "1.0.0",
-  "src/mistral-vibe": "1.0.0"
+  "src/mistral-vibe": "1.0.0",
+  "src/opentofu": "1.0.0"
 }
