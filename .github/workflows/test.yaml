@@ -1,6 +1,8 @@
 name: "Test features"
 on:
   pull_request:
+  # test again in the merge queue, which needs every required check
+  merge_group:
 
 # stop a pull request's run once a newer push supersedes it
 concurrency:
@@ -30,7 +32,7 @@ jobs:
       - name: "Select the features to test"
         id: select
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
           set -euo pipefail
 
@@ -64,7 +66,7 @@ jobs:
       - name: "Select the features whose VS Code extensions to start"
         id: extended
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           SELECTED: ${{ steps.select.outputs.features }}
         run: |
           set -euo pipefail
