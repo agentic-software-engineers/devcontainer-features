@@ -52,21 +52,21 @@
           "ports": [
             443
           ],
-          "description": "Provider releases and their checksums"
+          "description": "Provider and module releases with their checksums"
         },
         {
           "name": "registry.opentofu.org",
           "ports": [
             443
           ],
-          "description": "Provider lookups"
+          "description": "Provider and module lookups"
         },
         {
           "name": "release-assets.githubusercontent.com",
           "ports": [
             443
           ],
-          "description": "Provider downloads GitHub redirects to"
+          "description": "Provider and module downloads GitHub redirects to"
         }
       ]
     }
