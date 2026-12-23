@@ -47,7 +47,7 @@ if (git("rev-parse", "--is-shallow-repository") === "true") {
 }
 
 // the commit time of the newest commit that touched any of the files, in ISO 8601
-const lastModified = (files: string[]) => {
+const lastmod = (files: string[]) => {
   const date = git("log", "-1", "--format=%cI", "--", ...files)
   // Take the date of a committed input, and stop on files git has yet to record
   if (date === "") {
@@ -74,7 +74,7 @@ for (const f of features) {
     "---",
     `title: ${JSON.stringify(f.name)}`,
     `description: ${JSON.stringify(f.description)}`,
-    `lastModified: ${JSON.stringify(lastModified([metadata(f.id)]))}`,
+    `lastmod: ${JSON.stringify(lastmod([metadata(f.id)]))}`,
     // the tool's simple-icons mark, which the docs site shows beside the page in its sidebar
     ...(f.customizations?.ase?.icon ? [`icon: ${JSON.stringify(`simple-icons:${f.customizations.ase.icon}`)}`] : []),
     "---",
@@ -151,7 +151,7 @@ writeFileSync(
     "---",
     "title: Features",
     "description: Agents, languages and tools you can rely on.",
-    `lastModified: ${JSON.stringify(lastModified(features.map((f) => metadata(f.id))))}`,
+    `lastmod: ${JSON.stringify(lastmod(features.map((f) => metadata(f.id))))}`,
     "---",
     "",
     table(
