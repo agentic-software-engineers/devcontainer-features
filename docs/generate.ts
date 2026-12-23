@@ -1,6 +1,7 @@
 // Writes one docs page per feature from src/<id>/devcontainer-feature.json into
 // docs/content/features, plus an index listing every feature. The docs site runs it before copying
-// docs/content.
+// docs/content. Each page carries the newest commit of the files it is written from as its last change.
+import { execFileSync } from "node:child_process"
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 
 type Option = { default?: string | boolean; description?: string; proposals?: string[]; enum?: string[] }
@@ -35,9 +36,15 @@ const hosts = (entries: Entry[]) =>
     entries.map((h) => [code(h.name), (h.ports ?? []).join(", "), h.secret ? code(h.secret) : "", text(h.description)]),
   )
 
+// the file a feature's page is written from
+const metadata = (id: string) => `src/${id}/devcontainer-feature.json`
+
+// the commit time of the newest commit that touched any of the files, in ISO 8601
+const lastModified = (files: string[]) => execFileSync("git", ["log", "-1", "--format=%cI", "--", ...files], { encoding: "utf8" }).trim()
+
 // list the features by the name readers see, the order the README uses too
 const features: Feature[] = readdirSync("src")
-  .map((id) => JSON.parse(readFileSync(`src/${id}/devcontainer-feature.json`, "utf8")))
+  .map((id) => JSON.parse(readFileSync(metadata(id), "utf8")))
   .sort((a: Feature, b: Feature) => a.name.localeCompare(b.name))
 
 rmSync(out, { recursive: true, force: true })
@@ -53,6 +60,7 @@ for (const f of features) {
     "---",
     `title: ${JSON.stringify(f.name)}`,
     `description: ${JSON.stringify(f.description)}`,
+    `lastModified: ${JSON.stringify(lastModified([metadata(f.id)]))}`,
     // the tool's simple-icons mark, which the docs site shows beside the page in its sidebar
     ...(f.customizations?.ase?.icon ? [`icon: ${JSON.stringify(`simple-icons:${f.customizations.ase.icon}`)}`] : []),
     "---",
@@ -129,6 +137,7 @@ writeFileSync(
     "---",
     "title: Features",
     "description: Agents, languages and tools you can rely on.",
+    `lastModified: ${JSON.stringify(lastModified(features.map((f) => metadata(f.id))))}`,
     "---",
     "",
     table(
