@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/agentic-software-engineers/devcontainer-features/compare/antigravity-cli-1.2.0...antigravity-cli-1.2.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **antigravity-cli:** keep the digests its pins and tests request ([#492](https://github.com/agentic-software-engineers/devcontainer-features/issues/492)) ([@hansehart](https://github.com/hansehart)) ([6d25e84](https://github.com/agentic-software-engineers/devcontainer-features/commit/6d25e8450f066835474448dd1daed4438a61bed5))
+
 ## [1.2.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/antigravity-cli-1.1.0...antigravity-cli-1.2.0) (2026-12-22)
 
 

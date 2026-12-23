@@ -1,6 +1,6 @@
 {
   "id": "antigravity-cli",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "name": "Antigravity CLI",
   "description": "Google's official command-line tool for agentic coding with Gemini.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/antigravity-cli",
