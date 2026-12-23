@@ -5,7 +5,7 @@ set -e
 source dev-container-features-test-lib
 
 # The feature installs the pinned release.
-check "pinned to 1.5.32" bash -lc "agy --version | grep -qwF '1.5.32'"
+check "pinned to 1.6.1" bash -lc "agy --version | grep -qwF '1.6.1'"
 
 # Report the results
 reportResults
