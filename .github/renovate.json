@@ -581,11 +581,33 @@
       "groupName": "age release"
     },
     {
+      "description": "Keep the digests of the 1.3 line age's test requests on the newest release in that line.",
+      "matchFileNames": [
+        "src/age/digests.txt"
+      ],
+      "matchDepNames": [
+        "FiloSottile/age"
+      ],
+      "matchCurrentValue": "/^v1\\.3\\./",
+      "allowedVersions": "/^v1\\.3\\./"
+    },
+    {
       "description": "Move antigravity-cli's pinned default, its digests and its test pins in one pull request.",
       "matchDepNames": [
         "google-antigravity/antigravity-cli"
       ],
       "groupName": "antigravity-cli release"
+    },
+    {
+      "description": "Keep the digests of the 1.4 line antigravity-cli's test requests on the newest release in that line.",
+      "matchFileNames": [
+        "src/antigravity-cli/digests.txt"
+      ],
+      "matchDepNames": [
+        "google-antigravity/antigravity-cli"
+      ],
+      "matchCurrentValue": "/^1\\.4\\./",
+      "allowedVersions": "/^1\\.4\\./"
     },
     {
       "description": "Move bend's pinned default, its digests and its test pins in one pull request.",
@@ -607,6 +629,17 @@
         "leanprover/lean4"
       ],
       "groupName": "lean release"
+    },
+    {
+      "description": "Keep the digests of the 4.35 line lean's test requests on the newest release in that line.",
+      "matchFileNames": [
+        "src/lean/digests.txt"
+      ],
+      "matchDepNames": [
+        "leanprover/lean4"
+      ],
+      "matchCurrentValue": "/^v4\\.35\\./",
+      "allowedVersions": "/^v4\\.35\\./"
     }
   ]
 }
