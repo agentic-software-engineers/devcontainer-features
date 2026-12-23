@@ -1,6 +1,7 @@
 package check
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -74,7 +75,66 @@ func TestDigestsHoldsEachLineToThePinnedRelease(t *testing.T) {
 	expect(t, problems,
 		"src/tool/install.sh: needs option VERSION 1.2.3, the default its metadata pins",
 		`src/tool/digests.txt:2: needs "<sha256>  https://github.com/<owner>/<repo>/releases/download/<tag>/<asset>"`,
-		"src/tool/digests.txt: "+older+" needs the pinned release 1.2.3")
+		"src/tool/digests.txt: "+older+" needs the pinned release 1.2.3 or a release its tests request")
+}
+
+// testsRequest writes the feature's test scenarios, one for each requested version.
+func testsRequest(t *testing.T, root string, versions ...string) {
+	t.Helper()
+	var scenarios []string
+	// Write one scenario for each requested version
+	for i, v := range versions {
+		scenarios = append(scenarios, fmt.Sprintf(`"case_%d": {"features": {"tool": {"version": %q}}}`, i, v))
+	}
+	writeFile(t, root, "test/tool/scenarios.json", "{"+strings.Join(scenarios, ", ")+"}")
+}
+
+// A digest of a release a test requests by its exact version passes beside the pinned release.
+func TestDigestsAcceptsAnExactReleaseATestRequests(t *testing.T) {
+	root := t.TempDir()
+	older := strings.Replace(asset, "v1.2.3", "v1.2.2", 1)
+	digestsFeature(t, root, "1.2.3", "1.2.3", sumA+"  "+asset+"\n"+sumB+"  "+older+"\n")
+	testsRequest(t, root, "1.2.2", "latest")
+
+	problems, err := Digests(load(t, root))
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, problems)
+}
+
+// A digest of a release in a line a test requests passes beside the pinned release.
+func TestDigestsAcceptsAReleaseInALineATestRequests(t *testing.T) {
+	root := t.TempDir()
+	line := strings.Replace(asset, "v1.2.3", "v1.1.4", 1)
+	digestsFeature(t, root, "1.2.3", "1.2.3", sumA+"  "+asset+"\n"+sumB+"  "+line+"\n")
+	testsRequest(t, root, "1.1")
+
+	problems, err := Digests(load(t, root))
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, problems)
+}
+
+// A release a test requests asks for its digests, by its exact version or within its line.
+func TestDigestsAsksForTheReleasesTestsRequest(t *testing.T) {
+	root := t.TempDir()
+	other := strings.Replace(asset, "v1.2.3", "v1.11.0", 1)
+	digestsFeature(t, root, "1.2.3", "1.2.3", sumA+"  "+asset+"\n"+sumB+"  "+other+"\n")
+	testsRequest(t, root, "1.2.2", "1.1")
+
+	problems, err := Digests(load(t, root))
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, problems,
+		"src/tool/digests.txt: "+other+" needs the pinned release 1.2.3 or a release its tests request",
+		"src/tool/digests.txt: needs the digests of a release in the 1.1 line, which test/tool/scenarios.json requests",
+		"src/tool/digests.txt: needs the digests of 1.2.2, which test/tool/scenarios.json requests")
 }
 
 // A further download's digest holds to the release its install script pins.

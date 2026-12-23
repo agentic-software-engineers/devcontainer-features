@@ -20,7 +20,8 @@ PACKAGES=(ca-certificates curl)
 HOOKS=()
 # Try this many of a request's newest releases for one whose download answers
 PROBED_RELEASES=3
-# Name the file of digests a feature commits for its pinned release, one "sha256  url" per line
+# Name the file of digests a feature commits for its pinned release and the releases its tests
+# request, one "sha256  url" per line
 DIGESTS_FILE=digests.txt
 
 # Read an option the user set, or its default.
@@ -276,7 +277,8 @@ check_digest() {
   ( cd "$tmp" && printf '%s  %s\n' "$1" "$asset" | "$sum" -c - ) || die "checksum mismatch for $asset"
 }
 
-# Print the digest the feature committed for a download, the one its pinned release carries.
+# Print the digest the feature committed for a download, the one its pinned release or a tested
+# release carries.
 committed_digest() {
   awk -v u="$1" '$2 == u { print $1; exit }' "$FEATURE_DIR/$DIGESTS_FILE" 2>/dev/null || true
 }
@@ -306,7 +308,7 @@ github_digest() {
 release_digest() {
   local source="$1" url="$2" digest
   digest="$(committed_digest "$url")"
-  # Take the committed digest of the pinned release, and GitHub's for any other
+  # Take the committed digest of a release the feature carries, and GitHub's for any other
   if [ -n "$digest" ]; then
     log "checking ${url##*/} against the committed digest" >&2
   else
