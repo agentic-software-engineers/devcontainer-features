@@ -41,6 +41,7 @@
     "src/mistral-vibe": { "component": "mistral-vibe" },
     "src/node": { "component": "node" },
     "src/opencode": { "component": "opencode" },
+    "src/opentofu": { "component": "opentofu" },
     "src/python": { "component": "python" },
     "src/rust": { "component": "rust" },
     "src/sops": { "component": "sops" },

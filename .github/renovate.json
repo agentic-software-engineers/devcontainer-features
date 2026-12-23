@@ -478,6 +478,20 @@
     },
     {
       "customType": "regex",
+      "description": "Keep the pinned OpenTofu release in its test on the newest release.",
+      "managerFilePatterns": [
+        "/^test/opentofu/scenarios\\.json$/",
+        "/^test/opentofu/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "opentofu/opentofu",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned Rust release in its test on the newest release.",
       "managerFilePatterns": [
         "/^test/rust/scenarios\\.json$/",
