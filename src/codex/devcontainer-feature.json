@@ -61,6 +61,12 @@
           ],
           "secrets": [
             {
+              "name": "CODEX_OAUTH",
+              "inject": [
+                "header:Authorization"
+              ]
+            },
+            {
               "name": "OPENAI_API_KEY",
               "inject": [
                 "header:Authorization"
@@ -74,14 +80,30 @@
           "ports": [
             443
           ],
-          "description": "Sign-in"
+          "description": "Device-code sign-in, token revocation and account checks"
         },
         {
           "name": "chatgpt.com",
           "ports": [
             443
           ],
+          "secrets": [
+            {
+              "name": "CODEX_OAUTH",
+              "inject": [
+                "header:Authorization"
+              ]
+            }
+          ],
           "description": "Model inference with a subscription"
+        }
+      ],
+      "oauth": [
+        {
+          "name": "CODEX_OAUTH",
+          "token": "https://auth.openai.com/oauth/token",
+          "revoke": "https://auth.openai.com/oauth/revoke",
+          "description": "A ChatGPT account"
         }
       ],
       "files": [

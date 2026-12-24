@@ -64,6 +64,14 @@
           "ports": [
             443
           ],
+          "secrets": [
+            {
+              "name": "GOOGLE_OAUTH",
+              "inject": [
+                "header:Authorization"
+              ]
+            }
+          ],
           "description": "Licenses and the model catalog at sign-in"
         },
         {
@@ -71,12 +79,28 @@
           "ports": [
             443
           ],
+          "secrets": [
+            {
+              "name": "GOOGLE_OAUTH",
+              "inject": [
+                "header:Authorization"
+              ]
+            }
+          ],
           "description": "Client services and model access with a Google account"
         },
         {
           "name": "daily-cloudcode-pa.googleapis.com",
           "ports": [
             443
+          ],
+          "secrets": [
+            {
+              "name": "GOOGLE_OAUTH",
+              "inject": [
+                "header:Authorization"
+              ]
+            }
           ],
           "description": "The plan and the model list of a personal Google account"
         },
@@ -100,14 +124,38 @@
           "ports": [
             443
           ],
-          "description": "Sign-in"
+          "secrets": [
+            {
+              "name": "GOOGLE_OAUTH",
+              "inject": [
+                "header:Authorization"
+              ]
+            }
+          ],
+          "description": "Token checks after sign-in"
         },
         {
           "name": "www.googleapis.com",
           "ports": [
             443
           ],
+          "secrets": [
+            {
+              "name": "GOOGLE_OAUTH",
+              "inject": [
+                "header:Authorization"
+              ]
+            }
+          ],
           "description": "The signed-in account's details after sign-in"
+        }
+      ],
+      "oauth": [
+        {
+          "name": "GOOGLE_OAUTH",
+          "token": "https://oauth2.googleapis.com/token",
+          "revoke": "https://oauth2.googleapis.com/revoke",
+          "description": "A Google account"
         }
       ],
       "env": [

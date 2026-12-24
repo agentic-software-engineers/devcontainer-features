@@ -60,9 +60,25 @@
               "helper": [
                 "git"
               ]
+            },
+            {
+              "name": "GLAB_OAUTH",
+              "inject": [
+                "header:Authorization"
+              ],
+              "helper": [
+                "git"
+              ]
             }
           ],
           "description": "Sign-in, the REST and GraphQL APIs and Git over HTTPS"
+        }
+      ],
+      "oauth": [
+        {
+          "name": "GLAB_OAUTH",
+          "token": "https://gitlab.com/oauth/token",
+          "description": "A GitLab account"
         }
       ],
       "env": [

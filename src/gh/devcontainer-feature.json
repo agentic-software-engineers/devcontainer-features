@@ -59,6 +59,12 @@
           ],
           "secrets": [
             {
+              "name": "GH_OAUTH",
+              "inject": [
+                "header:Authorization"
+              ]
+            },
+            {
               "name": "GH_TOKEN",
               "inject": [
                 "header:Authorization"
@@ -73,6 +79,15 @@
             443
           ],
           "secrets": [
+            {
+              "name": "GH_OAUTH",
+              "inject": [
+                "header:Authorization"
+              ],
+              "helper": [
+                "git"
+              ]
+            },
             {
               "name": "GH_TOKEN",
               "inject": [
@@ -92,6 +107,12 @@
           ],
           "secrets": [
             {
+              "name": "GH_OAUTH",
+              "inject": [
+                "header:Authorization"
+              ]
+            },
+            {
               "name": "GH_TOKEN",
               "inject": [
                 "header:Authorization"
@@ -99,6 +120,13 @@
             }
           ],
           "description": "Release asset uploads"
+        }
+      ],
+      "oauth": [
+        {
+          "name": "GH_OAUTH",
+          "token": "https://github.com/login/oauth/access_token",
+          "description": "A GitHub account"
         }
       ],
       "env": [
