@@ -5,8 +5,10 @@ package check
 import (
 	"encoding/json"
 	"fmt"
+	"net/textproto"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -31,11 +33,35 @@ var kinds = []struct {
 // phases names the lists of hosts, whose entries carry their credentials as secrets.
 var phases = []string{"build", "run", "job"}
 
-// injects names the places a secret goes, beside a header the binding names after "header:".
+// injects names the places a secret goes, beside one header the binding names after "header:".
 var injects = []string{"header", "query", "body", "cert"}
 
 // helpers names the credential helpers that hand a secret's marker to a tool in the cage.
 var helpers = []string{"docker", "git", "npm", "pip"}
+
+var (
+	// envName matches a secret's name, the environment variable it travels in.
+	envName = regexp.MustCompile(`^[A-Z_][A-Z0-9_]*$`)
+	// headerName matches a header's name, a token of RFC 9110.
+	headerName = regexp.MustCompile("^[A-Za-z0-9!#$%&'*+.^_`|~-]+$")
+	// methodName matches an HTTP method in upper case.
+	methodName = regexp.MustCompile(`^[A-Z]+(-[A-Z]+)*$`)
+	// pathGlob matches a path glob, which starts at the root and holds the path alone.
+	pathGlob = regexp.MustCompile(`^/[^?#\s]*$`)
+)
+
+// bindingLists names the lists of a secret binding, each with the rule its entries meet and the
+// form a problem asks for.
+var bindingLists = []struct {
+	name string
+	fits func(string) bool
+	want string
+}{
+	{"inject", knownInject, "header, header:<Name> in canonical form, query, body or cert"},
+	{"methods", methodName.MatchString, "an HTTP method in upper case like GET"},
+	{"paths", knownGlob, "a path like /v4/** with ** as a whole segment and the query left out"},
+	{"helper", func(name string) bool { return slices.Contains(helpers, name) }, "docker, git, npm or pip"},
+}
 
 // keyKinds names the kinds of key a feature uses.
 var keyKinds = []string{"age", "ssh"}
@@ -153,7 +179,7 @@ func secretProblems(f feature.Feature, at string, host any) []string {
 	}
 
 	object, isObject := host.(*feature.Object)
-	// Read secrets from a host object only
+	// Read secrets from a host object
 	if !isObject {
 		return problems
 	}
@@ -174,51 +200,68 @@ func secretProblems(f feature.Feature, at string, host any) []string {
 			}
 		}
 
-		inject := entryField(binding, "inject")
-		// Ask a given inject for a known place
-		if !empty(inject) && !knownInject(inject) {
-			say("%s injects into %s, where header, header:<Name>, query, body and cert are known", item, text(inject))
+		name := entryField(binding, "name")
+		// Ask a given name for an environment variable's form
+		if !empty(name) && !envName.MatchString(text(name)) {
+			say("%s.name is %s, want an uppercase env name", item, text(name))
 		}
 
-		// Read each glob list of the binding
-		for _, field := range []string{"methods", "paths"} {
-			globs, isList := texts(entryField(binding, field))
+		// Keep the binding's end with the user, who sets it on the host
+		if entryField(binding, "expires") != nil {
+			say("%s sets expires, which the user sets on the host", item)
+		}
+
+		// Read each list of the binding
+		for _, list := range bindingLists {
+			entries, isList := texts(entryField(binding, list.name))
 			// Ask for a list of texts
 			if !isList {
-				say("%s.%s must be a list of texts", item, field)
+				say("%s.%s must be a list of texts", item, list.name)
 				continue
 			}
-			// Name each glob that carries a query
-			for _, glob := range globs {
-				// Name a glob with a question mark, which marks a query
-				if strings.Contains(glob, "?") {
-					say("%s.%s holds %s, which carries a ?", item, field, glob)
+			// Name each entry beyond the list's rule
+			for _, entry := range entries {
+				// Name an entry in another form
+				if !list.fits(entry) {
+					say("%s.%s holds %s, want %s", item, list.name, entry, list.want)
 				}
 			}
 		}
 
-		names, isList := texts(entryField(binding, "helper"))
-		// Ask for a list of texts
-		if !isList {
-			say("%s.helper must be a list of texts", item)
-			continue
-		}
-		// Name each helper outside the known ones
-		for _, name := range names {
-			// Name a helper the cage lacks
-			if !slices.Contains(helpers, name) {
-				say("%s.helper holds %s, where docker, git, npm and pip are known", item, name)
-			}
+		sites, _ := texts(entryField(binding, "inject"))
+		// Keep a client certificate apart from the sites of a request, as it fills the secret whole
+		if slices.Contains(sites, "cert") && len(sites) > 1 {
+			say("%s.inject holds cert beside other sites, want cert alone", item)
 		}
 	}
 	return problems
 }
 
-// knownInject reports whether an inject names a known place, or a header by a non-empty name.
-func knownInject(inject any) bool {
-	place, isString := inject.(string)
-	header, named := strings.CutPrefix(place, "header:")
-	return isString && (slices.Contains(injects, place) || named && header != "")
+// knownInject reports whether an inject names a known place, or one header by its canonical name.
+func knownInject(inject string) bool {
+	header, named := strings.CutPrefix(inject, "header:")
+	// Read a site that names one header by that name
+	if named {
+		return headerName.MatchString(header) && textproto.CanonicalMIMEHeaderKey(header) == header
+	}
+	return slices.Contains(injects, inject)
+}
+
+// knownGlob reports whether a path glob starts at the root, holds the path alone, and keeps ** as a
+// whole segment.
+func knownGlob(glob string) bool {
+	// Take a glob in the path's own characters
+	if !pathGlob.MatchString(glob) {
+		return false
+	}
+	// Read each segment of the glob
+	for segment := range strings.SplitSeq(glob, "/") {
+		// Name a segment that holds ** among other characters
+		if strings.Contains(segment, "**") && segment != "**" {
+			return false
+		}
+	}
+	return true
 }
 
 // texts returns a list of texts, reading an absent value as an empty list.

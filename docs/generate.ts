@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process"
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 
 type Option = { default?: string | boolean; description?: string; proposals?: string[]; enum?: string[] }
-type Secret = { name: string; inject: string; methods?: string[]; paths?: string[]; helper?: string[] }
+type Secret = { name: string; inject: string[]; methods?: string[]; paths?: string[]; helper?: string[] }
 type Entry = { name: string; ports?: number[]; value?: string; target?: string; secrets?: Secret[]; kind?: string; description?: string }
 type Feature = {
   id: string
@@ -37,7 +37,7 @@ const hosts = (entries: Entry[]) =>
     entries.map((h) => [
       code(h.name),
       (h.ports ?? []).join(", "),
-      (h.secrets ?? []).map((s) => `${code(s.name)} in ${code(s.inject)}`).join(", "),
+      (h.secrets ?? []).map((s) => `${code(s.name)} in ${s.inject.map(code).join(", ")}`).join(", "),
       text(h.description),
     ]),
   )

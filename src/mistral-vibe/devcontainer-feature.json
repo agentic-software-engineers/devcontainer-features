@@ -81,7 +81,9 @@
           "secrets": [
             {
               "name": "MISTRAL_API_KEY",
-              "inject": "header:Authorization"
+              "inject": [
+                "header:Authorization"
+              ]
             }
           ],
           "description": "Model inference"

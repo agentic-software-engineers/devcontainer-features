@@ -88,7 +88,9 @@
           "secrets": [
             {
               "name": "GEMINI_API_KEY",
-              "inject": "header:x-goog-api-key"
+              "inject": [
+                "header:X-Goog-Api-Key"
+              ]
             }
           ],
           "description": "Model inference with an API key"

@@ -53,14 +53,18 @@
           "secrets": [
             {
               "name": "GITLAB_TOKEN",
-              "inject": "header:Private-Token",
+              "inject": [
+                "header:Private-Token"
+              ],
               "paths": [
                 "/api/**"
               ]
             },
             {
               "name": "GITLAB_TOKEN",
-              "inject": "header:Authorization",
+              "inject": [
+                "header:Authorization"
+              ],
               "helper": [
                 "git"
               ]

@@ -22,10 +22,10 @@ func TestO3sAcceptsTheDocumentedShape(t *testing.T) {
 	o3sFeature(t, root, "good", `{
 	  "build": [ { "name": "`+fixture.OtherHost+`", "ports": [443], "description": "Release downloads" } ],
 	  "run": [ { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "secrets": [
-	    { "name": "`+fixture.Secret+`", "inject": "header:`+fixture.Header+`", "methods": ["GET", "P*"], "paths": ["/v1/*/items", "/v2/**"] },
-	    { "name": "`+fixture.Secret+`", "inject": "header:Authorization", "helper": ["git"] },
-	    { "name": "`+fixture.Secret+`", "inject": "query" } ] } ],
-	  "job": [ { "name": "`+fixture.OtherHost+`", "ports": [443], "description": "Uploads", "secrets": [ { "name": "`+fixture.Secret+`", "inject": "header" } ] } ],
+	    { "name": "`+fixture.Secret+`", "inject": ["header:`+fixture.Header+`"], "methods": ["GET", "POST"], "paths": ["/v1/*/items", "/v2/**"] },
+	    { "name": "`+fixture.Secret+`", "inject": ["header:Authorization"], "helper": ["git"] },
+	    { "name": "`+fixture.Secret+`", "inject": ["query", "body"] } ] } ],
+	  "job": [ { "name": "`+fixture.OtherHost+`", "ports": [443], "description": "Uploads", "secrets": [ { "name": "`+fixture.Secret+`", "inject": ["cert"] } ] } ],
 	  "env": [ { "name": "TOOL_HOME", "value": "${stateDir}/home", "description": "Data in the state dir" } ],
 	  "files": [
 	    { "name": "config.toml", "target": "/etc/tool/config.toml", "contentFile": "o3s/config.toml", "description": "Tool config" },
@@ -100,31 +100,38 @@ func TestO3sKeepsCredentialsInSecrets(t *testing.T) {
 		"src/bad: job[0].secrets must be a list")
 }
 
-// Each binding is asked for a name and a known inject, globs without a query and known helpers.
+// Each binding is asked for an env name and known sites, methods, paths and helpers, with its end
+// left to the user.
 func TestO3sChecksEachSecretBinding(t *testing.T) {
 	root := t.TempDir()
 	o3sFeature(t, root, "bad", `{ "run": [ { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "secrets": [
-	  { "inject": "header" },
+	  { "inject": ["header"] },
 	  { "name": "`+fixture.Secret+`" },
-	  { "name": "`+fixture.Secret+`", "inject": "cookie" },
-	  { "name": "`+fixture.Secret+`", "inject": "header:" },
-	  { "name": "`+fixture.Secret+`", "inject": ["header"] },
-	  { "name": "`+fixture.Secret+`", "inject": "header", "methods": "GET", "paths": ["/v1/items?page=1"] },
-	  { "name": "`+fixture.Secret+`", "inject": "header", "helper": ["git", "cargo"] },
-	  { "name": "`+fixture.Secret+`", "inject": "header", "helper": "git" } ] } ] }`)
+	  { "name": "example_token", "inject": ["header"] },
+	  { "name": "`+fixture.Secret+`", "inject": ["cookie", "header:", "header:x-example-key"] },
+	  { "name": "`+fixture.Secret+`", "inject": "header" },
+	  { "name": "`+fixture.Secret+`", "inject": ["cert", "header"] },
+	  { "name": "`+fixture.Secret+`", "inject": ["header"], "methods": ["get"], "paths": ["/v1/items?page=1", "v1/**", "/v1/a**"] },
+	  { "name": "`+fixture.Secret+`", "inject": ["header"], "helper": ["git", "cargo"] },
+	  { "name": "`+fixture.Secret+`", "inject": ["header"], "expires": "2026-01-01T00:00:00Z" } ] } ] }`)
 
 	problems := O3s(load(t, root))
 
 	expect(t, problems,
 		"src/bad: run[0].secrets[0] needs a name",
 		"src/bad: run[0].secrets[1] needs a inject",
-		"src/bad: run[0].secrets[2] injects into cookie, where header, header:<Name>, query, body and cert are known",
-		"src/bad: run[0].secrets[3] injects into header:, where header, header:<Name>, query, body and cert are known",
-		`src/bad: run[0].secrets[4] injects into ["header"], where header, header:<Name>, query, body and cert are known`,
-		"src/bad: run[0].secrets[5].methods must be a list of texts",
-		"src/bad: run[0].secrets[5].paths holds /v1/items?page=1, which carries a ?",
-		"src/bad: run[0].secrets[6].helper holds cargo, where docker, git, npm and pip are known",
-		"src/bad: run[0].secrets[7].helper must be a list of texts")
+		"src/bad: run[0].secrets[2].name is example_token, want an uppercase env name",
+		"src/bad: run[0].secrets[3].inject holds cookie, want header, header:<Name> in canonical form, query, body or cert",
+		"src/bad: run[0].secrets[3].inject holds header:, want header, header:<Name> in canonical form, query, body or cert",
+		"src/bad: run[0].secrets[3].inject holds header:x-example-key, want header, header:<Name> in canonical form, query, body or cert",
+		"src/bad: run[0].secrets[4].inject must be a list of texts",
+		"src/bad: run[0].secrets[5].inject holds cert beside other sites, want cert alone",
+		"src/bad: run[0].secrets[6].methods holds get, want an HTTP method in upper case like GET",
+		"src/bad: run[0].secrets[6].paths holds /v1/items?page=1, want a path like /v4/** with ** as a whole segment and the query left out",
+		"src/bad: run[0].secrets[6].paths holds v1/**, want a path like /v4/** with ** as a whole segment and the query left out",
+		"src/bad: run[0].secrets[6].paths holds /v1/a**, want a path like /v4/** with ** as a whole segment and the query left out",
+		"src/bad: run[0].secrets[7].helper holds cargo, want docker, git, npm or pip",
+		"src/bad: run[0].secrets[8] sets expires, which the user sets on the host")
 }
 
 // A key of an unknown kind is named.

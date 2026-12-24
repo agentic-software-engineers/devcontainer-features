@@ -60,7 +60,9 @@
           "secrets": [
             {
               "name": "GH_TOKEN",
-              "inject": "header:Authorization"
+              "inject": [
+                "header:Authorization"
+              ]
             }
           ],
           "description": "The REST and GraphQL APIs"
@@ -73,7 +75,9 @@
           "secrets": [
             {
               "name": "GH_TOKEN",
-              "inject": "header:Authorization",
+              "inject": [
+                "header:Authorization"
+              ],
               "helper": [
                 "git"
               ]
@@ -89,7 +93,9 @@
           "secrets": [
             {
               "name": "GH_TOKEN",
-              "inject": "header:Authorization"
+              "inject": [
+                "header:Authorization"
+              ]
             }
           ],
           "description": "Release asset uploads"

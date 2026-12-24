@@ -67,21 +67,27 @@
           "secrets": [
             {
               "name": "OPENCODE_API_KEY",
-              "inject": "header:Authorization",
+              "inject": [
+                "header:Authorization"
+              ],
               "paths": [
                 "/inference/**"
               ]
             },
             {
               "name": "OPENCODE_API_KEY",
-              "inject": "header:x-api-key",
+              "inject": [
+                "header:X-Api-Key"
+              ],
               "paths": [
                 "/inference/anthropic/**"
               ]
             },
             {
               "name": "OPENCODE_API_KEY",
-              "inject": "header:x-goog-api-key",
+              "inject": [
+                "header:X-Goog-Api-Key"
+              ],
               "paths": [
                 "/inference/google/**"
               ]

@@ -64,7 +64,9 @@
           "secrets": [
             {
               "name": "ANTHROPIC_API_KEY",
-              "inject": "header:x-api-key"
+              "inject": [
+                "header:X-Api-Key"
+              ]
             }
           ],
           "description": "Model inference"
