@@ -54,15 +54,7 @@
             {
               "name": "GITLAB_TOKEN",
               "inject": [
-                "header:Private-Token"
-              ],
-              "paths": [
-                "/api/**"
-              ]
-            },
-            {
-              "name": "GITLAB_TOKEN",
-              "inject": [
+                "header:Private-Token",
                 "header:Authorization"
               ],
               "helper": [

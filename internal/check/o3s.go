@@ -44,6 +44,8 @@ var (
 	envName = regexp.MustCompile(`^[A-Z_][A-Z0-9_]*$`)
 	// headerName matches a header's name, a token of RFC 9110.
 	headerName = regexp.MustCompile("^[A-Za-z0-9!#$%&'*+.^_`|~-]+$")
+	// keyName matches a key's name, lowercase words joined by hyphens.
+	keyName = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 	// methodName matches an HTTP method in upper case.
 	methodName = regexp.MustCompile(`^[A-Z]+(-[A-Z]+)*$`)
 	// pathGlob matches a path glob, which starts at the root and holds the path alone.
@@ -133,6 +135,11 @@ func o3sProblems(f feature.Feature) []string {
 	keys, _ := list(section, "keys")
 	// Ask each key for a known kind
 	for i, entry := range keys {
+		name := entryField(entry, "name")
+		// Ask a given name for lowercase words joined by hyphens
+		if !empty(name) && !keyName.MatchString(text(name)) {
+			say("keys[%d].name is %s, want lowercase words joined by hyphens", i, text(name))
+		}
 		kind := entryField(entry, "kind")
 		// Name a kind outside the known ones
 		if !empty(kind) && !slices.Contains(keyKinds, text(kind)) {
@@ -189,9 +196,16 @@ func secretProblems(f feature.Feature, at string, host any) []string {
 		say("%s.secrets must be a list", at)
 		return problems
 	}
+	bound := map[string]bool{}
 	// Check each binding on its own
 	for i, binding := range bindings {
 		item := fmt.Sprintf("%s.secrets[%d]", at, i)
+		name := entryField(binding, "name")
+		// Hold each secret to one binding per host, which lists all its sites and paths
+		if !empty(name) && bound[text(name)] {
+			say("%s binds %s a second time, want one binding per secret on a host", item, text(name))
+		}
+		bound[text(name)] = true
 		// Name each field the binding leaves empty
 		for _, field := range []string{"name", "inject"} {
 			// Name the field when its value is empty
@@ -200,7 +214,6 @@ func secretProblems(f feature.Feature, at string, host any) []string {
 			}
 		}
 
-		name := entryField(binding, "name")
 		// Ask a given name for an environment variable's form
 		if !empty(name) && !envName.MatchString(text(name)) {
 			say("%s.name is %s, want an uppercase env name", item, text(name))
