@@ -84,16 +84,15 @@
               "inject": [
                 "header:Authorization"
               ]
+            },
+            {
+              "name": "VIBE_OAUTH",
+              "inject": [
+                "header:Authorization"
+              ]
             }
           ],
           "description": "Model inference"
-        },
-        {
-          "name": "auth.mistral.ai",
-          "ports": [
-            443
-          ],
-          "description": "Sign-in"
         },
         {
           "name": "chat.mistral.ai",
@@ -108,6 +107,14 @@
             443
           ],
           "description": "Sign-in with an API key"
+        }
+      ],
+      "oauth": [
+        {
+          "name": "VIBE_OAUTH",
+          "token": "https://auth.mistral.ai/token",
+          "standins": false,
+          "description": "A Mistral account"
         }
       ],
       "env": [
