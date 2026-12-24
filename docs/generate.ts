@@ -6,6 +6,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "nod
 
 type Option = { default?: string | boolean; description?: string; proposals?: string[]; enum?: string[] }
 type Secret = { name: string; inject: string[]; methods?: string[]; paths?: string[]; helper?: string[] }
+type SignIn = { name: string; token: string; revoke?: string; standins?: boolean; description?: string }
 type Entry = { name: string; ports?: number[]; value?: string; target?: string; secrets?: Secret[]; kind?: string; description?: string }
 type Feature = {
   id: string
@@ -16,7 +17,7 @@ type Feature = {
   options?: Record<string, Option>
   customizations?: {
     ase?: { icon?: string }
-    o3s?: { build?: Entry[]; run?: Entry[]; job?: Entry[]; env?: Entry[]; files?: Entry[]; keys?: Entry[] }
+    o3s?: { build?: Entry[]; run?: Entry[]; job?: Entry[]; oauth?: SignIn[]; env?: Entry[]; files?: Entry[]; keys?: Entry[] }
     vscode?: { extensions?: string[] }
   }
 }
@@ -109,7 +110,7 @@ for (const f of features) {
 
   // each customization shows only when the feature sets it, the section only when one does
   const hasO3s = Boolean(
-    o3s.build?.length || o3s.run?.length || o3s.job?.length || o3s.env?.length || o3s.files?.length || o3s.keys?.length,
+    o3s.build?.length || o3s.run?.length || o3s.job?.length || o3s.oauth?.length || o3s.env?.length || o3s.files?.length || o3s.keys?.length,
   )
   // Open the section for a feature with a customization
   if (hasO3s || extensions.length) page.push("", "## Customizations", "")
@@ -121,6 +122,24 @@ for (const f of features) {
   if (o3s.run?.length) page.push("The hosts the tool reaches while the container runs:", "", hosts(o3s.run), "")
   // List the hosts of the jobs
   if (o3s.job?.length) page.push("The hosts its jobs reach on the host:", "", hosts(o3s.job), "")
+  // List the sign-ins
+  if (o3s.oauth?.length) {
+    page.push(
+      "The sign-ins whose tokens stay on the host, each reaching the container as a stand-in where stand-ins are on:",
+      "",
+      table(
+        ["Sign-in", "Token", "Revoke", "Stand-ins", "For"],
+        o3s.oauth.map((s) => [
+          code(s.name),
+          code(s.token),
+          s.revoke ? code(s.revoke) : "",
+          s.standins === false ? "off" : "on",
+          text(s.description),
+        ]),
+      ),
+      "",
+    )
+  }
   // List the variables
   if (o3s.env?.length) {
     page.push(

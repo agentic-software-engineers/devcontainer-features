@@ -67,6 +67,13 @@
               "inject": [
                 "header:X-Api-Key"
               ]
+            },
+            {
+              "name": "CLAUDE_OAUTH",
+              "inject": [
+                "header:Authorization",
+                "header:X-Api-Key"
+              ]
             }
           ],
           "description": "Model inference"
@@ -76,7 +83,14 @@
           "ports": [
             443
           ],
-          "description": "Sign-in"
+          "description": "Sign-in and the startup check"
+        }
+      ],
+      "oauth": [
+        {
+          "name": "CLAUDE_OAUTH",
+          "token": "https://platform.claude.com/v1/oauth/token",
+          "description": "A Claude account or an Anthropic Console account"
         }
       ],
       "env": [
