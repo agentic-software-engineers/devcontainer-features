@@ -68,28 +68,12 @@
             {
               "name": "OPENCODE_API_KEY",
               "inject": [
-                "header:Authorization"
-              ],
-              "paths": [
-                "/inference/**"
-              ]
-            },
-            {
-              "name": "OPENCODE_API_KEY",
-              "inject": [
-                "header:X-Api-Key"
-              ],
-              "paths": [
-                "/inference/anthropic/**"
-              ]
-            },
-            {
-              "name": "OPENCODE_API_KEY",
-              "inject": [
+                "header:Authorization",
+                "header:X-Api-Key",
                 "header:X-Goog-Api-Key"
               ],
               "paths": [
-                "/inference/google/**"
+                "/inference/**"
               ]
             }
           ],
