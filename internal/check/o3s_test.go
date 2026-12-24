@@ -15,17 +15,23 @@ func o3sFeature(t *testing.T, root, name, section string) {
 		`{ "id": "`+name+`", "customizations": { "o3s": `+section+` } }`)
 }
 
-// Metadata in the documented shape passes, with content files in JSON, TOML and any other format.
+// Metadata in the documented shape passes, with secret bindings, keys and content files in JSON,
+// TOML and any other format.
 func TestO3sAcceptsTheDocumentedShape(t *testing.T) {
 	root := t.TempDir()
 	o3sFeature(t, root, "good", `{
 	  "build": [ { "name": "`+fixture.OtherHost+`", "ports": [443], "description": "Release downloads" } ],
-	  "run": [ { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads" } ],
+	  "run": [ { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "secrets": [
+	    { "name": "`+fixture.Secret+`", "inject": ["header:`+fixture.Header+`", "query", "body"], "methods": ["GET", "POST"], "paths": ["/v1/*/items", "/v2/**"] } ] },
+	    { "name": "`+fixture.OtherHost+`", "ports": [443], "description": "Git over HTTPS", "secrets": [
+	    { "name": "`+fixture.Secret+`", "inject": ["header:Authorization"], "helper": ["git"] } ] } ],
+	  "job": [ { "name": "`+fixture.OtherHost+`", "ports": [443], "description": "Uploads", "secrets": [ { "name": "`+fixture.Secret+`", "inject": ["cert"] } ] } ],
 	  "env": [ { "name": "TOOL_HOME", "value": "${stateDir}/home", "description": "Data in the state dir" } ],
 	  "files": [
 	    { "name": "config.toml", "target": "/etc/tool/config.toml", "contentFile": "o3s/config.toml", "description": "Tool config" },
 	    { "name": "settings.json", "target": "/etc/tool/settings.json", "contentFile": "o3s/settings.json", "description": "Tool settings" },
-	    { "name": "toolrc", "target": "/etc/toolrc", "contentFile": "o3s/toolrc", "description": "Tool defaults" } ] }`)
+	    { "name": "toolrc", "target": "/etc/toolrc", "contentFile": "o3s/toolrc", "description": "Tool defaults" } ],
+	  "keys": [ { "name": "`+fixture.Key+`", "kind": "age" }, { "name": "`+fixture.Key+`", "kind": "ssh" } ] }`)
 	writeFile(t, root, "src/good/o3s/config.toml", "# Keep telemetry off.\ntelemetry = false\n")
 	writeFile(t, root, "src/good/o3s/settings.json", `{ "telemetry": false }`)
 	writeFile(t, root, "src/good/o3s/toolrc", "telemetry=false\n")
@@ -53,7 +59,7 @@ func TestO3sNamesAKeyBesideTheLists(t *testing.T) {
 
 	problems := O3s(load(t, root))
 
-	expect(t, problems, "src/unphased: hosts sits beside the sections build, run, env and files")
+	expect(t, problems, "src/unphased: hosts sits beside the sections build, run, job, env, files and keys")
 }
 
 // Each entry is asked for the fields its kind needs, and each kind for a list.
@@ -63,7 +69,9 @@ func TestO3sNamesEachMissingField(t *testing.T) {
 	  "build": [ { "name": "`+fixture.OtherHost+`", "description": "Release downloads", "ports": [] } ],
 	  "run": [ { "name": "`+fixture.Host+`", "ports": [443] } ],
 	  "env": { "TOOL_HOME": "x" },
-	  "files": [ { "name": "", "target": "/etc/toolrc", "contentFile": false, "description": "Tool defaults" } ] }`)
+	  "job": [ { "name": "`+fixture.OtherHost+`", "description": "Uploads", "ports": [443] } ],
+	  "files": [ { "name": "", "target": "/etc/toolrc", "contentFile": false, "description": "Tool defaults" } ],
+	  "keys": [ { "name": "`+fixture.Key+`" } ] }`)
 
 	problems := O3s(load(t, root))
 
@@ -72,7 +80,83 @@ func TestO3sNamesEachMissingField(t *testing.T) {
 		"src/bad: run[0] needs a description",
 		"src/bad: env must be a list",
 		"src/bad: files[0] needs a name",
-		"src/bad: files[0] needs a contentFile")
+		"src/bad: files[0] needs a contentFile",
+		"src/bad: keys[0] needs a kind")
+}
+
+// A secret bound twice on one host is named, so each host holds one binding per secret.
+func TestO3sHoldsOneBindingPerSecret(t *testing.T) {
+	root := t.TempDir()
+	o3sFeature(t, root, "bad", `{
+	  "run": [ { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "secrets": [
+	    { "name": "`+fixture.Secret+`", "inject": ["header"] },
+	    { "name": "`+fixture.Secret+`", "inject": ["query"] } ] } ] }`)
+
+	problems := O3s(load(t, root))
+
+	expect(t, problems, "src/bad: run[0].secrets[1] binds "+fixture.Secret+" a second time, want one binding per secret on a host")
+}
+
+// A credential on the host itself is named in each phase, so every credential sits in a binding.
+func TestO3sKeepsCredentialsInSecrets(t *testing.T) {
+	root := t.TempDir()
+	o3sFeature(t, root, "bad", `{
+	  "build": [ { "name": "`+fixture.OtherHost+`", "ports": [443], "description": "Release downloads", "inject": ["header"] } ],
+	  "run": [ { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "secret": "`+fixture.Secret+`" } ],
+	  "job": [ { "name": "`+fixture.Host+`", "ports": [443], "description": "Uploads", "secrets": { "name": "`+fixture.Secret+`" } } ] }`)
+
+	problems := O3s(load(t, root))
+
+	expect(t, problems,
+		"src/bad: build[0] carries inject, which belongs in an entry of secrets",
+		"src/bad: run[0] carries secret, which belongs in an entry of secrets",
+		"src/bad: job[0].secrets must be a list")
+}
+
+// Each binding is asked for an env name and known sites, methods, paths and helpers, with its end
+// left to the user.
+func TestO3sChecksEachSecretBinding(t *testing.T) {
+	root := t.TempDir()
+	o3sFeature(t, root, "bad", `{ "run": [
+	  { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "secrets": [ { "inject": ["header"] } ] },
+	  { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "secrets": [ { "name": "`+fixture.Secret+`" } ] },
+	  { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "secrets": [ { "name": "example_token", "inject": ["header"] } ] },
+	  { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "secrets": [ { "name": "`+fixture.Secret+`", "inject": ["cookie", "header:", "header:x-example-key"] } ] },
+	  { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "secrets": [ { "name": "`+fixture.Secret+`", "inject": "header" } ] },
+	  { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "secrets": [ { "name": "`+fixture.Secret+`", "inject": ["cert", "header"] } ] },
+	  { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "secrets": [ { "name": "`+fixture.Secret+`", "inject": ["header"], "methods": ["get"], "paths": ["/v1/items?page=1", "v1/**", "/v1/a**"] } ] },
+	  { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "secrets": [ { "name": "`+fixture.Secret+`", "inject": ["header"], "helper": ["git", "cargo"] } ] },
+	  { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "secrets": [ { "name": "`+fixture.Secret+`", "inject": ["header"], "expires": "2026-01-01T00:00:00Z" } ] } ] }`)
+
+	problems := O3s(load(t, root))
+
+	expect(t, problems,
+		"src/bad: run[0].secrets[0] needs a name",
+		"src/bad: run[1].secrets[0] needs a inject",
+		"src/bad: run[2].secrets[0].name is example_token, want an uppercase env name",
+		"src/bad: run[3].secrets[0].inject holds cookie, want header, header:<Name> in canonical form, query, body or cert",
+		"src/bad: run[3].secrets[0].inject holds header:, want header, header:<Name> in canonical form, query, body or cert",
+		"src/bad: run[3].secrets[0].inject holds header:x-example-key, want header, header:<Name> in canonical form, query, body or cert",
+		"src/bad: run[4].secrets[0].inject must be a list of texts",
+		"src/bad: run[5].secrets[0].inject holds cert beside other sites, want cert alone",
+		"src/bad: run[6].secrets[0].methods holds get, want an HTTP method in upper case like GET",
+		"src/bad: run[6].secrets[0].paths holds /v1/items?page=1, want a path like /v4/** with ** as a whole segment and the query left out",
+		"src/bad: run[6].secrets[0].paths holds v1/**, want a path like /v4/** with ** as a whole segment and the query left out",
+		"src/bad: run[6].secrets[0].paths holds /v1/a**, want a path like /v4/** with ** as a whole segment and the query left out",
+		"src/bad: run[7].secrets[0].helper holds cargo, want docker, git, npm or pip",
+		"src/bad: run[8].secrets[0] sets expires, which the user sets on the host")
+}
+
+// A key of an unknown kind or a name outside lowercase hyphenated words is named.
+func TestO3sHoldsKeysToTheirForm(t *testing.T) {
+	root := t.TempDir()
+	o3sFeature(t, root, "bad", `{ "keys": [ { "name": "`+fixture.Key+`", "kind": "gpg" }, { "name": "Example_Key", "kind": "age" } ] }`)
+
+	problems := O3s(load(t, root))
+
+	expect(t, problems,
+		"src/bad: keys[0] has kind gpg, where age and ssh are known",
+		"src/bad: keys[1].name is Example_Key, want lowercase words joined by hyphens")
 }
 
 // A file target in the state dir is named.

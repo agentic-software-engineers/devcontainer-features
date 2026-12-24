@@ -61,7 +61,14 @@
           "ports": [
             443
           ],
-          "secret": "ANTHROPIC_API_KEY",
+          "secrets": [
+            {
+              "name": "ANTHROPIC_API_KEY",
+              "inject": [
+                "header:X-Api-Key"
+              ]
+            }
+          ],
           "description": "Model inference"
         },
         {

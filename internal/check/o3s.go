@@ -5,8 +5,11 @@ package check
 import (
 	"encoding/json"
 	"fmt"
+	"net/textproto"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/BurntSushi/toml"
@@ -14,21 +17,60 @@ import (
 	"github.com/agentic-software-engineers/devcontainer-features/internal/feature"
 )
 
-// kinds names the lists of an o3s section in reading order, each with the fields its entries need
-// beside their name and description.
+// kinds names the lists of an o3s section in reading order, each with the fields its entries need.
 var kinds = []struct {
 	name   string
 	fields []string
 }{
-	{"build", []string{"ports"}},
-	{"run", []string{"ports"}},
-	{"env", []string{"value"}},
-	{"files", []string{"target", "contentFile"}},
+	{"build", []string{"name", "description", "ports"}},
+	{"run", []string{"name", "description", "ports"}},
+	{"job", []string{"name", "description", "ports"}},
+	{"env", []string{"name", "description", "value"}},
+	{"files", []string{"name", "description", "target", "contentFile"}},
+	{"keys", []string{"name", "kind"}},
 }
 
-// O3s keeps every feature's o3s metadata in one shape: lists of entries that each carry a name and
-// a description, plus the fields their kind needs, and files that land in the tool's admin layer
-// with their content in a file inside the feature folder.
+// phases names the lists of hosts, whose entries carry their credentials as secrets.
+var phases = []string{"build", "run", "job"}
+
+// injects names the places a secret goes, beside one header the binding names after "header:".
+var injects = []string{"header", "query", "body", "cert"}
+
+// helpers names the credential helpers that hand a secret's marker to a tool in the cage.
+var helpers = []string{"docker", "git", "npm", "pip"}
+
+var (
+	// envName matches a secret's name, the environment variable it travels in.
+	envName = regexp.MustCompile(`^[A-Z_][A-Z0-9_]*$`)
+	// headerName matches a header's name, a token of RFC 9110.
+	headerName = regexp.MustCompile("^[A-Za-z0-9!#$%&'*+.^_`|~-]+$")
+	// keyName matches a key's name, lowercase words joined by hyphens.
+	keyName = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
+	// methodName matches an HTTP method in upper case.
+	methodName = regexp.MustCompile(`^[A-Z]+(-[A-Z]+)*$`)
+	// pathGlob matches a path glob, which starts at the root and holds the path alone.
+	pathGlob = regexp.MustCompile(`^/[^?#\s]*$`)
+)
+
+// bindingLists names the lists of a secret binding, each with the rule its entries meet and the
+// form a problem asks for.
+var bindingLists = []struct {
+	name string
+	fits func(string) bool
+	want string
+}{
+	{"inject", knownInject, "header, header:<Name> in canonical form, query, body or cert"},
+	{"methods", methodName.MatchString, "an HTTP method in upper case like GET"},
+	{"paths", knownGlob, "a path like /v4/** with ** as a whole segment and the query left out"},
+	{"helper", func(name string) bool { return slices.Contains(helpers, name) }, "docker, git, npm or pip"},
+}
+
+// keyKinds names the kinds of key a feature uses.
+var keyKinds = []string{"age", "ssh"}
+
+// O3s keeps every feature's o3s metadata in one shape: lists of entries that each carry the fields
+// their kind needs, hosts whose credentials sit in secret bindings, and files that land in the
+// tool's admin layer with their content in a file inside the feature folder.
 func O3s(features []feature.Feature) []string {
 	var problems []string
 	// Check each feature's section on its own
@@ -57,7 +99,7 @@ func o3sProblems(f feature.Feature) []string {
 	for _, key := range section.Keys() {
 		// Name a key outside the kinds
 		if !isKind(key) {
-			say("%s sits beside the sections build, run, env and files", key)
+			say("%s sits beside the sections build, run, job, env, files and keys", key)
 		}
 	}
 
@@ -72,12 +114,36 @@ func o3sProblems(f feature.Feature) []string {
 		// Read each entry's fields in order
 		for i, entry := range entries {
 			// Name each field the entry leaves empty
-			for _, field := range append([]string{"name", "description"}, kind.fields...) {
+			for _, field := range kind.fields {
 				// Name the field when its value is empty
 				if empty(entryField(entry, field)) {
 					say("%s[%d] needs a %s", kind.name, i, field)
 				}
 			}
+		}
+	}
+
+	// Check the secrets of each host in each phase
+	for _, phase := range phases {
+		hosts, _ := list(section, phase)
+		// Read each host's credentials
+		for i, host := range hosts {
+			problems = append(problems, secretProblems(f, fmt.Sprintf("%s[%d]", phase, i), host)...)
+		}
+	}
+
+	keys, _ := list(section, "keys")
+	// Ask each key for a known kind
+	for i, entry := range keys {
+		name := entryField(entry, "name")
+		// Ask a given name for lowercase words joined by hyphens
+		if !empty(name) && !keyName.MatchString(text(name)) {
+			say("keys[%d].name is %s, want lowercase words joined by hyphens", i, text(name))
+		}
+		kind := entryField(entry, "kind")
+		// Name a kind outside the known ones
+		if !empty(kind) && !slices.Contains(keyKinds, text(kind)) {
+			say("keys[%d] has kind %s, where age and ssh are known", i, text(kind))
 		}
 	}
 
@@ -101,6 +167,138 @@ func o3sProblems(f feature.Feature) []string {
 		}
 	}
 	return problems
+}
+
+// secretProblems names each problem of one host's credentials, which sit in a list of secret
+// bindings that each name their variable, where it goes, the requests it serves and its helpers.
+func secretProblems(f feature.Feature, at string, host any) []string {
+	var problems []string
+	say := func(format string, args ...any) {
+		problems = append(problems, "src/"+f.Name+": "+fmt.Sprintf(format, args...))
+	}
+
+	// Keep each credential inside the host's secrets
+	for _, field := range []string{"secret", "inject"} {
+		// Name a credential field on the host itself
+		if entryField(host, field) != nil {
+			say("%s carries %s, which belongs in an entry of secrets", at, field)
+		}
+	}
+
+	object, isObject := host.(*feature.Object)
+	// Read secrets from a host object
+	if !isObject {
+		return problems
+	}
+	bindings, isList := list(object, "secrets")
+	// Ask for a list where the secrets hold something else
+	if !isList {
+		say("%s.secrets must be a list", at)
+		return problems
+	}
+	bound := map[string]bool{}
+	// Check each binding on its own
+	for i, binding := range bindings {
+		item := fmt.Sprintf("%s.secrets[%d]", at, i)
+		name := entryField(binding, "name")
+		// Hold each secret to one binding per host, which lists all its sites and paths
+		if !empty(name) && bound[text(name)] {
+			say("%s binds %s a second time, want one binding per secret on a host", item, text(name))
+		}
+		bound[text(name)] = true
+		// Name each field the binding leaves empty
+		for _, field := range []string{"name", "inject"} {
+			// Name the field when its value is empty
+			if empty(entryField(binding, field)) {
+				say("%s needs a %s", item, field)
+			}
+		}
+
+		// Ask a given name for an environment variable's form
+		if !empty(name) && !envName.MatchString(text(name)) {
+			say("%s.name is %s, want an uppercase env name", item, text(name))
+		}
+
+		// Keep the binding's end with the user, who sets it on the host
+		if entryField(binding, "expires") != nil {
+			say("%s sets expires, which the user sets on the host", item)
+		}
+
+		// Read each list of the binding
+		for _, list := range bindingLists {
+			entries, isList := texts(entryField(binding, list.name))
+			// Ask for a list of texts
+			if !isList {
+				say("%s.%s must be a list of texts", item, list.name)
+				continue
+			}
+			// Name each entry beyond the list's rule
+			for _, entry := range entries {
+				// Name an entry in another form
+				if !list.fits(entry) {
+					say("%s.%s holds %s, want %s", item, list.name, entry, list.want)
+				}
+			}
+		}
+
+		sites, _ := texts(entryField(binding, "inject"))
+		// Keep a client certificate apart from the sites of a request, as it fills the secret whole
+		if slices.Contains(sites, "cert") && len(sites) > 1 {
+			say("%s.inject holds cert beside other sites, want cert alone", item)
+		}
+	}
+	return problems
+}
+
+// knownInject reports whether an inject names a known place, or one header by its canonical name.
+func knownInject(inject string) bool {
+	header, named := strings.CutPrefix(inject, "header:")
+	// Read a site that names one header by that name
+	if named {
+		return headerName.MatchString(header) && textproto.CanonicalMIMEHeaderKey(header) == header
+	}
+	return slices.Contains(injects, inject)
+}
+
+// knownGlob reports whether a path glob starts at the root, holds the path alone, and keeps ** as a
+// whole segment.
+func knownGlob(glob string) bool {
+	// Take a glob in the path's own characters
+	if !pathGlob.MatchString(glob) {
+		return false
+	}
+	// Read each segment of the glob
+	for segment := range strings.SplitSeq(glob, "/") {
+		// Name a segment that holds ** among other characters
+		if strings.Contains(segment, "**") && segment != "**" {
+			return false
+		}
+	}
+	return true
+}
+
+// texts returns a list of texts, reading an absent value as an empty list.
+func texts(value any) ([]string, bool) {
+	// Read an absent list as an empty one
+	if value == nil {
+		return nil, true
+	}
+	entries, isList := value.([]any)
+	// Ask for a list
+	if !isList {
+		return nil, false
+	}
+	var out []string
+	// Take each entry as a text
+	for _, entry := range entries {
+		entry, isString := entry.(string)
+		// Ask each entry for a text
+		if !isString {
+			return nil, false
+		}
+		out = append(out, entry)
+	}
+	return out, true
 }
 
 // contentProblem names the first rule a content file misses, in the order containment, presence
