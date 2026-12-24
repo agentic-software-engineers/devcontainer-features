@@ -203,6 +203,7 @@ func oauthProblems(f feature.Feature, section *feature.Object) []string {
 	}
 
 	signins, _ := list(section, "oauth")
+	named := map[string]bool{}
 	// Check each sign-in on its own
 	for i, entry := range signins {
 		object, isObject := entry.(*feature.Object)
@@ -223,6 +224,11 @@ func oauthProblems(f feature.Feature, section *feature.Object) []string {
 		if !empty(name) && !envName.MatchString(text(name)) {
 			say("oauth[%d].name is %s, want an uppercase env name", i, text(name))
 		}
+		// Hold each sign-in to its own name, which its bindings and the user's settings refer to
+		if !empty(name) && named[text(name)] {
+			say("oauth[%d] names %s a second time, want one sign-in per name", i, text(name))
+		}
+		named[text(name)] = true
 
 		// Read each endpoint of the sign-in
 		for _, field := range []string{"token", "revoke"} {
