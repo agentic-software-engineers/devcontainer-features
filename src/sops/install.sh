@@ -2,7 +2,7 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# Read the options, which the CLI uppercases: VERSION
+# Read the options, which the CLI uppercases: VERSION, STATEDIR
 FEATURE=sops
 VERSION="$(option VERSION latest)"
 
@@ -24,6 +24,12 @@ resolve_version() {
 # Install the binary on the PATH under the tool's name.
 install_program() {
   install_bin "$tmp/$asset" as sops
+}
+
+# Point the tool at the key in the state dir, when one is set.
+profile() {
+  # Name the key file when a state dir holds it
+  if [ -n "$STATE_DIR" ]; then echo "export SOPS_AGE_KEY_FILE=\"$STATE_DIR/keys.txt\""; fi
 }
 
 # Confirm the tool runs from the PATH, checking its version offline.

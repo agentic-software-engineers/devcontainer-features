@@ -9,6 +9,11 @@
       "type": "string",
       "default": "latest",
       "description": "Channel (latest), a release line (major or major.minor), or an exact version (major.minor.patch)."
+    },
+    "stateDir": {
+      "type": "string",
+      "default": "",
+      "description": "If set, puts this feature's data at this path, which must be inside the remote user's home. Mount a volume there to persist it across rebuilds."
     }
   },
   "customizations": {
@@ -45,17 +50,17 @@
       ],
       "env": [
         {
+          "name": "SOPS_AGE_KEY_FILE",
+          "value": "${stateDir}/keys.txt",
+          "description": "sops's age keys in the state dir"
+        },
+        {
           "name": "SOPS_DISABLE_VERSION_CHECK",
           "value": "true",
           "description": "With true, version checks run on explicit request"
         }
-      ],
-      "keys": [
-        {
-          "name": "sops-age",
-          "kind": "age"
-        }
       ]
     }
-  }
+  },
+  "postCreateCommand": "/usr/local/libexec/sops/init.sh"
 }
