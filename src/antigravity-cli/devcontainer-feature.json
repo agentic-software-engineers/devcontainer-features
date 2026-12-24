@@ -128,8 +128,7 @@
             {
               "name": "GOOGLE_OAUTH",
               "inject": [
-                "header:Authorization",
-                "body"
+                "header:Authorization"
               ]
             }
           ],

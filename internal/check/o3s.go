@@ -254,6 +254,36 @@ func oauthProblems(f feature.Feature, section *feature.Object) []string {
 			say("oauth[%d] names %s, which needs a binding in the secrets of a run host", i, text(name))
 		}
 	}
+
+	// Keep each sign-in's tokens in headers on every host that binds it
+	for _, phase := range phases {
+		hosts, _ := list(section, phase)
+		// Read the bindings of each host in the phase
+		for i, host := range hosts {
+			object, isObject := host.(*feature.Object)
+			// Read secrets from a host object
+			if !isObject {
+				continue
+			}
+			bindings, _ := list(object, "secrets")
+			// Look at the bindings of a sign-in
+			for j, binding := range bindings {
+				name := text(entryField(binding, "name"))
+				// Move on past a binding of another secret
+				if !named[name] {
+					continue
+				}
+				sites, _ := texts(entryField(binding, "inject"))
+				// Name each site outside the headers
+				for _, site := range sites {
+					// Name a site that sends the token beside the headers
+					if site != "header" && !strings.HasPrefix(site, "header:") {
+						say("%s[%d].secrets[%d] puts sign-in %s in %s, want a header", phase, i, j, name, site)
+					}
+				}
+			}
+		}
+	}
 	return problems
 }
 

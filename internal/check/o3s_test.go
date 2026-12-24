@@ -25,10 +25,11 @@ func TestO3sAcceptsTheDocumentedShape(t *testing.T) {
 	    { "name": "`+fixture.Secret+`", "inject": ["header:`+fixture.Header+`", "query", "body"], "methods": ["GET", "POST"], "paths": ["/v1/*/items", "/v2/**"] } ] },
 	    { "name": "`+fixture.OtherHost+`", "ports": [443], "description": "Git over HTTPS", "secrets": [
 	    { "name": "`+fixture.Secret+`", "inject": ["header:Authorization"], "helper": ["git"] },
-	    { "name": "`+fixture.Signin+`", "inject": ["header:Authorization"] } ] } ],
+	    { "name": "`+fixture.Signin+`", "inject": ["header:Authorization"] },
+	    { "name": "`+fixture.Signin+`_CHECKED", "inject": ["header:Authorization"] } ] } ],
 	  "oauth": [
 	    { "name": "`+fixture.Signin+`", "token": "`+fixture.TokenURL+`", "revoke": "`+fixture.RevokeURL+`", "description": "An example account" },
-	    { "name": "`+fixture.Secret+`", "token": "`+fixture.TokenURL+`", "standins": false, "description": "An example account with checked tokens" } ],
+	    { "name": "`+fixture.Signin+`_CHECKED", "token": "`+fixture.TokenURL+`", "standins": false, "description": "An example account with checked tokens" } ],
 	  "job": [ { "name": "`+fixture.OtherHost+`", "ports": [443], "description": "Uploads", "secrets": [ { "name": "`+fixture.Secret+`", "inject": ["cert"] } ] } ],
 	  "env": [ { "name": "TOOL_HOME", "value": "${stateDir}/home", "description": "Data in the state dir" } ],
 	  "files": [
@@ -204,6 +205,21 @@ func TestO3sHoldsOneSignInPerName(t *testing.T) {
 	problems := O3s(load(t, root))
 
 	expect(t, problems, "src/bad: oauth[1] names "+fixture.Signin+" a second time, want one sign-in per name")
+}
+
+// A sign-in bound outside the headers is named, as its tokens travel in headers alone.
+func TestO3sKeepsSignInsInHeaders(t *testing.T) {
+	root := t.TempDir()
+	o3sFeature(t, root, "bad", `{
+	  "run": [ { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "secrets": [
+	    { "name": "`+fixture.Signin+`", "inject": ["header:Authorization", "body", "query"] } ] } ],
+	  "oauth": [ { "name": "`+fixture.Signin+`", "token": "`+fixture.TokenURL+`", "description": "An example account" } ] }`)
+
+	problems := O3s(load(t, root))
+
+	expect(t, problems,
+		"src/bad: run[0].secrets[0] puts sign-in "+fixture.Signin+" in body, want a header",
+		"src/bad: run[0].secrets[0] puts sign-in "+fixture.Signin+" in query, want a header")
 }
 
 // A sign-in that no run host binds is named, as its tokens reach the hosts through run bindings.
