@@ -64,7 +64,29 @@
           "ports": [
             443
           ],
-          "secret": "OPENCODE_API_KEY",
+          "secrets": [
+            {
+              "name": "OPENCODE_API_KEY",
+              "inject": "header:Authorization",
+              "paths": [
+                "/inference/**"
+              ]
+            },
+            {
+              "name": "OPENCODE_API_KEY",
+              "inject": "header:x-api-key",
+              "paths": [
+                "/inference/anthropic/**"
+              ]
+            },
+            {
+              "name": "OPENCODE_API_KEY",
+              "inject": "header:x-goog-api-key",
+              "paths": [
+                "/inference/google/**"
+              ]
+            }
+          ],
           "description": "OpenCode Zen inference"
         }
       ],

@@ -57,7 +57,12 @@
           "ports": [
             443
           ],
-          "secret": "GH_TOKEN",
+          "secrets": [
+            {
+              "name": "GH_TOKEN",
+              "inject": "header:Authorization"
+            }
+          ],
           "description": "The REST and GraphQL APIs"
         },
         {
@@ -65,7 +70,15 @@
           "ports": [
             443
           ],
-          "secret": "GH_TOKEN",
+          "secrets": [
+            {
+              "name": "GH_TOKEN",
+              "inject": "header:Authorization",
+              "helper": [
+                "git"
+              ]
+            }
+          ],
           "description": "Sign-in and Git over HTTPS"
         },
         {
@@ -73,7 +86,12 @@
           "ports": [
             443
           ],
-          "secret": "GH_TOKEN",
+          "secrets": [
+            {
+              "name": "GH_TOKEN",
+              "inject": "header:Authorization"
+            }
+          ],
           "description": "Release asset uploads"
         }
       ],

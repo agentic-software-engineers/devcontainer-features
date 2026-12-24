@@ -5,7 +5,8 @@ import { execFileSync } from "node:child_process"
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 
 type Option = { default?: string | boolean; description?: string; proposals?: string[]; enum?: string[] }
-type Entry = { name: string; ports?: number[]; value?: string; target?: string; secret?: string; description?: string }
+type Secret = { name: string; inject: string; methods?: string[]; paths?: string[]; helper?: string[] }
+type Entry = { name: string; ports?: number[]; value?: string; target?: string; secrets?: Secret[]; kind?: string; description?: string }
 type Feature = {
   id: string
   version: string
@@ -15,7 +16,7 @@ type Feature = {
   options?: Record<string, Option>
   customizations?: {
     ase?: { icon?: string }
-    o3s?: { build?: Entry[]; run?: Entry[]; env?: Entry[]; files?: Entry[] }
+    o3s?: { build?: Entry[]; run?: Entry[]; job?: Entry[]; env?: Entry[]; files?: Entry[]; keys?: Entry[] }
     vscode?: { extensions?: string[] }
   }
 }
@@ -32,8 +33,13 @@ const table = (head: string[], rows: string[][]) =>
 // the hosts one phase reaches, as a table
 const hosts = (entries: Entry[]) =>
   table(
-    ["Host", "Ports", "Secret", "For"],
-    entries.map((h) => [code(h.name), (h.ports ?? []).join(", "), h.secret ? code(h.secret) : "", text(h.description)]),
+    ["Host", "Ports", "Secrets", "For"],
+    entries.map((h) => [
+      code(h.name),
+      (h.ports ?? []).join(", "),
+      (h.secrets ?? []).map((s) => `${code(s.name)} in ${code(s.inject)}`).join(", "),
+      text(h.description),
+    ]),
   )
 
 // the file a feature's page is written from
@@ -102,7 +108,9 @@ for (const f of features) {
   }
 
   // each customization shows only when the feature sets it, the section only when one does
-  const hasO3s = Boolean(o3s.build?.length || o3s.run?.length || o3s.env?.length || o3s.files?.length)
+  const hasO3s = Boolean(
+    o3s.build?.length || o3s.run?.length || o3s.job?.length || o3s.env?.length || o3s.files?.length || o3s.keys?.length,
+  )
   // Open the section for a feature with a customization
   if (hasO3s || extensions.length) page.push("", "## Customizations", "")
   // Head the o3s part for a feature with o3s metadata
@@ -111,6 +119,8 @@ for (const f of features) {
   if (o3s.build?.length) page.push("The hosts its install reaches while the image builds:", "", hosts(o3s.build), "")
   // List the hosts of the run
   if (o3s.run?.length) page.push("The hosts the tool reaches while the container runs:", "", hosts(o3s.run), "")
+  // List the hosts of the jobs
+  if (o3s.job?.length) page.push("The hosts its jobs reach on the host:", "", hosts(o3s.job), "")
   // List the variables
   if (o3s.env?.length) {
     page.push(
@@ -126,6 +136,16 @@ for (const f of features) {
       "The config files it reads:",
       "",
       table(["File", "Path", "For"], o3s.files.map((e) => [code(e.name), code(e.target), text(e.description)])),
+      "",
+    )
+  }
+
+  // List the keys
+  if (o3s.keys?.length) {
+    page.push(
+      "The keys it uses, which stay on the host:",
+      "",
+      table(["Key", "Kind"], o3s.keys.map((e) => [code(e.name), code(e.kind)])),
       "",
     )
   }

@@ -59,7 +59,12 @@
           "ports": [
             443
           ],
-          "secret": "OPENAI_API_KEY",
+          "secrets": [
+            {
+              "name": "OPENAI_API_KEY",
+              "inject": "header:Authorization"
+            }
+          ],
           "description": "Model inference with an API key"
         },
         {

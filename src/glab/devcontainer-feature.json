@@ -50,8 +50,23 @@
           "ports": [
             443
           ],
-          "secret": "GITLAB_TOKEN",
-          "description": "Sign-in and the REST and GraphQL APIs"
+          "secrets": [
+            {
+              "name": "GITLAB_TOKEN",
+              "inject": "header:Private-Token",
+              "paths": [
+                "/api/**"
+              ]
+            },
+            {
+              "name": "GITLAB_TOKEN",
+              "inject": "header:Authorization",
+              "helper": [
+                "git"
+              ]
+            }
+          ],
+          "description": "Sign-in, the REST and GraphQL APIs and Git over HTTPS"
         }
       ],
       "env": [
