@@ -227,8 +227,12 @@ func oauthProblems(f feature.Feature, section *feature.Object) []string {
 		// Read each endpoint of the sign-in
 		for _, field := range []string{"token", "revoke"} {
 			endpoint := entryField(entry, field)
-			// Ask a given endpoint for an HTTPS address on port 443 with a path alone
-			if !empty(endpoint) && !tokenURL.MatchString(text(endpoint)) {
+			// Move on past an absent endpoint, and past a missing token the required fields name
+			if endpoint == nil || (field == "token" && empty(endpoint)) {
+				continue
+			}
+			// Ask each given endpoint for an HTTPS address on port 443 with a path alone
+			if !tokenURL.MatchString(text(endpoint)) {
 				say("oauth[%d].%s is %s, want an https address on port 443 with a path and neither query nor fragment", i, field, text(endpoint))
 			}
 		}

@@ -166,7 +166,8 @@ func TestO3sChecksEachSignIn(t *testing.T) {
 	    { "name": "`+fixture.Signin+`", "token": "`+fixture.TokenURL+`?grant=code", "description": "An example account" },
 	    { "name": "`+fixture.Signin+`", "token": "`+fixture.TokenURL+`", "revoke": "https://`+fixture.Host+`:8443/oauth/revoke", "description": "An example account" },
 	    { "name": "`+fixture.Signin+`", "token": "`+fixture.TokenURL+`", "standins": "no", "description": "An example account" },
-	    { "name": "`+fixture.Signin+`", "token": "`+fixture.TokenURL+`", "passthrough": true, "scope": "read", "description": "An example account" } ] }`)
+	    { "name": "`+fixture.Signin+`", "token": "`+fixture.TokenURL+`", "passthrough": true, "scope": "read", "description": "An example account" },
+	    { "name": "`+fixture.Signin+`", "token": "`+fixture.TokenURL+`", "revoke": "", "description": "An example account" } ] }`)
 
 	problems := O3s(load(t, root))
 
@@ -179,7 +180,8 @@ func TestO3sChecksEachSignIn(t *testing.T) {
 		"src/bad: oauth[5].revoke is https://"+fixture.Host+":8443/oauth/revoke, want an https address on port 443 with a path and neither query nor fragment",
 		"src/bad: oauth[6].standins must be a boolean",
 		"src/bad: oauth[7] carries passthrough beside name, token, revoke, standins and description",
-		"src/bad: oauth[7] carries scope beside name, token, revoke, standins and description")
+		"src/bad: oauth[7] carries scope beside name, token, revoke, standins and description",
+		"src/bad: oauth[8].revoke is , want an https address on port 443 with a path and neither query nor fragment")
 }
 
 // A sign-in that no run host binds is named, as its tokens reach the hosts through run bindings.
