@@ -90,6 +90,12 @@
         {
           "name": "CLAUDE_OAUTH",
           "token": "https://platform.claude.com/v1/oauth/token",
+          "keys": [
+            {
+              "url": "https://api.anthropic.com/api/oauth/claude_cli/create_api_key",
+              "field": "raw_key"
+            }
+          ],
           "description": "A Claude account or an Anthropic Console account"
         }
       ],

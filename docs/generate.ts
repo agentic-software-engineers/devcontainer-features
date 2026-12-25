@@ -6,7 +6,8 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "nod
 
 type Option = { default?: string | boolean; description?: string; proposals?: string[]; enum?: string[] }
 type Secret = { name: string; inject: string[]; methods?: string[]; paths?: string[]; helper?: string[] }
-type SignIn = { name: string; token: string; revoke?: string; standins?: boolean; description?: string }
+type KeyEndpoint = { url: string; field: string }
+type SignIn = { name: string; token: string; revoke?: string; standins?: boolean; keys?: KeyEndpoint[]; description?: string }
 type Entry = { name: string; ports?: number[]; value?: string; target?: string; secrets?: Secret[]; kind?: string; description?: string }
 type Feature = {
   id: string
@@ -125,15 +126,16 @@ for (const f of features) {
   // List the sign-ins
   if (o3s.oauth?.length) {
     page.push(
-      "The sign-ins whose tokens stay on the host, each reaching the container as a stand-in where stand-ins are on:",
+      "The sign-ins whose tokens stay on the host, each reaching the container as a stand-in where stand-ins are on. A key a sign-in mints stays on the host too, with a stand-in in the field of the answer its endpoint names:",
       "",
       table(
-        ["Sign-in", "Token", "Revoke", "Stand-ins", "For"],
+        ["Sign-in", "Token", "Revoke", "Stand-ins", "Keys", "For"],
         o3s.oauth.map((s) => [
           code(s.name),
           code(s.token),
           s.revoke ? code(s.revoke) : "",
           s.standins === false ? "off" : "on",
+          (s.keys ?? []).map((k) => `${code(k.field)} from ${code(k.url)}`).join(", "),
           text(s.description),
         ]),
       ),

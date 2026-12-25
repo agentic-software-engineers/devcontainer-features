@@ -28,7 +28,8 @@ func TestO3sAcceptsTheDocumentedShape(t *testing.T) {
 	    { "name": "`+fixture.Signin+`", "inject": ["header:Authorization"] },
 	    { "name": "`+fixture.Signin+`_CHECKED", "inject": ["header:Authorization"] } ] } ],
 	  "oauth": [
-	    { "name": "`+fixture.Signin+`", "token": "`+fixture.TokenURL+`", "revoke": "`+fixture.RevokeURL+`", "description": "An example account" },
+	    { "name": "`+fixture.Signin+`", "token": "`+fixture.TokenURL+`", "revoke": "`+fixture.RevokeURL+`",
+	      "keys": [ { "url": "`+fixture.KeyURL+`", "field": "`+fixture.KeyField+`" } ], "description": "An example account" },
 	    { "name": "`+fixture.Signin+`_CHECKED", "token": "`+fixture.TokenURL+`", "standins": false, "description": "An example account with checked tokens" } ],
 	  "job": [ { "name": "`+fixture.OtherHost+`", "ports": [443], "description": "Uploads", "secrets": [ { "name": "`+fixture.Secret+`", "inject": ["cert"] } ] } ],
 	  "env": [ { "name": "TOOL_HOME", "value": "${stateDir}/home", "description": "Data in the state dir" } ],
@@ -187,9 +188,41 @@ func TestO3sChecksEachSignIn(t *testing.T) {
 		"src/bad: oauth[4].token is "+fixture.TokenURL+"?grant=code, want an https address on port 443 with a path and neither query nor fragment",
 		"src/bad: oauth[5].revoke is https://"+fixture.Host+":8443/oauth/revoke, want an https address on port 443 with a path and neither query nor fragment",
 		"src/bad: oauth[6].standins must be a boolean",
-		"src/bad: oauth[7] carries passthrough beside name, token, revoke, standins and description",
-		"src/bad: oauth[7] carries scope beside name, token, revoke, standins and description",
+		"src/bad: oauth[7] carries passthrough beside name, token, revoke, standins, keys and description",
+		"src/bad: oauth[7] carries scope beside name, token, revoke, standins, keys and description",
 		"src/bad: oauth[8].revoke is , want an https address on port 443 with a path and neither query nor fragment")
+}
+
+// Each key endpoint of a sign-in is asked for a list of objects that each carry an HTTPS url on
+// port 443 with a path alone, a field of one top-level name, and no other key.
+func TestO3sChecksEachKeyEndpoint(t *testing.T) {
+	root := t.TempDir()
+	o3sFeature(t, root, "bad", `{
+	  "run": [ { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "secrets": [
+	    { "name": "`+fixture.Signin+`_0", "inject": ["header:Authorization"] },
+	    { "name": "`+fixture.Signin+`_1", "inject": ["header:Authorization"] } ] } ],
+	  "oauth": [
+	    { "name": "`+fixture.Signin+`_0", "token": "`+fixture.TokenURL+`", "keys": { "url": "`+fixture.KeyURL+`" }, "description": "An example account" },
+	    { "name": "`+fixture.Signin+`_1", "token": "`+fixture.TokenURL+`", "description": "An example account", "keys": [
+	      "`+fixture.KeyURL+`",
+	      { "field": "`+fixture.KeyField+`" },
+	      { "url": "`+fixture.KeyURL+`" },
+	      { "url": "`+fixture.KeyURL+`", "field": "`+fixture.KeyField+`", "method": "POST" },
+	      { "url": "http://`+fixture.Host+`/oauth/keys", "field": "`+fixture.KeyField+`" },
+	      { "url": "`+fixture.KeyURL+`?scope=read", "field": "`+fixture.KeyField+`" },
+	      { "url": "`+fixture.KeyURL+`", "field": "data.`+fixture.KeyField+`" } ] } ] }`)
+
+	problems := O3s(load(t, root))
+
+	expect(t, problems,
+		"src/bad: oauth[0].keys must be a list",
+		"src/bad: oauth[1].keys[0] must be an object with url and field",
+		"src/bad: oauth[1].keys[1] needs a url",
+		"src/bad: oauth[1].keys[2] needs a field",
+		"src/bad: oauth[1].keys[3] carries method beside url and field",
+		"src/bad: oauth[1].keys[4].url is http://"+fixture.Host+"/oauth/keys, want an https address on port 443 with a path and neither query nor fragment",
+		"src/bad: oauth[1].keys[5].url is "+fixture.KeyURL+"?scope=read, want an https address on port 443 with a path and neither query nor fragment",
+		"src/bad: oauth[1].keys[6].field is data."+fixture.KeyField+", want one top-level name of letters, digits, _ and -")
 }
 
 // A second sign-in under one name is named, so each name stands for one sign-in.

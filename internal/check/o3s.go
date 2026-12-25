@@ -53,6 +53,8 @@ var (
 	pathGlob = regexp.MustCompile(`^/[^?#\s]*$`)
 	// tokenURL matches a sign-in's endpoint, an HTTPS address on port 443 with a path alone.
 	tokenURL = regexp.MustCompile(`^https://[A-Za-z0-9.-]+/[^?#\s]*$`)
+	// answerField matches the field of an endpoint's answer that holds a key, one top-level JSON name.
+	answerField = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
 )
 
 // bindingLists names the lists of a secret binding, each with the rule its entries meet and the
@@ -69,7 +71,11 @@ var bindingLists = []struct {
 }
 
 // oauthFields names the fields of a sign-in, which leaves passthrough to the user.
-var oauthFields = []string{"name", "token", "revoke", "standins", "description"}
+var oauthFields = []string{"name", "token", "revoke", "standins", "keys", "description"}
+
+// keyEndpointFields names the fields of a sign-in's key endpoint, its address and the field of its
+// answer that holds the key.
+var keyEndpointFields = []string{"url", "field"}
 
 // keyKinds names the kinds of key a feature uses.
 var keyKinds = []string{"age", "ssh"}
@@ -178,8 +184,8 @@ func o3sProblems(f feature.Feature) []string {
 }
 
 // oauthProblems names each problem of a feature's sign-ins, which each carry an env name, a token
-// endpoint, an optional revoke endpoint and an optional standins switch, and which a run host binds
-// in its secrets.
+// endpoint, an optional revoke endpoint, an optional standins switch and optional key endpoints,
+// and which a run host binds in its secrets.
 func oauthProblems(f feature.Feature, section *feature.Object) []string {
 	var problems []string
 	say := func(format string, args ...any) {
@@ -215,7 +221,7 @@ func oauthProblems(f feature.Feature, section *feature.Object) []string {
 		for _, key := range object.Keys() {
 			// Name a key outside the fields
 			if !slices.Contains(oauthFields, key) {
-				say("oauth[%d] carries %s beside name, token, revoke, standins and description", i, key)
+				say("oauth[%d] carries %s beside name, token, revoke, standins, keys and description", i, key)
 			}
 		}
 
@@ -248,6 +254,8 @@ func oauthProblems(f feature.Feature, section *feature.Object) []string {
 		if _, isBool := standins.(bool); given && !isBool {
 			say("oauth[%d].standins must be a boolean", i)
 		}
+
+		problems = append(problems, keyEndpointProblems(f, fmt.Sprintf("oauth[%d].keys", i), object)...)
 
 		// Ask for a run host that binds a well-formed sign-in, which carries its tokens there
 		if envName.MatchString(text(name)) && !bound[text(name)] {
@@ -282,6 +290,58 @@ func oauthProblems(f feature.Feature, section *feature.Object) []string {
 					}
 				}
 			}
+		}
+	}
+	return problems
+}
+
+// keyEndpointProblems names each problem of a sign-in's key endpoints, which each carry the HTTPS
+// address that mints a long-lived key from the sign-in and the top-level field of its answer that
+// holds the key.
+func keyEndpointProblems(f feature.Feature, at string, signin *feature.Object) []string {
+	var problems []string
+	say := func(format string, args ...any) {
+		problems = append(problems, "src/"+f.Name+": "+fmt.Sprintf(format, args...))
+	}
+
+	endpoints, isList := list(signin, "keys")
+	// Ask for a list where the keys hold something else
+	if !isList {
+		say("%s must be a list", at)
+		return problems
+	}
+	// Check each key endpoint on its own
+	for i, entry := range endpoints {
+		object, isObject := entry.(*feature.Object)
+		// Ask for an object with an address and a field
+		if !isObject {
+			say("%s[%d] must be an object with url and field", at, i)
+			continue
+		}
+		// Name each key beside the endpoint's fields
+		for _, key := range object.Keys() {
+			// Name a key outside the fields
+			if !slices.Contains(keyEndpointFields, key) {
+				say("%s[%d] carries %s beside url and field", at, i, key)
+			}
+		}
+		// Name each field the endpoint leaves empty
+		for _, field := range keyEndpointFields {
+			// Name the field when its value is empty
+			if empty(entryField(entry, field)) {
+				say("%s[%d] needs a %s", at, i, field)
+			}
+		}
+
+		url := entryField(entry, "url")
+		// Ask a given address for HTTPS on port 443 with a path alone
+		if !empty(url) && !tokenURL.MatchString(text(url)) {
+			say("%s[%d].url is %s, want an https address on port 443 with a path and neither query nor fragment", at, i, text(url))
+		}
+		field := entryField(entry, "field")
+		// Ask a given field for one top-level JSON name
+		if !empty(field) && !answerField.MatchString(text(field)) {
+			say("%s[%d].field is %s, want one top-level name of letters, digits, _ and -", at, i, text(field))
 		}
 	}
 	return problems
