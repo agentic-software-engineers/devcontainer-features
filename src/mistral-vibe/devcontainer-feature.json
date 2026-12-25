@@ -1,6 +1,6 @@
 {
   "id": "mistral-vibe",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "Mistral Vibe",
   "description": "Mistral's official command-line tool for agentic coding with Mistral's models.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/mistral-vibe",

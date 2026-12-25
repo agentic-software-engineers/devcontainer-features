@@ -1,5 +1,16 @@
 # Changelog
 
+## [4.0.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/sops-3.3.0...sops-4.0.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* **sops:** name the age key for o3s, decrypting on the host ([#503](https://github.com/agentic-software-engineers/devcontainer-features/issues/503))
+
+### Features
+
+* **sops:** name the age key for o3s, decrypting on the host ([#503](https://github.com/agentic-software-engineers/devcontainer-features/issues/503)) ([@hansehart](https://github.com/hansehart)) ([4b5cf66](https://github.com/agentic-software-engineers/devcontainer-features/commit/4b5cf66a36a3a698e282c0cb9b51caec6d53e713))
+
 ## [3.3.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/sops-3.2.0...sops-3.3.0) (2026-12-22)
 
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/mistral-vibe-1.0.0...mistral-vibe-1.1.0) (2026-12-25)
+
+
+### Features
+
+* **repo:** bind each feature's o3s secrets to their headers ([#501](https://github.com/agentic-software-engineers/devcontainer-features/issues/501)) ([@hansehart](https://github.com/hansehart)) ([bd2b1d1](https://github.com/agentic-software-engineers/devcontainer-features/commit/bd2b1d1ae5e4a48fdc997cdfd88b08f7ed515365))
+* **repo:** describe OAuth sign-in credentials for o3s ([#508](https://github.com/agentic-software-engineers/devcontainer-features/issues/508)) ([@hansehart](https://github.com/hansehart)) ([5f4c6d5](https://github.com/agentic-software-engineers/devcontainer-features/commit/5f4c6d516798a9d5ab263658d30ea32df8624259))
+
 ## 1.0.0 (2026-12-22)
 
 
