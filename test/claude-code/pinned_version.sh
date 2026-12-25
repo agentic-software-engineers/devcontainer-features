@@ -5,7 +5,7 @@ set -e
 source dev-container-features-test-lib
 
 # The feature installs the pinned release.
-check "pinned to 2.1.355" bash -lc "claude --version | grep -qwF '2.1.355'"
+check "pinned to 2.1.356" bash -lc "claude --version | grep -qwF '2.1.356'"
 
 # Report the results
 reportResults
