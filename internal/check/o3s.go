@@ -3,11 +3,9 @@
 package check
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -16,6 +14,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 	"github.com/agentic-software-engineers/o3s/schema"
+	"github.com/agentic-software-engineers/o3s/schema/validate"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 	"github.com/santhosh-tekuri/jsonschema/v6/kind"
 	"golang.org/x/text/language"
@@ -23,13 +22,6 @@ import (
 
 	"github.com/agentic-software-engineers/devcontainer-features/internal/feature"
 )
-
-// schemaBase is the address the o3s schemas sit at side by side, so their relative references
-// resolve among them.
-const schemaBase = "https://github.com/agentic-software-engineers/o3s/schema/"
-
-// featureSchema names the schema a feature's o3s section follows.
-const featureSchema = "feature.schema.json"
 
 // printer writes the schema's reports in English.
 var printer = textmessage.NewPrinter(language.English)
@@ -68,50 +60,17 @@ type fileSpec struct {
 // entries: one binding per secret on a host, one sign-in per name, a run binding and header sites
 // for each sign-in, and content files that sit in the feature folder and parse.
 func O3s(features []feature.Feature) []string {
-	compiled, err := compileSchema()
-	// Name a schema that fails to compile, which every feature depends on
-	if err != nil {
-		return []string{"o3s schema: " + err.Error()}
-	}
 	var problems []string
 	// Check each feature's section on its own
 	for _, f := range features {
-		problems = append(problems, o3sProblems(compiled, f)...)
+		problems = append(problems, o3sProblems(f)...)
 	}
 	return problems
 }
 
-// compileSchema compiles the feature schema, with every schema of the package added under one base.
-func compileSchema() (*jsonschema.Schema, error) {
-	compiler := jsonschema.NewCompiler()
-	names, err := fs.Glob(schema.FS, "*.json")
-	// Hand back a pattern that fails to match
-	if err != nil {
-		return nil, err
-	}
-	// Add each schema of the package, so references among them resolve
-	for _, name := range names {
-		data, err := schema.FS.ReadFile(name)
-		// Hand back a schema that fails to read
-		if err != nil {
-			return nil, err
-		}
-		doc, err := jsonschema.UnmarshalJSON(bytes.NewReader(data))
-		// Hand back a schema that fails to parse
-		if err != nil {
-			return nil, fmt.Errorf("%s: %w", name, err)
-		}
-		// Hand back a schema that fails to register
-		if err := compiler.AddResource(schemaBase+name, doc); err != nil {
-			return nil, err
-		}
-	}
-	return compiler.Compile(schemaBase + featureSchema)
-}
-
 // o3sProblems names each problem of one feature's o3s section, first against the schema and then,
 // for a section in the schema's shape, across its entries.
-func o3sProblems(compiled *jsonschema.Schema, f feature.Feature) []string {
+func o3sProblems(f feature.Feature) []string {
 	var problems []string
 	say := func(problem string) {
 		problems = append(problems, "src/"+f.Name+": "+problem)
@@ -129,15 +88,9 @@ func o3sProblems(compiled *jsonschema.Schema, f feature.Feature) []string {
 		say("needs an o3s section that encodes as JSON")
 		return problems
 	}
-	doc, err := jsonschema.UnmarshalJSON(bytes.NewReader(data))
-	// Name a section that fails to parse
-	if err != nil {
-		say("needs an o3s section that parses as JSON")
-		return problems
-	}
 
 	// Name each place the section leaves the schema, as the rules across entries read its shape
-	if err := compiled.Validate(doc); err != nil {
+	if err := validate.Validate(schema.Feature, data); err != nil {
 		// Name each line of the schema's report
 		for _, line := range schemaLines(err) {
 			say(line)
