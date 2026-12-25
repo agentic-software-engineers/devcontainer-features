@@ -172,9 +172,12 @@ func schemaLines(err error) []string {
 		if len(e.Causes) == 0 {
 			lines = append(lines, describe(e)...)
 		}
-		// A failing schema the object refers to leaves the fields it covers unevaluated, so they read
-		// as unknown beside it, and the unknown fields follow once the schema passes
-		referred := slices.ContainsFunc(e.Causes, func(cause *jsonschema.ValidationError) bool { return len(cause.Causes) > 0 })
+		// A failing schema the object refers to by $ref drops the fields it covers from evaluation, so
+		// they read as unknown beside it, and the unknown fields follow once that schema passes
+		referred := slices.ContainsFunc(e.Causes, func(cause *jsonschema.ValidationError) bool {
+			_, isReference := cause.ErrorKind.(*kind.Reference)
+			return isReference
+		})
 		// Follow each cause down to its own rule
 		for _, cause := range e.Causes {
 			// Follow the rules of the referred schema first, where it fails

@@ -90,6 +90,21 @@ func TestO3sNamesTheFieldThatMissesItsRule(t *testing.T) {
 		"src/bad: run[0].secrets[0].inject: maxItems: got 2, want 1")
 }
 
+// An unknown field is named beside each nested field that misses its rule.
+func TestO3sNamesAnUnknownFieldBesideANestedField(t *testing.T) {
+	root := t.TempDir()
+	o3sFeature(t, root, "bad", `{ "run": [ { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "extra": true, "secrets": [
+	  { "name": "`+fixture.Secret+`", "expires": "2026-01-01T00:00:00Z" },
+	  { "name": "`+fixture.Signin+`", "expires": "2026-01-01T00:00:00Z" } ] } ] }`)
+
+	problems := O3s(load(t, root))
+
+	expect(t, problems,
+		"src/bad: run[0] carries extra, which the schema leaves out",
+		"src/bad: run[0].secrets[0] carries expires, which the schema leaves out",
+		"src/bad: run[0].secrets[1] carries expires, which the schema leaves out")
+}
+
 // The rules across entries read a section in the schema's shape, so the schema's problems come first.
 func TestO3sReadsTheEntriesOfASectionInShape(t *testing.T) {
 	root := t.TempDir()
