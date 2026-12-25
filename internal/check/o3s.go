@@ -3,420 +3,312 @@
 package check
 
 import (
+	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
-	"net/textproto"
+	"io/fs"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/BurntSushi/toml"
+	"github.com/agentic-software-engineers/o3s/schema"
+	"github.com/santhosh-tekuri/jsonschema/v6"
+	"github.com/santhosh-tekuri/jsonschema/v6/kind"
+	"golang.org/x/text/language"
+	textmessage "golang.org/x/text/message"
 
 	"github.com/agentic-software-engineers/devcontainer-features/internal/feature"
 )
 
-// kinds names the lists of an o3s section in reading order, each with the fields its entries need.
-var kinds = []struct {
-	name   string
-	fields []string
-}{
-	{"build", []string{"name", "description", "ports"}},
-	{"run", []string{"name", "description", "ports"}},
-	{"job", []string{"name", "description", "ports"}},
-	{"oauth", []string{"name", "token", "description"}},
-	{"env", []string{"name", "description", "value"}},
-	{"files", []string{"name", "description", "target", "contentFile"}},
-	{"keys", []string{"name", "kind"}},
+// schemaBase is the address the o3s schemas sit at side by side, so their relative references
+// resolve among them.
+const schemaBase = "https://github.com/agentic-software-engineers/o3s/schema/"
+
+// featureSchema names the schema a feature's o3s section follows.
+const featureSchema = "feature.schema.json"
+
+// printer writes the schema's reports in English.
+var printer = textmessage.NewPrinter(language.English)
+
+// section holds the parts of a feature's o3s section that the rules across entries read.
+type section struct {
+	Build []host     `json:"build"`
+	Run   []host     `json:"run"`
+	Job   []host     `json:"job"`
+	OAuth []signIn   `json:"oauth"`
+	Files []fileSpec `json:"files"`
 }
 
-// phases names the lists of hosts, whose entries carry their credentials as secrets.
-var phases = []string{"build", "run", "job"}
-
-// injects names the places a secret goes, beside one header the binding names after "header:".
-var injects = []string{"header", "query", "body", "cert"}
-
-// helpers names the credential helpers that hand a secret's marker to a tool in the cage.
-var helpers = []string{"docker", "git", "npm", "pip"}
-
-var (
-	// envName matches a secret's name, the environment variable it travels in.
-	envName = regexp.MustCompile(`^[A-Z_][A-Z0-9_]*$`)
-	// headerName matches a header's name, a token of RFC 9110.
-	headerName = regexp.MustCompile("^[A-Za-z0-9!#$%&'*+.^_`|~-]+$")
-	// keyName matches a key's name, lowercase words joined by hyphens.
-	keyName = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
-	// methodName matches an HTTP method in upper case.
-	methodName = regexp.MustCompile(`^[A-Z]+(-[A-Z]+)*$`)
-	// pathGlob matches a path glob, which starts at the root and holds the path alone.
-	pathGlob = regexp.MustCompile(`^/[^?#\s]*$`)
-	// tokenURL matches a sign-in's endpoint, an HTTPS address on port 443 with a path alone.
-	tokenURL = regexp.MustCompile(`^https://[A-Za-z0-9.-]+/[^?#\s]*$`)
-)
-
-// bindingLists names the lists of a secret binding, each with the rule its entries meet and the
-// form a problem asks for.
-var bindingLists = []struct {
-	name string
-	fits func(string) bool
-	want string
-}{
-	{"inject", knownInject, "header, header:<Name> in canonical form, query, body or cert"},
-	{"methods", methodName.MatchString, "an HTTP method in upper case like GET"},
-	{"paths", knownGlob, "a path like /v4/** with ** as a whole segment and the query left out"},
-	{"helper", func(name string) bool { return slices.Contains(helpers, name) }, "docker, git, npm or pip"},
+// host is a host a feature reaches, with the secrets bound to it.
+type host struct {
+	Secrets []binding `json:"secrets"`
 }
 
-// oauthFields names the fields of a sign-in, which leaves passthrough to the user.
-var oauthFields = []string{"name", "token", "revoke", "standins", "description"}
+// binding is one secret a host carries, with the sites it travels in.
+type binding struct {
+	Name   string   `json:"name"`
+	Inject []string `json:"inject"`
+}
 
-// keyKinds names the kinds of key a feature uses.
-var keyKinds = []string{"age", "ssh"}
+// signIn is a sign-in a feature describes, by the name its bindings refer to.
+type signIn struct {
+	Name string `json:"name"`
+}
 
-// O3s keeps every feature's o3s metadata in one shape: lists of entries that each carry the fields
-// their kind needs, hosts whose credentials sit in secret bindings, and files that land in the
-// tool's admin layer with their content in a file inside the feature folder.
+// fileSpec is a file a feature places, with the file in its folder that holds the content.
+type fileSpec struct {
+	ContentFile string `json:"contentFile"`
+}
+
+// O3s holds every feature's o3s section to the schema o3s publishes, and to the rules across its
+// entries: one binding per secret on a host, one sign-in per name, a run binding and header sites
+// for each sign-in, and content files that sit in the feature folder and parse.
 func O3s(features []feature.Feature) []string {
+	compiled, err := compileSchema()
+	// Name a schema that fails to compile, which every feature depends on
+	if err != nil {
+		return []string{"o3s schema: " + err.Error()}
+	}
 	var problems []string
 	// Check each feature's section on its own
 	for _, f := range features {
-		problems = append(problems, o3sProblems(f)...)
+		problems = append(problems, o3sProblems(compiled, f)...)
 	}
 	return problems
 }
 
-// o3sProblems names each problem of one feature's o3s section.
-func o3sProblems(f feature.Feature) []string {
+// compileSchema compiles the feature schema, with every schema of the package added under one base.
+func compileSchema() (*jsonschema.Schema, error) {
+	compiler := jsonschema.NewCompiler()
+	names, err := fs.Glob(schema.FS, "*.json")
+	// Hand back a pattern that fails to match
+	if err != nil {
+		return nil, err
+	}
+	// Add each schema of the package, so references among them resolve
+	for _, name := range names {
+		data, err := schema.FS.ReadFile(name)
+		// Hand back a schema that fails to read
+		if err != nil {
+			return nil, err
+		}
+		doc, err := jsonschema.UnmarshalJSON(bytes.NewReader(data))
+		// Hand back a schema that fails to parse
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", name, err)
+		}
+		// Hand back a schema that fails to register
+		if err := compiler.AddResource(schemaBase+name, doc); err != nil {
+			return nil, err
+		}
+	}
+	return compiler.Compile(schemaBase + featureSchema)
+}
+
+// o3sProblems names each problem of one feature's o3s section, first against the schema and then,
+// for a section in the schema's shape, across its entries.
+func o3sProblems(compiled *jsonschema.Schema, f feature.Feature) []string {
 	var problems []string
-	say := func(format string, args ...any) {
-		problems = append(problems, "src/"+f.Name+": "+fmt.Sprintf(format, args...))
+	say := func(problem string) {
+		problems = append(problems, "src/"+f.Name+": "+problem)
 	}
 
-	value, _ := f.Metadata.Get("customizations", "o3s")
-	section, isObject := value.(*feature.Object)
-	// Ask for a section, which holds the lists
-	if !isObject {
+	value, given := f.Metadata.Get("customizations", "o3s")
+	// Ask for a section, which every feature declares
+	if !given {
 		say("needs an o3s section")
 		return problems
 	}
-
-	// Name each key beside the lists
-	for _, key := range section.Keys() {
-		// Name a key outside the kinds
-		if !isKind(key) {
-			say("%s sits beside the sections build, run, job, oauth, env, files and keys", key)
-		}
+	data, err := json.Marshal(value)
+	// Name a section that fails to encode
+	if err != nil {
+		say("needs an o3s section that encodes as JSON")
+		return problems
+	}
+	doc, err := jsonschema.UnmarshalJSON(bytes.NewReader(data))
+	// Name a section that fails to parse
+	if err != nil {
+		say("needs an o3s section that parses as JSON")
+		return problems
 	}
 
-	// Ask each entry of each list for the fields its kind needs
-	for _, kind := range kinds {
-		entries, isList := list(section, kind.name)
-		// Ask for a list where the kind holds something else
-		if !isList {
-			say("%s must be a list", kind.name)
-			continue
+	// Name each place the section leaves the schema, as the rules across entries read its shape
+	if err := compiled.Validate(doc); err != nil {
+		// Name each line of the schema's report
+		for _, line := range schemaLines(err) {
+			say(line)
 		}
-		// Read each entry's fields in order
-		for i, entry := range entries {
-			// Name each field the entry leaves empty
-			for _, field := range kind.fields {
-				// Name the field when its value is empty
-				if empty(entryField(entry, field)) {
-					say("%s[%d] needs a %s", kind.name, i, field)
-				}
-			}
-		}
+		return problems
 	}
-
-	// Check the secrets of each host in each phase
-	for _, phase := range phases {
-		hosts, _ := list(section, phase)
-		// Read each host's credentials
-		for i, host := range hosts {
-			problems = append(problems, secretProblems(f, fmt.Sprintf("%s[%d]", phase, i), host)...)
-		}
+	var s section
+	// Name a section the rules across entries fail to read
+	if err := json.Unmarshal(data, &s); err != nil {
+		say("needs an o3s section in the schema's shape")
+		return problems
 	}
-
-	problems = append(problems, oauthProblems(f, section)...)
-
-	keys, _ := list(section, "keys")
-	// Ask each key for a known kind
-	for i, entry := range keys {
-		name := entryField(entry, "name")
-		// Ask a given name for lowercase words joined by hyphens
-		if !empty(name) && !keyName.MatchString(text(name)) {
-			say("keys[%d].name is %s, want lowercase words joined by hyphens", i, text(name))
-		}
-		kind := entryField(entry, "kind")
-		// Name a kind outside the known ones
-		if !empty(kind) && !slices.Contains(keyKinds, text(kind)) {
-			say("keys[%d] has kind %s, where age and ssh are known", i, text(kind))
-		}
-	}
-
-	files, _ := list(section, "files")
-	// Keep each file in the admin layer, with its content in a file of the feature
-	for i, entry := range files {
-		// Name a target in the state dir, which the tool writes
-		if strings.Contains(text(entryField(entry, "target")), "${stateDir}") {
-			say("files[%d] targets the state dir, which the tool can write", i)
-		}
-	}
-	// Check each content file
-	for i, entry := range files {
-		file, isString := entryField(entry, "contentFile").(string)
-		// Read the content file the entry names
-		if isString && file != "" {
-			// Name the first rule the content file misses
-			if problem := contentProblem(f.Dir, file); problem != "" {
-				say("files[%d] %s", i, problem)
-			}
-		}
+	// Name each rule across entries the section misses
+	for _, line := range entryProblems(f.Dir, s) {
+		say(line)
 	}
 	return problems
 }
 
-// oauthProblems names each problem of a feature's sign-ins, which each carry an env name, a token
-// endpoint, an optional revoke endpoint and an optional standins switch, and which a run host binds
-// in its secrets.
-func oauthProblems(f feature.Feature, section *feature.Object) []string {
+// schemaLines turns a schema's report into one line per failed rule, led by where the rule failed,
+// in a stable order.
+func schemaLines(err error) []string {
+	var failure *jsonschema.ValidationError
+	// Report an error outside validation as it is
+	if !errors.As(err, &failure) {
+		return []string{err.Error()}
+	}
+	var lines []string
+	var walk func(*jsonschema.ValidationError)
+	walk = func(e *jsonschema.ValidationError) {
+		// Name a rule that fails on its own, as each rule above it fails through one below
+		if len(e.Causes) == 0 {
+			lines = append(lines, describe(e)...)
+		}
+		// A failing schema the object refers to leaves the fields it covers unevaluated, so they read
+		// as unknown beside it, and the unknown fields follow once the schema passes
+		referred := slices.ContainsFunc(e.Causes, func(cause *jsonschema.ValidationError) bool { return len(cause.Causes) > 0 })
+		// Follow each cause down to its own rule
+		for _, cause := range e.Causes {
+			// Follow the rules of the referred schema first, where it fails
+			if !referred || !unevaluated(cause) {
+				walk(cause)
+			}
+		}
+	}
+	walk(failure)
+	slices.Sort(lines)
+	return slices.Compact(lines)
+}
+
+// unevaluated reports whether a failure names a field that no rule of its object evaluated.
+func unevaluated(e *jsonschema.ValidationError) bool {
+	_, isFalse := e.ErrorKind.(*kind.FalseSchema)
+	return isFalse && strings.HasSuffix(e.SchemaURL, "/unevaluatedProperties")
+}
+
+// describe writes a failed rule as lines led by where it failed, naming each field the schema
+// leaves out by the object that carries it.
+func describe(e *jsonschema.ValidationError) []string {
+	at := location(e.InstanceLocation)
+	// Word each failure by its kind
+	switch failure := e.ErrorKind.(type) {
+	case *kind.AdditionalProperties:
+		var lines []string
+		// Name each field beside the object's own
+		for _, field := range failure.Properties {
+			lines = append(lines, at+" carries "+field+", which the schema leaves out")
+		}
+		return lines
+	case *kind.FalseSchema:
+		// Name the field by the object that carries it
+		if n := len(e.InstanceLocation); n > 0 {
+			return []string{location(e.InstanceLocation[:n-1]) + " carries " + e.InstanceLocation[n-1] + ", which the schema leaves out"}
+		}
+		return []string{at + ": takes no value in the schema"}
+	case *kind.Not:
+		return []string{at + ": takes a form the schema turns away"}
+	}
+	return []string{at + ": " + e.ErrorKind.LocalizedString(printer)}
+}
+
+// location writes where a value sits in the section, as run[0].secrets[1].name, and the section
+// itself as o3s.
+func location(tokens []string) string {
+	var out strings.Builder
+	// Write each step into the section
+	for _, token := range tokens {
+		_, err := strconv.Atoi(token)
+		// Write an index in brackets, and a key after a dot past the first step
+		switch {
+		case err == nil:
+			out.WriteString("[" + token + "]")
+		case out.Len() > 0:
+			out.WriteString("." + token)
+		default:
+			out.WriteString(token)
+		}
+	}
+	// Name the section itself where the rule fails at its top
+	if out.Len() == 0 {
+		return "o3s"
+	}
+	return out.String()
+}
+
+// entryProblems names each rule across a section's entries that it misses.
+func entryProblems(dir string, s section) []string {
 	var problems []string
 	say := func(format string, args ...any) {
-		problems = append(problems, "src/"+f.Name+": "+fmt.Sprintf(format, args...))
+		problems = append(problems, fmt.Sprintf(format, args...))
 	}
 
-	bound := map[string]bool{}
-	hosts, _ := list(section, "run")
-	// Gather the secrets the run hosts bind
-	for _, host := range hosts {
-		object, isObject := host.(*feature.Object)
-		// Read secrets from a host object
-		if !isObject {
-			continue
-		}
-		bindings, _ := list(object, "secrets")
-		// Take each binding's name
-		for _, binding := range bindings {
-			bound[text(entryField(binding, "name"))] = true
-		}
-	}
-
-	signins, _ := list(section, "oauth")
 	named := map[string]bool{}
-	// Check each sign-in on its own
-	for i, entry := range signins {
-		object, isObject := entry.(*feature.Object)
-		// Read the fields of a sign-in object
-		if !isObject {
-			continue
+	// Hold each sign-in to its own name, which its bindings and the user's settings refer to
+	for i, entry := range s.OAuth {
+		// Name a sign-in under a name an earlier one took
+		if named[entry.Name] {
+			say("oauth[%d] names %s a second time, want one sign-in per name", i, entry.Name)
 		}
-		// Name each key beside the sign-in's fields
-		for _, key := range object.Keys() {
-			// Name a key outside the fields
-			if !slices.Contains(oauthFields, key) {
-				say("oauth[%d] carries %s beside name, token, revoke, standins and description", i, key)
-			}
-		}
-
-		name := entryField(entry, "name")
-		// Ask a given name for an environment variable's form
-		if !empty(name) && !envName.MatchString(text(name)) {
-			say("oauth[%d].name is %s, want an uppercase env name", i, text(name))
-		}
-		// Hold each sign-in to its own name, which its bindings and the user's settings refer to
-		if !empty(name) && named[text(name)] {
-			say("oauth[%d] names %s a second time, want one sign-in per name", i, text(name))
-		}
-		named[text(name)] = true
-
-		// Read each endpoint of the sign-in
-		for _, field := range []string{"token", "revoke"} {
-			endpoint := entryField(entry, field)
-			// Move on past an absent endpoint, and past a missing token the required fields name
-			if endpoint == nil || (field == "token" && empty(endpoint)) {
-				continue
-			}
-			// Ask each given endpoint for an HTTPS address on port 443 with a path alone
-			if !tokenURL.MatchString(text(endpoint)) {
-				say("oauth[%d].%s is %s, want an https address on port 443 with a path and neither query nor fragment", i, field, text(endpoint))
-			}
-		}
-
-		standins, given := object.Get("standins")
-		// Ask a given standins for a boolean
-		if _, isBool := standins.(bool); given && !isBool {
-			say("oauth[%d].standins must be a boolean", i)
-		}
-
-		// Ask for a run host that binds a well-formed sign-in, which carries its tokens there
-		if envName.MatchString(text(name)) && !bound[text(name)] {
-			say("oauth[%d] names %s, which needs a binding in the secrets of a run host", i, text(name))
-		}
+		named[entry.Name] = true
 	}
 
-	// Keep each sign-in's tokens in headers on every host that binds it
+	runBound := map[string]bool{}
+	phases := []struct {
+		name  string
+		hosts []host
+	}{{"build", s.Build}, {"run", s.Run}, {"job", s.Job}}
+	// Read the bindings of each host in each phase
 	for _, phase := range phases {
-		hosts, _ := list(section, phase)
-		// Read the bindings of each host in the phase
-		for i, host := range hosts {
-			object, isObject := host.(*feature.Object)
-			// Read secrets from a host object
-			if !isObject {
-				continue
-			}
-			bindings, _ := list(object, "secrets")
-			// Look at the bindings of a sign-in
-			for j, binding := range bindings {
-				name := text(entryField(binding, "name"))
-				// Move on past a binding of another secret
-				if !named[name] {
-					continue
+		// Read each host of the phase
+		for i, h := range phase.hosts {
+			bound := map[string]bool{}
+			// Check each binding of the host
+			for j, b := range h.Secrets {
+				at := fmt.Sprintf("%s[%d].secrets[%d]", phase.name, i, j)
+				// Hold each secret to one binding per host, which lists all its sites and paths
+				if bound[b.Name] {
+					say("%s binds %s a second time, want one binding per secret on a host", at, b.Name)
 				}
-				sites, _ := texts(entryField(binding, "inject"))
-				// Name each site outside the headers
-				for _, site := range sites {
-					// Name a site that sends the token beside the headers
-					if site != "header" && !strings.HasPrefix(site, "header:") {
-						say("%s[%d].secrets[%d] puts sign-in %s in %s, want a header", phase, i, j, name, site)
+				bound[b.Name] = true
+				// Note the secrets the run hosts bind, where the sign-ins carry their tokens
+				if phase.name == "run" {
+					runBound[b.Name] = true
+				}
+				// Keep each sign-in's tokens in headers, on every host that binds it
+				for _, site := range b.Inject {
+					// Name a sign-in's site beside the headers
+					if named[b.Name] && site != "header" && !strings.HasPrefix(site, "header:") {
+						say("%s puts sign-in %s in %s, want a header", at, b.Name, site)
 					}
 				}
 			}
 		}
 	}
-	return problems
-}
 
-// secretProblems names each problem of one host's credentials, which sit in a list of secret
-// bindings that each name their variable, where it goes, the requests it serves and its helpers.
-func secretProblems(f feature.Feature, at string, host any) []string {
-	var problems []string
-	say := func(format string, args ...any) {
-		problems = append(problems, "src/"+f.Name+": "+fmt.Sprintf(format, args...))
-	}
-
-	// Keep each credential inside the host's secrets
-	for _, field := range []string{"secret", "inject"} {
-		// Name a credential field on the host itself
-		if entryField(host, field) != nil {
-			say("%s carries %s, which belongs in an entry of secrets", at, field)
+	// Ask each sign-in for a run host that binds it, which carries its tokens there
+	for i, entry := range s.OAuth {
+		// Name a sign-in that no run host binds
+		if !runBound[entry.Name] {
+			say("oauth[%d] names %s, which needs a binding in the secrets of a run host", i, entry.Name)
 		}
 	}
 
-	object, isObject := host.(*feature.Object)
-	// Read secrets from a host object
-	if !isObject {
-		return problems
-	}
-	bindings, isList := list(object, "secrets")
-	// Ask for a list where the secrets hold something else
-	if !isList {
-		say("%s.secrets must be a list", at)
-		return problems
-	}
-	bound := map[string]bool{}
-	// Check each binding on its own
-	for i, binding := range bindings {
-		item := fmt.Sprintf("%s.secrets[%d]", at, i)
-		name := entryField(binding, "name")
-		// Hold each secret to one binding per host, which lists all its sites and paths
-		if !empty(name) && bound[text(name)] {
-			say("%s binds %s a second time, want one binding per secret on a host", item, text(name))
-		}
-		bound[text(name)] = true
-		// Name each field the binding leaves empty
-		for _, field := range []string{"name", "inject"} {
-			// Name the field when its value is empty
-			if empty(entryField(binding, field)) {
-				say("%s needs a %s", item, field)
-			}
-		}
-
-		// Ask a given name for an environment variable's form
-		if !empty(name) && !envName.MatchString(text(name)) {
-			say("%s.name is %s, want an uppercase env name", item, text(name))
-		}
-
-		// Keep the binding's end with the user, who sets it on the host
-		if entryField(binding, "expires") != nil {
-			say("%s sets expires, which the user sets on the host", item)
-		}
-
-		// Read each list of the binding
-		for _, list := range bindingLists {
-			entries, isList := texts(entryField(binding, list.name))
-			// Ask for a list of texts
-			if !isList {
-				say("%s.%s must be a list of texts", item, list.name)
-				continue
-			}
-			// Name each entry beyond the list's rule
-			for _, entry := range entries {
-				// Name an entry in another form
-				if !list.fits(entry) {
-					say("%s.%s holds %s, want %s", item, list.name, entry, list.want)
-				}
-			}
-		}
-
-		sites, _ := texts(entryField(binding, "inject"))
-		// Keep a client certificate apart from the sites of a request, as it fills the secret whole
-		if slices.Contains(sites, "cert") && len(sites) > 1 {
-			say("%s.inject holds cert beside other sites, want cert alone", item)
+	// Check each content file
+	for i, entry := range s.Files {
+		// Name the first rule the content file misses
+		if problem := contentProblem(dir, entry.ContentFile); problem != "" {
+			say("files[%d] %s", i, problem)
 		}
 	}
 	return problems
-}
-
-// knownInject reports whether an inject names a known place, or one header by its canonical name.
-func knownInject(inject string) bool {
-	header, named := strings.CutPrefix(inject, "header:")
-	// Read a site that names one header by that name
-	if named {
-		return headerName.MatchString(header) && textproto.CanonicalMIMEHeaderKey(header) == header
-	}
-	return slices.Contains(injects, inject)
-}
-
-// knownGlob reports whether a path glob starts at the root, holds the path alone, and keeps ** as a
-// whole segment.
-func knownGlob(glob string) bool {
-	// Take a glob in the path's own characters
-	if !pathGlob.MatchString(glob) {
-		return false
-	}
-	// Read each segment of the glob
-	for segment := range strings.SplitSeq(glob, "/") {
-		// Name a segment that holds ** among other characters
-		if strings.Contains(segment, "**") && segment != "**" {
-			return false
-		}
-	}
-	return true
-}
-
-// texts returns a list of texts, reading an absent value as an empty list.
-func texts(value any) ([]string, bool) {
-	// Read an absent list as an empty one
-	if value == nil {
-		return nil, true
-	}
-	entries, isList := value.([]any)
-	// Ask for a list
-	if !isList {
-		return nil, false
-	}
-	var out []string
-	// Take each entry as a text
-	for _, entry := range entries {
-		entry, isString := entry.(string)
-		// Ask each entry for a text
-		if !isString {
-			return nil, false
-		}
-		out = append(out, entry)
-	}
-	return out, true
 }
 
 // contentProblem names the first rule a content file misses, in the order containment, presence
@@ -427,13 +319,8 @@ func contentProblem(dir, file string) string {
 	if err != nil {
 		return "needs its feature folder to resolve"
 	}
-	path := file
-	// Read a relative path from the feature folder
-	if !filepath.IsAbs(path) {
-		path = filepath.Join(dir, path)
-	}
-	resolved := resolve(path)
-	// Keep the file inside the feature folder
+	resolved := resolve(filepath.Join(dir, file))
+	// Keep the file inside the feature folder, wherever its links lead
 	if !strings.HasPrefix(resolved, dirReal+string(filepath.Separator)) {
 		return "needs its contentFile inside the feature folder"
 	}
@@ -478,67 +365,4 @@ func resolve(path string) string {
 		return path
 	}
 	return filepath.Join(resolve(parent), filepath.Base(path))
-}
-
-// isKind reports whether a key names one of the lists.
-func isKind(key string) bool {
-	// Compare the key with each kind
-	for _, kind := range kinds {
-		// Match the kind of this name
-		if kind.name == key {
-			return true
-		}
-	}
-	return false
-}
-
-// list returns the list under a key, reading an absent key, null or false as an empty list.
-func list(section *feature.Object, key string) ([]any, bool) {
-	value, _ := section.Get(key)
-	// Read an absent list as an empty one
-	if value == nil || value == false {
-		return nil, true
-	}
-	entries, isList := value.([]any)
-	return entries, isList
-}
-
-// entryField returns a field of an object entry, and nil for any other entry.
-func entryField(entry any, name string) any {
-	object, isObject := entry.(*feature.Object)
-	// Read fields from an object only
-	if !isObject {
-		return nil
-	}
-	value, _ := object.Get(name)
-	return value
-}
-
-// empty reports whether a value is null, false, zero, an empty text or an empty list.
-func empty(value any) bool {
-	// Compare the value with the empty value of its type
-	switch value := value.(type) {
-	case nil:
-		return true
-	case bool:
-		return !value
-	case string:
-		return value == ""
-	case []any:
-		return len(value) == 0
-	case json.Number:
-		number, err := value.Float64()
-		return err == nil && number == 0
-	}
-	return false
-}
-
-// text returns a value as text, with a text as it is and any other value in its JSON spelling.
-func text(value any) string {
-	// Take a text as it is
-	if value, isString := value.(string); isString {
-		return value
-	}
-	out, _ := json.Marshal(value)
-	return string(out)
 }
