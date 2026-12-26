@@ -31,6 +31,7 @@
     "src/claude-code": { "component": "claude-code" },
     "src/codex": { "component": "codex" },
     "src/dind": { "component": "dind" },
+    "src/gcloud": { "component": "gcloud" },
     "src/gh": { "component": "gh" },
     "src/glab": { "component": "glab" },
     "src/go": { "component": "go" },
