@@ -654,6 +654,13 @@
       ],
       "matchCurrentValue": "/^v4\\.35\\./",
       "allowedVersions": "/^v4\\.35\\./"
+    },
+    {
+      "description": "Move the o3s schema the features check validates against to each new main commit, in a pull request of its own.",
+      "matchDepNames": [
+        "github.com/agentic-software-engineers/o3s"
+      ],
+      "groupName": "o3s schema"
     }
   ]
 }
