@@ -2,7 +2,7 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# Read the options, which the CLI uppercases: VERSION
+# Read the options, which the CLI uppercases: VERSION, STATEDIR
 FEATURE=gcloud
 VERSION="$(option VERSION latest)"
 
@@ -41,10 +41,11 @@ resolve_version() {
   local offered
   add_repository
   offered="$(releases)"
-  # Narrow the releases to the exact one or to the requested line, and keep them all for latest
+  # Narrow the releases to the exact one requested, and leave every release for latest
   if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     offered="$(grep -xF "$VERSION" <<<"$offered" || true)"
   elif [ "$VERSION" != latest ]; then
+    # Narrow the releases to the requested line
     offered="$(grep -E "^${VERSION//./\\.}\." <<<"$offered" || true)"
   fi
   tag="$(tail -n1 <<<"$offered")"
@@ -55,6 +56,12 @@ resolve_version() {
 # Install the core CLI from the repository, with its commands on the PATH.
 install_program() {
   apt_install "$PACKAGE=$tag-0"
+}
+
+# Write the login profile: the config and sign-in in the state dir, when set.
+profile() {
+  # Keep the config and sign-in in the state dir when one is set
+  if [ -n "$STATE_DIR" ]; then echo "export CLOUDSDK_CONFIG=\"$STATE_DIR\""; fi
 }
 
 # Confirm the tool runs from the PATH, checking its version offline.

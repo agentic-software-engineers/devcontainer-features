@@ -12,6 +12,11 @@
       ],
       "default": "latest",
       "description": "Channel (latest), a release line (major or major.minor), or an exact version (major.minor.patch), from Google's signed package repository."
+    },
+    "stateDir": {
+      "type": "string",
+      "default": "",
+      "description": "If set, puts this feature's data at this path, which must be inside the remote user's home. Mount a volume there to persist it across rebuilds."
     }
   },
   "customizations": {
@@ -96,7 +101,15 @@
           "revoke": "https://oauth2.googleapis.com/revoke",
           "description": "A Google account"
         }
+      ],
+      "env": [
+        {
+          "name": "CLOUDSDK_CONFIG",
+          "value": "${stateDir}",
+          "description": "gcloud's config and sign-in in the state dir"
+        }
       ]
     }
-  }
+  },
+  "postCreateCommand": "/usr/local/libexec/gcloud/init.sh"
 }
