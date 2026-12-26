@@ -1,0 +1,70 @@
+{
+  "id": "gcloud",
+  "version": "1.0.0",
+  "name": "Google Cloud CLI (gcloud)",
+  "description": "Google's official command-line tool for signing in to Google Cloud and managing its resources.",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/gcloud",
+  "options": {
+    "version": {
+      "type": "string",
+      "proposals": [
+        "latest"
+      ],
+      "default": "latest",
+      "description": "Channel (latest), a release line (major or major.minor), or an exact version (major.minor.patch), from Google's signed package repository."
+    }
+  },
+  "customizations": {
+    "ase": {
+      "icon": "googlecloud"
+    },
+    "o3s": {
+      "build": [
+        {
+          "name": "archive.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu packages apt installs"
+        },
+        {
+          "name": "packages.cloud.google.com",
+          "ports": [
+            443
+          ],
+          "description": "Google's apt repository and its signing key"
+        },
+        {
+          "name": "security.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu security updates apt installs"
+        }
+      ],
+      "run": [
+        {
+          "name": "cloudresourcemanager.googleapis.com",
+          "ports": [
+            443
+          ],
+          "description": "The quota project's permission check after sign-in"
+        },
+        {
+          "name": "iamcredentials.googleapis.com",
+          "ports": [
+            443
+          ],
+          "description": "Tokens of an impersonated service account"
+        },
+        {
+          "name": "oauth2.googleapis.com",
+          "ports": [
+            443
+          ],
+          "description": "Tokens at sign-in and on refresh"
+        }
+      ]
+    }
+  }
+}

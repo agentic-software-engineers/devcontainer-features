@@ -246,6 +246,21 @@
     },
     {
       "customType": "regex",
+      "description": "Keep the pinned Google Cloud CLI release in its test on the newest release Google's signed package repository offers.",
+      "managerFilePatterns": [
+        "/^test/gcloud/scenarios\\.json$/",
+        "/^test/gcloud/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"
+      ],
+      "datasourceTemplate": "deb",
+      "depNameTemplate": "google-cloud-cli",
+      "registryUrlTemplate": "https://packages.cloud.google.com/apt?suite=cloud-sdk&components=main&binaryArch=amd64",
+      "extractVersionTemplate": "^(?<version>\\d+\\.\\d+\\.\\d+)-0$"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned GitHub CLI release in its test on the newest release.",
       "managerFilePatterns": [
         "/^test/gh/scenarios\\.json$/",
