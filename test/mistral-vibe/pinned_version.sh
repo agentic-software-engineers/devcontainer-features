@@ -5,7 +5,7 @@ set -e
 source dev-container-features-test-lib
 
 # The feature installs the pinned release.
-check "pinned to 3.2.8" bash -lc "vibe --version | grep -qwF '3.2.8'"
+check "pinned to 3.2.9" bash -lc "vibe --version | grep -qwF '3.2.9'"
 
 # Report the results
 reportResults
