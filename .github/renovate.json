@@ -4,7 +4,7 @@
     "github>agentic-software-engineers/.github//renovate/default#v0.1.14"
   ],
   "ignorePaths": [
-    "test/**/!(scenarios.json|pinned_version.sh)"
+    "test/**/!(scenarios.json|pinned_version.sh|major_line.sh)"
   ],
   "customManagers": [
     {
@@ -258,6 +258,22 @@
       "depNameTemplate": "google-cloud-cli",
       "registryUrlTemplate": "https://packages.cloud.google.com/apt?suite=cloud-sdk&components=main&binaryArch=amd64",
       "extractVersionTemplate": "^(?<version>\\d+\\.\\d+\\.\\d+)-0$"
+    },
+    {
+      "customType": "regex",
+      "description": "Keep the Google Cloud CLI line its test requests on the newest major release Google's signed package repository offers.",
+      "managerFilePatterns": [
+        "/^test/gcloud/scenarios\\.json$/",
+        "/^test/gcloud/major_line\\.sh$/"
+      ],
+      "matchStrings": [
+        "\"version\": \"(?<currentValue>\\d+)\"",
+        "LINE=\"(?<currentValue>\\d+)\""
+      ],
+      "datasourceTemplate": "deb",
+      "depNameTemplate": "google-cloud-cli",
+      "registryUrlTemplate": "https://packages.cloud.google.com/apt?suite=cloud-sdk&components=main&binaryArch=amd64",
+      "extractVersionTemplate": "^(?<version>\\d+)\\.\\d+\\.\\d+-0$"
     },
     {
       "customType": "regex",
@@ -651,6 +667,13 @@
         "leanprover/elan"
       ],
       "groupName": "elan release"
+    },
+    {
+      "description": "Move the Google Cloud CLI's test pin and test line in one pull request.",
+      "matchDepNames": [
+        "google-cloud-cli"
+      ],
+      "groupName": "gcloud release"
     },
     {
       "description": "Move lean's pinned default, its digests and its test pins in one pull request.",
