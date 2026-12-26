@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/opencode-1.4.0...opencode-1.5.0) (2026-12-25)
+
+
+### Features
+
+* **repo:** bind each feature's o3s secrets to their headers ([#501](https://github.com/agentic-software-engineers/devcontainer-features/issues/501)) ([@hansehart](https://github.com/hansehart)) ([bd2b1d1](https://github.com/agentic-software-engineers/devcontainer-features/commit/bd2b1d1ae5e4a48fdc997cdfd88b08f7ed515365))
+
 ## [1.4.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/opencode-1.3.0...opencode-1.4.0) (2026-12-22)
 
 
