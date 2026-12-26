@@ -4,7 +4,7 @@ set -euo pipefail
 
 # Read the options, which the CLI uppercases: VERSION, STATEDIR
 FEATURE=antigravity-cli
-VERSION="$(option VERSION 1.6.2)"
+VERSION="$(option VERSION 1.6.3)"
 
 # Accept only options in the feature's format, before anything is installed
 require_version '^(latest|v?[0-9]+(\.[0-9]+){0,2})$'
