@@ -20,6 +20,7 @@
         "deps",
         "dind",
         "docs",
+        "gcloud",
         "gh",
         "glab",
         "go",

@@ -1,13 +1,13 @@
 {
   "id": "antigravity-cli",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "name": "Antigravity CLI",
   "description": "Google's official command-line tool for agentic coding with Gemini.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/antigravity-cli",
   "options": {
     "version": {
       "type": "string",
-      "default": "1.6.2",
+      "default": "1.6.4",
       "description": "An exact version (major.minor.patch), pinned to 1.6.1 by default and checked against its committed digest, or the channel (latest) or a release line (major or major.minor), checked against GitHub's digest."
     },
     "stateDir": {
