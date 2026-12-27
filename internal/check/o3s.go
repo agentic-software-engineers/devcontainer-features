@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -35,8 +36,9 @@ type section struct {
 	Files []fileSpec `json:"files"`
 }
 
-// host is a host a feature reaches, with the secrets bound to it.
+// host is a host a feature reaches by name, with the secrets bound to it.
 type host struct {
+	Name    string    `json:"name"`
 	Secrets []binding `json:"secrets"`
 }
 
@@ -46,9 +48,14 @@ type binding struct {
 	Inject []string `json:"inject"`
 }
 
-// signIn is a sign-in a feature describes, by the name its bindings refer to.
+// signIn is a sign-in a feature describes, by the name its bindings refer to, with the endpoints
+// that mint keys from it.
 type signIn struct {
 	Name string `json:"name"`
+	Keys []struct {
+		URL   string `json:"url"`
+		Field string `json:"field"`
+	} `json:"keys"`
 }
 
 // fileSpec is a file a feature places, with the file in its folder that holds the content.
@@ -58,7 +65,8 @@ type fileSpec struct {
 
 // O3s holds every feature's o3s section to the schema o3s publishes, and to the rules across its
 // entries: one binding per secret on a host, one sign-in per name, a run binding and header sites
-// for each sign-in, and content files that sit in the feature folder and parse.
+// for each sign-in, key endpoints on run hosts that bind their sign-in, and content files that sit
+// in the feature folder and parse.
 func O3s(features []feature.Feature) []string {
 	var problems []string
 	// Check each feature's section on its own
@@ -217,6 +225,7 @@ func entryProblems(dir string, s section) []string {
 	}
 
 	runBound := map[string]bool{}
+	runHostBinds := map[string]map[string]bool{}
 	phases := []struct {
 		name  string
 		hosts []host
@@ -237,6 +246,11 @@ func entryProblems(dir string, s section) []string {
 				// Note the secrets the run hosts bind, where the sign-ins carry their tokens
 				if phase.name == "run" {
 					runBound[b.Name] = true
+					// Start the host's set at its first binding
+					if runHostBinds[h.Name] == nil {
+						runHostBinds[h.Name] = map[string]bool{}
+					}
+					runHostBinds[h.Name][b.Name] = true
 				}
 				// Keep each sign-in's tokens in headers, on every host that binds it
 				for _, site := range b.Inject {
@@ -254,6 +268,18 @@ func entryProblems(dir string, s section) []string {
 		// Name a sign-in that no run host binds
 		if !runBound[entry.Name] {
 			say("oauth[%d] names %s, which needs a binding in the secrets of a run host", i, entry.Name)
+		}
+	}
+
+	// Place each key endpoint on a run host that binds its sign-in, which carries the sign-in there
+	for _, entry := range s.OAuth {
+		// Check each key endpoint of the sign-in
+		for _, key := range entry.Keys {
+			endpoint, err := url.Parse(key.URL)
+			// Name an endpoint whose host binds no such sign-in while the cage runs
+			if err == nil && !runHostBinds[endpoint.Hostname()][entry.Name] {
+				say("key endpoint %s of sign-in %s is on %s, which binds no %s while the cage runs", key.URL, entry.Name, endpoint.Hostname(), entry.Name)
+			}
 		}
 	}
 
