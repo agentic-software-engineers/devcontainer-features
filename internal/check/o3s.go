@@ -36,11 +36,15 @@ type section struct {
 	Files []fileSpec `json:"files"`
 }
 
-// host is a host a feature reaches by name, with the secrets bound to it.
+// host is a host a feature reaches by name on its ports, with the secrets bound to it.
 type host struct {
 	Name    string    `json:"name"`
+	Ports   []int     `json:"ports"`
 	Secrets []binding `json:"secrets"`
 }
+
+// tokenPort is the port of every sign-in endpoint, where o3s reaches a key endpoint's host.
+const tokenPort = 443
 
 // binding is one secret a host carries, with the sites it travels in.
 type binding struct {
@@ -225,7 +229,6 @@ func entryProblems(dir string, s section) []string {
 	}
 
 	runBound := map[string]bool{}
-	runHostBinds := map[string]map[string]bool{}
 	phases := []struct {
 		name  string
 		hosts []host
@@ -246,11 +249,6 @@ func entryProblems(dir string, s section) []string {
 				// Note the secrets the run hosts bind, where the sign-ins carry their tokens
 				if phase.name == "run" {
 					runBound[b.Name] = true
-					// Start the host's set at its first binding
-					if runHostBinds[h.Name] == nil {
-						runHostBinds[h.Name] = map[string]bool{}
-					}
-					runHostBinds[h.Name][b.Name] = true
 				}
 				// Keep each sign-in's tokens in headers, on every host that binds it
 				for _, site := range b.Inject {
@@ -276,9 +274,9 @@ func entryProblems(dir string, s section) []string {
 		// Check each key endpoint of the sign-in
 		for _, key := range entry.Keys {
 			endpoint, err := url.Parse(key.URL)
-			// Name an endpoint whose host binds no such sign-in while the cage runs
-			if err == nil && !runHostBinds[endpoint.Hostname()][entry.Name] {
-				say("key endpoint %s of sign-in %s is on %s, which binds no %s while the cage runs", key.URL, entry.Name, endpoint.Hostname(), entry.Name)
+			// Name an endpoint whose host binds no such sign-in on the token port while the cage runs
+			if err == nil && !bindsWhileRunning(s.Run, endpoint.Hostname(), entry.Name) {
+				say("key endpoint %s of sign-in %s is on %s, which binds no %s on port %d while the cage runs", key.URL, entry.Name, endpoint.Hostname(), entry.Name, tokenPort)
 			}
 		}
 	}
@@ -291,6 +289,17 @@ func entryProblems(dir string, s section) []string {
 		}
 	}
 	return problems
+}
+
+// bindsWhileRunning reports whether a run host of the given name reaches the token port and binds
+// the secret or sign-in of the given name. Key endpoints name their host by its name alone, so the
+// names compare as they stand.
+func bindsWhileRunning(run []host, name, secret string) bool {
+	return slices.ContainsFunc(run, func(h host) bool {
+		return h.Name == name && slices.Contains(h.Ports, tokenPort) && slices.ContainsFunc(h.Secrets, func(b binding) bool {
+			return b.Name == secret
+		})
+	})
 }
 
 // contentProblem names the first rule a content file misses, in the order containment, presence
