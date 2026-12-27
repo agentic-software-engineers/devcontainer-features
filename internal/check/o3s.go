@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -35,10 +36,15 @@ type section struct {
 	Files []fileSpec `json:"files"`
 }
 
-// host is a host a feature reaches, with the secrets bound to it.
+// host is a host a feature reaches by name on its ports, with the secrets bound to it.
 type host struct {
+	Name    string    `json:"name"`
+	Ports   []int     `json:"ports"`
 	Secrets []binding `json:"secrets"`
 }
+
+// tokenPort is the port of every sign-in endpoint, where o3s reaches a key endpoint's host.
+const tokenPort = 443
 
 // binding is one secret a host carries, with the sites it travels in.
 type binding struct {
@@ -46,9 +52,14 @@ type binding struct {
 	Inject []string `json:"inject"`
 }
 
-// signIn is a sign-in a feature describes, by the name its bindings refer to.
+// signIn is a sign-in a feature describes, by the name its bindings refer to, with the endpoints
+// that mint keys from it.
 type signIn struct {
 	Name string `json:"name"`
+	Keys []struct {
+		URL   string `json:"url"`
+		Field string `json:"field"`
+	} `json:"keys"`
 }
 
 // fileSpec is a file a feature places, with the file in its folder that holds the content.
@@ -58,7 +69,8 @@ type fileSpec struct {
 
 // O3s holds every feature's o3s section to the schema o3s publishes, and to the rules across its
 // entries: one binding per secret on a host, one sign-in per name, a run binding and header sites
-// for each sign-in, and content files that sit in the feature folder and parse.
+// for each sign-in, key endpoints on run hosts that bind their sign-in, and content files that sit
+// in the feature folder and parse.
 func O3s(features []feature.Feature) []string {
 	var problems []string
 	// Check each feature's section on its own
@@ -257,6 +269,18 @@ func entryProblems(dir string, s section) []string {
 		}
 	}
 
+	// Place each key endpoint on a run host that binds its sign-in, which carries the sign-in there
+	for _, entry := range s.OAuth {
+		// Check each key endpoint of the sign-in
+		for _, key := range entry.Keys {
+			endpoint, err := url.Parse(key.URL)
+			// Name an endpoint whose host binds no such sign-in on the token port while the cage runs
+			if err == nil && !bindsWhileRunning(s.Run, endpoint.Hostname(), entry.Name) {
+				say("key endpoint %s of sign-in %s is on %s, which binds no %s on port %d while the cage runs", key.URL, entry.Name, endpoint.Hostname(), entry.Name, tokenPort)
+			}
+		}
+	}
+
 	// Check each content file
 	for i, entry := range s.Files {
 		// Name the first rule the content file misses
@@ -265,6 +289,17 @@ func entryProblems(dir string, s section) []string {
 		}
 	}
 	return problems
+}
+
+// bindsWhileRunning reports whether a run host of the given name reaches the token port and binds
+// the secret or sign-in of the given name. Key endpoints name their host by its name alone, so the
+// names compare as they stand.
+func bindsWhileRunning(run []host, name, secret string) bool {
+	return slices.ContainsFunc(run, func(h host) bool {
+		return h.Name == name && slices.Contains(h.Ports, tokenPort) && slices.ContainsFunc(h.Secrets, func(b binding) bool {
+			return b.Name == secret
+		})
+	})
 }
 
 // contentProblem names the first rule a content file misses, in the order containment, presence

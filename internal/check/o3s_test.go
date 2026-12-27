@@ -188,6 +188,54 @@ func TestO3sReachesTheTokenHostThroughTheSignIn(t *testing.T) {
 	expect(t, problems)
 }
 
+// A key endpoint passes on a run host that binds its sign-in, which carries the sign-in to it.
+func TestO3sPlacesKeyEndpointsOnARunHostOfTheSignIn(t *testing.T) {
+	root := t.TempDir()
+	o3sFeature(t, root, "good", `{
+	  "run": [ { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "secrets": [
+	    { "name": "`+fixture.Signin+`", "inject": ["header:Authorization"] } ] } ],
+	  "oauth": [ { "name": "`+fixture.Signin+`", "token": "`+fixture.TokenURL+`",
+	    "keys": [ { "url": "`+fixture.KeyURL+`", "field": "`+fixture.KeyField+`" } ], "description": "An example account" } ] }`)
+
+	problems := O3s(load(t, root))
+
+	expect(t, problems)
+}
+
+// A key endpoint on a host that binds its sign-in only outside the run is named, as the key reaches
+// the cage through the sign-in's run binding.
+func TestO3sNamesAKeyEndpointBesideTheSignInsRunHosts(t *testing.T) {
+	root := t.TempDir()
+	o3sFeature(t, root, "bad", `{
+	  "build": [ { "name": "`+fixture.Host+`", "ports": [443], "description": "Release downloads", "secrets": [
+	    { "name": "`+fixture.Signin+`", "inject": ["header:Authorization"] } ] } ],
+	  "run": [ { "name": "`+fixture.Host+`", "ports": [443], "description": "Downloads", "secrets": [
+	    { "name": "`+fixture.Secret+`", "inject": ["header:Authorization"] } ] },
+	    { "name": "`+fixture.OtherHost+`", "ports": [443], "description": "Git over HTTPS", "secrets": [
+	    { "name": "`+fixture.Signin+`", "inject": ["header:Authorization"] } ] } ],
+	  "oauth": [ { "name": "`+fixture.Signin+`", "token": "`+fixture.TokenURL+`",
+	    "keys": [ { "url": "`+fixture.KeyURL+`", "field": "`+fixture.KeyField+`" } ], "description": "An example account" } ] }`)
+
+	problems := O3s(load(t, root))
+
+	expect(t, problems, "src/bad: key endpoint "+fixture.KeyURL+" of sign-in "+fixture.Signin+" is on "+fixture.Host+", which binds no "+fixture.Signin+" on port 443 while the cage runs")
+}
+
+// A key endpoint on a run host that binds its sign-in on another port alone is named, as o3s reaches
+// key endpoints on the token port.
+func TestO3sNamesAKeyEndpointOnARunHostBesideTheTokenPort(t *testing.T) {
+	root := t.TempDir()
+	o3sFeature(t, root, "bad", `{
+	  "run": [ { "name": "`+fixture.Host+`", "ports": [8443], "description": "Downloads", "secrets": [
+	    { "name": "`+fixture.Signin+`", "inject": ["header:Authorization"] } ] } ],
+	  "oauth": [ { "name": "`+fixture.Signin+`", "token": "`+fixture.TokenURL+`",
+	    "keys": [ { "url": "`+fixture.KeyURL+`", "field": "`+fixture.KeyField+`" } ], "description": "An example account" } ] }`)
+
+	problems := O3s(load(t, root))
+
+	expect(t, problems, "src/bad: key endpoint "+fixture.KeyURL+" of sign-in "+fixture.Signin+" is on "+fixture.Host+", which binds no "+fixture.Signin+" on port 443 while the cage runs")
+}
+
 // A content file whose link leads outside the feature folder is named.
 func TestO3sKeepsContentFilesInTheFeatureFolder(t *testing.T) {
 	root := t.TempDir()

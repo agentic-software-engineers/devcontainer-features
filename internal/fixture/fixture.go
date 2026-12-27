@@ -30,6 +30,8 @@ var (
 	Signin           = values["SIGNIN"]
 	TokenURL         = values["TOKEN_URL"]
 	RevokeURL        = values["REVOKE_URL"]
+	KeyURL           = values["KEY_URL"]
+	KeyField         = values["KEY_FIELD"]
 	Owner            = values["OWNER"]
 	Email            = values["EMAIL"]
 	Icon             = values["ICON"]
