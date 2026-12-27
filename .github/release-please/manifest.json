@@ -21,5 +21,6 @@
   "src/incus": "1.0.0",
   "src/lean": "1.0.0",
   "src/mistral-vibe": "1.1.0",
-  "src/opentofu": "1.0.0"
+  "src/opentofu": "1.0.0",
+  "src/gcloud": "1.0.0"
 }
