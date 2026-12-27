@@ -17,6 +17,7 @@
         "chrome-headless-shell",
         "claude-code",
         "codex",
+        "colab",
         "deps",
         "dind",
         "docs",

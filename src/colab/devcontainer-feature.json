@@ -1,0 +1,112 @@
+{
+  "id": "colab",
+  "version": "1.0.0",
+  "name": "Google Colab",
+  "description": "Google's VS Code extension for running notebooks on Google Colab runtimes, with Jupyter, which sends the notebooks' code and data to those runtimes.",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/colab",
+  "customizations": {
+    "ase": {
+      "icon": "googlecolab"
+    },
+    "o3s": {
+      "run": [
+        {
+          "name": "*.prod.r.colab.dev",
+          "ports": [
+            443
+          ],
+          "description": "The notebook servers of Colab runtimes in every region"
+        },
+        {
+          "name": "colab.pa.googleapis.com",
+          "ports": [
+            443
+          ],
+          "secrets": [
+            {
+              "name": "GOOGLE_OAUTH",
+              "inject": [
+                "header:Authorization"
+              ]
+            }
+          ],
+          "description": "The account's compute units, and the Google sign-in a notebook hands its runtime"
+        },
+        {
+          "name": "colab.research.google.com",
+          "ports": [
+            443
+          ],
+          "secrets": [
+            {
+              "name": "GOOGLE_OAUTH",
+              "inject": [
+                "header:Authorization"
+              ]
+            }
+          ],
+          "description": "The Colab features the extension turns on"
+        },
+        {
+          "name": "colaboratory.googleapis.com",
+          "ports": [
+            443
+          ],
+          "secrets": [
+            {
+              "name": "GOOGLE_OAUTH",
+              "inject": [
+                "header:Authorization"
+              ]
+            }
+          ],
+          "description": "Runtimes the extension creates, lists and ends, with their machine types and the account's plan"
+        },
+        {
+          "name": "oauth2.googleapis.com",
+          "ports": [
+            443
+          ],
+          "secrets": [
+            {
+              "name": "GOOGLE_OAUTH",
+              "inject": [
+                "header:Authorization"
+              ]
+            }
+          ],
+          "description": "Tokens at sign-in, on refresh and on revoke"
+        },
+        {
+          "name": "www.googleapis.com",
+          "ports": [
+            443
+          ],
+          "secrets": [
+            {
+              "name": "GOOGLE_OAUTH",
+              "inject": [
+                "header:Authorization"
+              ]
+            }
+          ],
+          "description": "The signed-in account's details after sign-in"
+        }
+      ],
+      "oauth": [
+        {
+          "name": "GOOGLE_OAUTH",
+          "token": "https://oauth2.googleapis.com/token",
+          "revoke": "https://oauth2.googleapis.com/revoke",
+          "description": "A Google account"
+        }
+      ]
+    },
+    "vscode": {
+      "extensions": [
+        "google.colab",
+        "ms-toolsai.jupyter"
+      ]
+    }
+  }
+}
