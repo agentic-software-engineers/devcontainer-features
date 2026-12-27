@@ -30,6 +30,7 @@
     "src/chrome-headless-shell": { "component": "chrome-headless-shell" },
     "src/claude-code": { "component": "claude-code" },
     "src/codex": { "component": "codex" },
+    "src/colab": { "component": "colab" },
     "src/dind": { "component": "dind" },
     "src/gcloud": { "component": "gcloud" },
     "src/gh": { "component": "gh" },
