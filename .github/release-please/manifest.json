@@ -1,6 +1,6 @@
 {
   "src/age": "1.7.0",
-  "src/claude-code": "3.7.0",
+  "src/claude-code": "3.8.0",
   "src/codex": "3.7.0",
   "src/dind": "7.3.0",
   "src/chrome-headless-shell": "2.2.0",
@@ -22,5 +22,6 @@
   "src/lean": "1.0.0",
   "src/mistral-vibe": "1.1.0",
   "src/opentofu": "1.0.0",
-  "src/gcloud": "1.0.0"
+  "src/gcloud": "1.0.0",
+  "src/colab": "1.0.0"
 }

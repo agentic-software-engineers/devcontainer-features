@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.8.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/claude-code-3.7.0...claude-code-3.8.0) (2026-12-27)
+
+
+### Features
+
+* **repo:** declare the endpoints that mint keys from a sign-in ([#514](https://github.com/agentic-software-engineers/devcontainer-features/issues/514)) ([@hansehart](https://github.com/hansehart)) ([70fc468](https://github.com/agentic-software-engineers/devcontainer-features/commit/70fc468cd82c977106ab69a6e7b6a343d995896f))
+
 ## [3.7.0](https://github.com/agentic-software-engineers/devcontainer-features/compare/claude-code-3.6.0...claude-code-3.7.0) (2026-12-25)
 
 
