@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="https://github.com/agentic-software-engineers/devcontainer-features/actions/workflows/test.yaml"><img src="https://github.com/agentic-software-engineers/devcontainer-features/actions/workflows/test.yaml/badge.svg?event=merge_group" alt="check"></a>
-  <img src="https://img.shields.io/github/license/agentic-software-engineers/devcontainer-features?logo=github&labelColor=24292e" alt="license">
+  <a href="https://github.com/agentic-software-engineers/devcontainer-features/blob/main/LICENSE"><img src="https://img.shields.io/github/license/agentic-software-engineers/devcontainer-features?logo=github&labelColor=24292e" alt="license"></a>
 </p>
 
 | Icon | Feature | Description | Image |
