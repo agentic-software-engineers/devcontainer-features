@@ -1,0 +1,57 @@
+{
+  "id": "gitea-cli",
+  "version": "1.0.0",
+  "name": "Gitea CLI (gt)",
+  "description": "Gitea's official command-line tool for issues, pull requests and releases.",
+  "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/gitea-cli",
+  "options": {
+    "version": {
+      "type": "string",
+      "default": "latest",
+      "description": "Channel (latest), a release line (major or major.minor), or an exact version (major.minor.patch)."
+    },
+    "stateDir": {
+      "type": "string",
+      "default": "",
+      "description": "If set, puts this feature's data at this path, which must be inside the remote user's home. Mount a volume there to persist it across rebuilds."
+    }
+  },
+  "customizations": {
+    "ase": {
+      "icon": "gitea"
+    },
+    "o3s": {
+      "build": [
+        {
+          "name": "archive.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu packages apt installs"
+        },
+        {
+          "name": "gitea.com",
+          "ports": [
+            443
+          ],
+          "description": "Release tags and downloads"
+        },
+        {
+          "name": "security.ubuntu.com",
+          "ports": [
+            80
+          ],
+          "description": "Ubuntu security updates apt installs"
+        }
+      ],
+      "env": [
+        {
+          "name": "GITEA_CLI_CONFIG_DIR",
+          "value": "${stateDir}",
+          "description": "gt's config and sign-in in the state dir"
+        }
+      ]
+    }
+  },
+  "postCreateCommand": "/usr/local/libexec/gitea-cli/init.sh"
+}
