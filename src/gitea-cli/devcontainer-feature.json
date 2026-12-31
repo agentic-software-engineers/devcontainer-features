@@ -46,6 +46,11 @@
       ],
       "env": [
         {
+          "name": "GITEA_CLI_NO_UPDATE_NOTIFIER",
+          "value": "1",
+          "description": "With any value, the release check stays off"
+        },
+        {
           "name": "GITEA_CLI_CONFIG_DIR",
           "value": "${stateDir}",
           "description": "gt's config and sign-in in the state dir"
