@@ -18,7 +18,7 @@ check "GITEA_CLI_CONFIG_DIR exported" bash -lc '[ "$GITEA_CLI_CONFIG_DIR" = /hom
 
 # gt reads its config from the state dir, where the sign-in lives too.
 check "the config sits in the state dir" \
-  bash -lc '[ "$(gt config path)" = /home/ubuntu/.local/state/gitea-cli/config.yml ]'
+  bash -lc 'gt config path | grep -qxE "config\s+/home/ubuntu/\.local/state/gitea-cli/config\.yml"'
 
 # The hook keeps the state dir private to the dev user.
 check "state dir private to the dev user" \
