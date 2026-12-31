@@ -23,6 +23,7 @@
         "docs",
         "gcloud",
         "gh",
+        "gitea-cli",
         "glab",
         "go",
         "incus",

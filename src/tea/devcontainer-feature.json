@@ -4,6 +4,7 @@
   "name": "Gitea CLI (tea)",
   "description": "Gitea's official command-line tool for issues, pull requests and releases.",
   "documentationURL": "https://github.com/agentic-software-engineers/devcontainer-features/tree/main/src/tea",
+  "deprecated": true,
   "options": {
     "version": {
       "type": "string",

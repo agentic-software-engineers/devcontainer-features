@@ -291,6 +291,37 @@
     },
     {
       "customType": "regex",
+      "description": "Keep the pinned Gitea CLI release in its test on the newest release.",
+      "managerFilePatterns": [
+        "/^test/gitea-cli/scenarios\\.json$/",
+        "/^test/gitea-cli/pinned_version\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|[^\\d.])(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:[^\\d.]|$)"
+      ],
+      "datasourceTemplate": "gitea-releases",
+      "depNameTemplate": "gitea/cli",
+      "registryUrlTemplate": "https://gitea.com",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Keep the Gitea CLI line its test requests on the newest major release.",
+      "managerFilePatterns": [
+        "/^test/gitea-cli/scenarios\\.json$/",
+        "/^test/gitea-cli/major_line\\.sh$/"
+      ],
+      "matchStrings": [
+        "\"version\": \"(?<currentValue>\\d+)\"",
+        "LINE=\"(?<currentValue>\\d+)\""
+      ],
+      "datasourceTemplate": "gitea-releases",
+      "depNameTemplate": "gitea/cli",
+      "registryUrlTemplate": "https://gitea.com",
+      "extractVersionTemplate": "^v(?<version>\\d+)\\.\\d+\\.\\d+$"
+    },
+    {
+      "customType": "regex",
       "description": "Keep the pinned GitLab CLI release in its test on the newest release.",
       "managerFilePatterns": [
         "/^test/glab/scenarios\\.json$/",
@@ -674,6 +705,13 @@
         "google-cloud-cli"
       ],
       "groupName": "gcloud release"
+    },
+    {
+      "description": "Move the Gitea CLI's test pin and test line in one pull request.",
+      "matchDepNames": [
+        "gitea/cli"
+      ],
+      "groupName": "gitea-cli release"
     },
     {
       "description": "Move lean's pinned default, its digests and its test pins in one pull request.",

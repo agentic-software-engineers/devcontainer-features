@@ -34,6 +34,7 @@
     "src/dind": { "component": "dind" },
     "src/gcloud": { "component": "gcloud" },
     "src/gh": { "component": "gh" },
+    "src/gitea-cli": { "component": "gitea-cli" },
     "src/glab": { "component": "glab" },
     "src/go": { "component": "go" },
     "src/incus": { "component": "incus" },
