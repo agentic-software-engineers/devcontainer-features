@@ -5,7 +5,7 @@ set -e
 source dev-container-features-test-lib
 
 # The feature installs the pinned release.
-check "pinned to 2.6.7" bash -lc "opencode --version | grep -qwF 'v2.6.7'"
+check "pinned to 2.7.0" bash -lc "opencode --version | grep -qwF 'v2.7.0'"
 
 # Report the results
 reportResults
