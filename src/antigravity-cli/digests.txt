@@ -1,4 +1,4 @@
 30dd61ebe1f0a8829057ea2de29dad08c710dd972ce4c02949f51e632135a86b  https://github.com/google-antigravity/antigravity-cli/releases/download/1.4.12/agy_cli_linux_arm64.tar.gz
 3368d1923fc869f21ec8fce83252a8c96c89283aac9393958ac91fbf7a3949e4  https://github.com/google-antigravity/antigravity-cli/releases/download/1.4.12/agy_cli_linux_x64.tar.gz
-d6e8f61839a3a4a6fa9e81c2c2621dca02949173f1fa6bc5676f89b8b65abd77  https://github.com/google-antigravity/antigravity-cli/releases/download/1.6.5/agy_cli_linux_arm64.tar.gz
-308f1921e3148e6bd0a3414c033b2e131eca530016c633bb3a0283c7c2d5130b  https://github.com/google-antigravity/antigravity-cli/releases/download/1.6.5/agy_cli_linux_x64.tar.gz
+5b29ea903b311672f3fc9cd36f53869a4cd8fe61cc31f4682394bf80425e9cdd  https://github.com/google-antigravity/antigravity-cli/releases/download/1.6.6/agy_cli_linux_arm64.tar.gz
+8a08c31c539213dea27050f72fc2cb040c22c98c7ad16a21d3c392b6fd76a163  https://github.com/google-antigravity/antigravity-cli/releases/download/1.6.6/agy_cli_linux_x64.tar.gz
